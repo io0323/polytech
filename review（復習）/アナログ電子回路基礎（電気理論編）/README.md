@@ -20,6 +20,7 @@
 | 6 | [交流基礎](06_ac_basics.md) | マイナスの電圧・電流、直流と交流、正弦波、ω、実効値、周期・周波数 | （第2章）2-1 〜 2-12 |
 | 7 | [コンデンサとコイル](07_capacitor_and_coil.md) | コンデンサの種類・表記・耐圧、$X_C$、コイル、$X_L$、位相の進み・遅れ | （第3章）3-1 〜 3-12 |
 | 8 | [（補足）ブレッドボードと回路設計](08_breadboard_and_circuit_design.md) | ブレッドボードの使い方、回路図からの写し方、実習回路の配線図、電源・テスターの手順、抵抗値と定格電力の決め方、トラブル対処 | 原本にない補足 |
+| 9 | [（補足）DMM の測定パターン](09_dmm_measurement_patterns.md) | DMM の各部と端子、表示の読み方、ケース別10パターン（電圧・電流・間接電流・抵抗・導通・ダイオード・容量・交流）、内部抵抗と確度、失敗例、確認問題 | 原本にない補足 |
 
 ### 演習・実習の索引
 
@@ -109,7 +110,8 @@
 ├── 06_ac_basics.md
 ├── 07_capacitor_and_coil.md
 ├── 08_breadboard_and_circuit_design.md
-├── images/                   ← 図解（SVG、23点）
+├── 09_dmm_measurement_patterns.md
+├── images/                   ← 図解（SVG、25点）
 └── tools/                    ← 図解を再生成する Python スクリプト
 ```
 
@@ -122,4 +124,5 @@
 python3 tools/figs_a.py images   # 第1〜3章の図
 python3 tools/figs_b.py images   # 第4〜7章の図
 python3 tools/figs_c.py images   # 第8章（ブレッドボード配線図）
+python3 tools/figs_d.py images   # 第9章（DMM）
 ```
