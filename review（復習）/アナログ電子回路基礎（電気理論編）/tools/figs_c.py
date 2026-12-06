@@ -9,23 +9,32 @@ os.makedirs(OUT, exist_ok=True)
 P = 26  # hole pitch
 BANDS = {"1k": ["#8b4513", "#111827", "#dc2626", "#d4a017"],
          "2k": ["#dc2626", "#111827", "#dc2626", "#d4a017"],
-         "3k": ["#f97316", "#111827", "#dc2626", "#d4a017"]}
+         "3k": ["#f97316", "#111827", "#dc2626", "#d4a017"],
+         "10k": ["#8b4513", "#111827", "#f97316", "#d4a017"],
+         "20k": ["#dc2626", "#111827", "#f97316", "#d4a017"]}
 ROWS = ["a", "b", "c", "d", "e"]
 
 
 class BB:
-    def __init__(self, s, x0, y0, ncols=16):
+    def __init__(self, s, x0, y0, ncols=16, top=("+", "GND"), bottom=None):
+        """top/bottom: rail labels (upper rail, lower rail). bottom rails appear below row e."""
         self.s, self.x0, self.y0, self.n = s, x0, y0, ncols
+        self.bottom = bottom
         w = (ncols + 1) * P
-        s.rect(x0 - 8, y0 - 22, w + 16, 8 * P + 10, fill="#fafaf9", stroke="#d6d3d1", sw=2, rx=10)
-        # rails
-        s.line(x0 + 8, y0 - 12, x0 + w - 8, y0 - 12, color=RED, w=2)
-        s.line(x0 + 8, y0 + P + 12, x0 + w - 8, y0 + P + 12, color=BLUE, w=2)
-        s.text(x0 - 2, y0, "+", size=14, color=RED, weight="bold", anchor="end")
-        s.text(x0 - 2, y0 + P, "−", size=14, color=BLUE, weight="bold", anchor="end")
-        for c in range(1, ncols + 1):
-            for yy in (y0, y0 + P):
-                self.hole(x0 + c * P, yy)
+        h = 8 * P + 10 + (3 * P if bottom else 0)
+        s.rect(x0 - 8, y0 - 22, w + 26, h, fill="#fafaf9", stroke="#d6d3d1", sw=2, rx=10)
+        def rails(ya, yb, labels):
+            for yy, lab in ((ya, labels[0]), (yb, labels[1])):
+                col = RED if lab.startswith("+") else (BLUE if lab.startswith("−") or lab.startswith("-") else INK)
+                off = -12 if yy == ya else 12
+                s.line(x0 + 8, yy + off, x0 + w - 8, yy + off, color=col, w=2)
+                s.text(x0 + w + 4, yy, lab, size=10, color=col, weight="bold")
+                for c in range(1, ncols + 1):
+                    self.hole(x0 + c * P, yy)
+        rails(y0, y0 + P, top)
+        if bottom:
+            yb = self.H("e", 1)[1] + 2 * P
+            rails(yb, yb + P, bottom)
         # rows a-e
         for c in range(1, ncols + 1):
             s.text(x0 + c * P, y0 + 2.35 * P, str(c), size=10, color=MUTED)
@@ -42,6 +51,10 @@ class BB:
             return (self.x0 + c * P, self.y0)
         if r == "-":
             return (self.x0 + c * P, self.y0 + P)
+        if r == "b+":
+            return (self.x0 + c * P, self.y0 + 9 * P)
+        if r == "b-":
+            return (self.x0 + c * P, self.y0 + 10 * P)
         return (self.x0 + c * P, self.y0 + (3 + ROWS.index(r)) * P)
 
     def wire(self, h1, h2, color, via=None):
