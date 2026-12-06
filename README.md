@@ -44,6 +44,8 @@ polytech/
 │   │   ├── 04_ble_device_control/        # BLE アプリによるデバイス制御
 │   │   └── 05_app_development_exercise/  # アプリ開発演習
 │   └── monitoring/
+├── review（復習）/                 # 受講後の復習ノート（虎の巻）
+│   └── アナログ電子回路基礎（電気理論編）/
 └── tests/
 ```
 
@@ -56,6 +58,8 @@ Java の基本構文・オブジェクト指向・スレッド・テスト技法
 Android の UI・イベント処理・インテント・BLE によるデバイス制御・開発演習は [Android アプリ スタディノート](04_application/android（Androidアプリ）/README.md) にまとめています。
 
 ネットワーク・LAN 構築・Linux・組込み Linux・Raspberry Pi は [Linux・ネットワーク スタディノート](03_embedded-linux/linux-network（Linux・ネットワーク）/README.md) にまとめています。
+
+受講後の復習ノートは [復習](review（復習）/README.md) にまとめています（[アナログ電子回路基礎（電気理論編）](review（復習）/アナログ電子回路基礎（電気理論編）/README.md)）。
 
 個別ファイルを開かずに全ソースをまとめて転記したい場合は、[ALL_SAMPLES.md](ALL_SAMPLES.md) を使ってください。
 
