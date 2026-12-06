@@ -19,6 +19,7 @@
 | 5 | [電力と電力量](05_power.md) | P = VI、ジュール熱、電力量、kWh、熱量の例題 | 2-39 〜 2-40 |
 | 6 | [交流基礎](06_ac_basics.md) | マイナスの電圧・電流、直流と交流、正弦波、ω、実効値、周期・周波数 | （第2章）2-1 〜 2-12 |
 | 7 | [コンデンサとコイル](07_capacitor_and_coil.md) | コンデンサの種類・表記・耐圧、$X_C$、コイル、$X_L$、位相の進み・遅れ | （第3章）3-1 〜 3-12 |
+| 8 | [（補足）ブレッドボードと回路設計](08_breadboard_and_circuit_design.md) | ブレッドボードの使い方、回路図からの写し方、実習回路の配線図、電源・テスターの手順、抵抗値と定格電力の決め方、トラブル対処 | 原本にない補足 |
 
 ### 演習・実習の索引
 
@@ -29,10 +30,10 @@
 | オームの法則 計算例 1〜3 | I・R・V を求める | [第2章](02_resistor_and_units.md#オームの法則による計算例原本-2-13) |
 | 実習課題 0-3 | オームの法則の計算（演習1〜3） | [第2章](02_resistor_and_units.md#実習課題-0-3オームの法則の計算) |
 | 実習課題 0-4（2-20） | ブレッドボードの出力電圧を測る | [第3章](03_measurement.md) |
-| 実習課題 0-5（2-23） | 電流を測る（5 V/1 kΩ、15 V/3 kΩ） | [第3章](03_measurement.md#実習課題-0-52-23電流を測る) |
-| 例題（2-32）・実習課題 0-4（2-33） | 直列回路の計算と実測 | [第4章](04_voltage_drop_and_combined_resistance.md) |
+| 実習課題 0-5（2-23） | 電流を測る（5 V/1 kΩ、15 V/3 kΩ） | [第3章](03_measurement.md#実習課題-0-52-23電流を測る)・[配線図](08_breadboard_and_circuit_design.md#4-1-抵抗1本実習課題-0-5) |
+| 例題（2-32）・実習課題 0-4（2-33） | 直列回路の計算と実測 | [第4章](04_voltage_drop_and_combined_resistance.md)・[配線図](08_breadboard_and_circuit_design.md#4-2-直列回路実習課題-0-40-8) |
 | 実習課題 0-8 | 3つの直列抵抗 | [第4章](04_voltage_drop_and_combined_resistance.md#実習課題-0-83つの直列抵抗) |
-| 例題（2-37）・実習課題 0-9 | 並列回路の計算と実測 | [第4章](04_voltage_drop_and_combined_resistance.md) |
+| 例題（2-37）・実習課題 0-9 | 並列回路の計算と実測 | [第4章](04_voltage_drop_and_combined_resistance.md)・[配線図](08_breadboard_and_circuit_design.md#4-3-並列回路実習課題-0-9) |
 | 例題（2-40） | 電熱器の熱量 | [第5章](05_power.md) |
 | 例題（3-7）・例題（3-12） | コンデンサ・コイルの電流計算 | [第7章](07_capacitor_and_coil.md) |
 
@@ -107,7 +108,8 @@
 ├── 05_power.md
 ├── 06_ac_basics.md
 ├── 07_capacitor_and_coil.md
-├── images/                   ← 図解（SVG、20点）
+├── 08_breadboard_and_circuit_design.md
+├── images/                   ← 図解（SVG、23点）
 └── tools/                    ← 図解を再生成する Python スクリプト
 ```
 
@@ -119,4 +121,5 @@
 ```bash
 python3 tools/figs_a.py images   # 第1〜3章の図
 python3 tools/figs_b.py images   # 第4〜7章の図
+python3 tools/figs_c.py images   # 第8章（ブレッドボード配線図）
 ```
