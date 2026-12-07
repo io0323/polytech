@@ -113,7 +113,7 @@ def fig04():
 # ---------------- fig05 symbols ----------------
 def fig05():
     s = SVG(860, 430, "回路図記号一覧")
-    s.text(430, 30, "この教材で使う回路図記号（JIS C 0617 系）", size=19, weight="bold")
+    s.text(430, 30, "回路図記号（JIS C 0617 系）", size=19, weight="bold")
     cells = []
     W, H = 200, 175
     def cell(i, name, sub):
