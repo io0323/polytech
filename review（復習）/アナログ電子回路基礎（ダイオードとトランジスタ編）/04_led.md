@@ -89,6 +89,12 @@ $$
 | ③ 抵抗の電力 | $3\ \mathrm{V} \times 10\ \mathrm{mA}$ | **30 mW** → 1/4 W（250 mW）抵抗で十分 |
 | ④ 実際の電流（VF ＝ 2.1 V なら） | $(5 - 2.1) \div 300$ | 約 **9.7 mA** |
 
+> [!NOTE]
+> **単位のフォロー**
+> - **V × mA ＝ mW**：$3\ \mathrm{V} \times 10\ \mathrm{mA} = 30\ \mathrm{mW}$（$10\ \mathrm{mA} = 0.01\ \mathrm{A}$ なので、W で計算すると $3 \times 0.01 = 0.03\ \mathrm{W}$ ＝ 30 mW）
+> - **1/4 W ＝ 0.25 W ＝ 250 mW**（W → mW は ×1000）。定格の半分 125 mW より小さいので安心
+> - **300 Ω ＝ 0.3 kΩ**。「V ÷ kΩ ＝ mA」を使うなら $2.9 \div 0.3 \fallingdotseq 9.67\ \mathrm{mA}$ と一発で mA が出ます
+
 ④の計算：$\dfrac{2.9}{300} = 0.00967\ \mathrm{A} \fallingdotseq 9.7\ \mathrm{mA}$（÷300 は「÷3 して ÷100」：2.9 ÷ 3 ＝ 0.967 → ÷100 ＝ 0.00967）
 
 配線図と測定方法は [第8章 3. LED 回路の組み方](08_practice_guide.md#3-実習1led-回路の組み方と測定) にあります。

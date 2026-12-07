@@ -6,7 +6,8 @@ import figs_c
 from figs_c import BB, P, psu
 
 figs_c.BANDS.update({"300": ["#f97316", "#111827", "#8b4513", "#d4a017"],
-                     "330": ["#f97316", "#f97316", "#8b4513", "#d4a017"]})
+                     "330": ["#f97316", "#f97316", "#8b4513", "#d4a017"],
+                     "30k": ["#f97316", "#111827", "#f97316", "#d4a017"]})
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "images"
 os.makedirs(OUT, exist_ok=True)
@@ -26,10 +27,10 @@ def bb_led(bb, s, ca, ck, row="c", color="#fecaca", stroke=RED):
     s.text(k[0] + 4, k[1] + 16, "K", size=10, weight="bold", color=BLUE)
 
 
-def bb_tr(bb, s, c1, row="c", labels=("E", "C", "B"), name="2SC1815"):
+def bb_tr(bb, s, c1, row="c", labels=("E", "C", "B"), name="2SC1815", h=50):
     pts = [bb.H(row, c1 + i) for i in range(3)]
     mx = pts[1][0]
-    top = pts[0][1] - 50
+    top = pts[0][1] - h
     for p in pts:
         s.line(p[0], p[1], p[0], top + 24, color="#9ca3af", w=2.5)
         s.dot(*p, r=3.5, color="#6b7280")
@@ -116,5 +117,69 @@ def f17_bb_switch():
     s.save(os.path.join(OUT, "dt17_bb_switching.svg"))
 
 
+def res_v(bb, s, top, bottom, val, label=None, side="right"):
+    """vertical resistor between two holes in the same column"""
+    a, b = bb.H(*top), bb.H(*bottom)
+    x = a[0]
+    s.line(x, a[1], x, b[1], color="#9ca3af", w=2.5)
+    s.dot(*a, r=3.5, color="#6b7280"); s.dot(*b, r=3.5, color="#6b7280")
+    my = (a[1] + b[1]) / 2
+    s.rect(x - 8, my - 22, 16, 44, fill="#e8d3a8", stroke="#a16207", sw=1.5, rx=7)
+    for i, col in enumerate(figs_c.BANDS[val]):
+        by = my - 15 + i * 8 + (5 if i == 3 else 0)
+        s.rect(x - 8, by - 2, 16, 4, fill=col, stroke="none")
+    if label:
+        s.text(x + (12 if side == "right" else -12), my, label, size=10, weight="bold", anchor="start" if side == "right" else "end")
+
+
+def cap(bb, s, h1, h2, label):
+    a, b = bb.H(*h1), bb.H(*h2)
+    s.line(a[0], a[1], b[0], b[1], color="#9ca3af", w=2.5)
+    s.dot(*a, r=3.5, color="#6b7280"); s.dot(*b, r=3.5, color="#6b7280")
+    mx, my = (a[0] + b[0]) / 2, a[1]
+    s.add(f'<ellipse cx="{mx}" cy="{my-12}" rx="14" ry="11" fill="#f59e0b" stroke="#92400e" stroke-width="1.5"/>')
+    s.text(mx, my - 12, "104", size=8, weight="bold")
+    s.text(mx, my - 31, label, size=11, weight="bold", color=PURPLE)
+
+
+def f18_bb_astable():
+    s = SVG(900, 580, "無安定マルチバイブレータの配線")
+    s.text(450, 24, "実習：無安定マルチバイブレータのブレッドボード配線（穴番号つき）", size=17, weight="bold")
+    bb = BB(s, 150, 110, 24, top=("+5V", "GND"))
+    pp, pm = psu(s, 20, 130, "5.00 V")
+    s.poly([pp, (pp[0], 110), bb.H("+", 1)], color=RED, w=5)
+    s.poly([pm, (pm[0], 136), bb.H("-", 1)], color=INK, w=5)
+    # resistors from +rail to row a
+    for c, v, lab in ((6, "1k", "RC1"), (7, "30k", "RB1"), (20, "30k", "RB2"), (21, "1k", "RC2")):
+        res_v(bb, s, ("+", c), ("a", c), v)
+        x = bb.H("+", c)[0]
+        s.text(x, 72, lab, size=10, weight="bold")
+        s.text(x, 84, "1k" if v == "1k" else "30k", size=9, color=MUTED)
+    # GND jumpers (emitters)
+    bb.wire(("a", 5), ("-", 5), INK)
+    bb.wire(("a", 22), ("-", 22), INK)
+    # cross connections (green: C1 side -> C2 -> B2, blue: C2 side -> C1 -> B1)
+    bb.wire(("b", 6), ("b", 10), GREEN)
+    cap(bb, s, ("d", 10), ("d", 12), "C2")
+    bb.wire(("b", 12), ("b", 20), GREEN)
+    bb.wire(("c", 21), ("c", 16), BLUE)
+    cap(bb, s, ("d", 14), ("d", 16), "C1")
+    bb.wire(("c", 14), ("c", 7), BLUE)
+    # transistors last (legs in row e)
+    bb_tr(bb, s, 5, row="e", labels=("E", "C", "B"), name="Tr1", h=32)
+    bb_tr(bb, s, 20, row="e", labels=("B", "C", "E"), name="Tr2", h=32)
+    s.box(20, 380, 420, 180, ["緑の線：Tr1 のコレクタ（列6）→ C2 → Tr2 のベース（列20）",
+                              "青の線：Tr2 のコレクタ（列21）→ C1 → Tr1 のベース（列7）",
+                              "Tr1 は平らな面を手前（左から E・C・B）",
+                              "Tr2 は平らな面を奥（左から B・C・E）",
+                              "抵抗は＋レールの穴から a 段へ縦に挿す",
+                              "黒の線：エミッタ（列5・列22）→ GND レール"], fill=LYEL, stroke=ORANGE, size=12)
+    s.box(460, 380, 420, 180, ["オシロの観測点（GND クリップは GND レール）",
+                               "VC1：列6 のあいている穴（c6 または d6）",
+                               "VB1：列7 のあいている穴（b7）",
+                               "VC2：列21 のあいている穴（b21）",
+                               "VB2：列20 のあいている穴（c20）"], fill=LBLUE, stroke=BLUE, size=12)
+    s.save(os.path.join(OUT, "dt18_bb_astable.svg"))
+
 if __name__ == "__main__":
-    f15_bb_led(); f16_pinout(); f17_bb_switch(); print("ok")
+    f15_bb_led(); f16_pinout(); f17_bb_switch(); f18_bb_astable(); print("ok")
