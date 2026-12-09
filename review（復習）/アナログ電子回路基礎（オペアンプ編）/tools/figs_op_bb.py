@@ -99,10 +99,13 @@ class SRX:
                 else:
                     s.text(mx, my - 14, label, size=10, weight="bold")
 
-    def mark(self, h, text):
+    def mark(self, h, text, side="left"):
         x, y = self.H(*h)
         self.s.circle(x, y, 7, fill="none", stroke=ORANGE, sw=2.5)
-        self.s.text(x - 10, y + 1, text, size=10, anchor="end", color=ORANGE, weight="bold")
+        if side == "left":
+            self.s.text(x - 10, y + 1, text, size=10, anchor="end", color=ORANGE, weight="bold")
+        else:
+            self.s.text(x + 10, y + 1, text, size=10, anchor="start", color=ORANGE, weight="bold")
 
 
 # ---------- parts ----------
@@ -207,9 +210,24 @@ def op14_bb():
     save(s, "op14_bb_temperature_alarm.svg")
 
 
+def led(s, bb, ca, ck, row):
+    """LED（A を列 ca、K を列 ck）。本体は足の上に描く"""
+    a, k = bb.H(row, ca), bb.H(row, ck)
+    mx = (a[0] + k[0]) / 2
+    top = a[1] - 24
+    s.line(a[0], a[1], mx + (5 if ca > ck else -5), top + 8, color="#9ca3af", w=2)
+    s.line(k[0], k[1], mx + (-5 if ca > ck else 5), top + 8, color="#9ca3af", w=2)
+    s.path(f"M{mx-10},{top+8} L{mx-10},{top} A10,10 0 0 1 {mx+10},{top} L{mx+10},{top+8} Z", fill="#fecaca", color=RED, w=1.8)
+    s.dot(*a, r=3, color="#6b7280"); s.dot(*k, r=3, color="#6b7280")
+    for (x, y), lab, col in ((a, "A", RED), (k, "K", BLUE)):
+        left = x < mx
+        s.text(x + (-7 if left else 7), y + 1, lab, size=9, weight="bold", color=col, anchor="end" if left else "start")
+
+
 # ---------- 第4章：比較回路 ----------
-def op15_comparator():
-    s, bb = board("比較回路のサンプル配線（SRX-42PS・+5 V）", "5v")
+def op15_comparator(with_led=False):
+    title = "比較回路 ＋ LED の配線（SRX-42PS・+5 V）" if with_led else "比較回路のサンプル配線（SRX-42PS・+5 V）"
+    s, bb = board(title, "5v")
     pot(s, bb); pot_power(bb); chip(s, bb); unused_b(bb)
     bb.wire(("J", 10), ("+5", 10), RED)
     bb.wire(("A", 13), ("GND", 13), INK)
@@ -220,6 +238,16 @@ def op15_comparator():
     bb.wire(("A", 21), ("GND", 21), INK)
     bb.wire(("D", 17), ("D", 11), PURPLE)                    # Vref → ピン2
     bb.mark(("D", 10), "Vo")
+    if with_led:
+        bb.res(("B", 10), ("B", 6), R220, "R3 220Ω", lpos="below")
+        led(s, bb, 6, 5, "C")
+        bb.wire(("A", 5), ("GND", 5), INK)
+        legend(s, 480, ["（ここまでは比較回路のサンプルと同じ）", "追加 R3 220Ω（赤赤茶金）：B10〜B6",
+                        "追加 LED：A（長い足）→ C6、K → C5", "追加 黒：A5 → GND 列"],
+               ["Vi ＞ Vref（約 1.67 V）→ 出力 H（約 3.5 V）→ 点灯", "Vi ＜ Vref → 出力 L（約 0 V）→ 消灯",
+                "LED 電流 ＝（3.5 − 2）÷ 220 Ω ≒ 6.8 mA", "DMM：Vo は D10、LED の A 側は D6"])
+        save(s, "op21_bb_comparator_led.svg")
+        return
     legend(s, 480, ["VR：端子3 H3（F3 → E3、A3 → GND）、ワイパ H4、端子1 H5（J5 → +5V）", "緑：Vi G4 → 3番の列 C12",
                     "R1 2kΩ：+5V 列 → J17、橙：F17 → E17", "R2 1kΩ：B17〜B21、A21 → GND、紫：Vref D17 → D11"],
            ["LM358：1〜4番 E10〜E13、8〜5番 F10〜F13", "8番：J10 → +5V、4番：A13 → GND",
@@ -237,14 +265,26 @@ PM_LEFT = ["本体：SW1（+5V）・SW2（±）を ON、SW3 を ±12V に", "8�
 
 
 # ---------- 第6章：増幅回路 ----------
-def op16_noninv():
-    s, bb = board("非反転増幅回路のサンプル配線（SRX-42PS・±12 V、Av ＝ 3）", "pm")
+def op16_noninv(with_led=False):
+    title = "非反転増幅回路 ＋ LED の配線（Av ＝ 3）" if with_led else "非反転増幅回路のサンプル配線（SRX-42PS・±12 V、Av ＝ 3）"
+    s, bb = board(title, "pm")
     pot(s, bb); pot_power(bb); chip(s, bb); unused_b(bb, "C"); pm_power(bb)
     bb.wire(("G", 4), ("C", 12), GREEN)                      # Vi → ＋入力
     bb.wire(("D", 11), ("D", 14), PURPLE)                    # −入力 → 列14
     bb.res(("B", 10), ("B", 14), R2K, "R1 2kΩ", lpos="below")
     bb.res(("C", 14), ("C", 17), R1K, "R2 1kΩ")
     bb.wire(("A", 17), ("GND", 17), INK)
+    if with_led:
+        bb.res(("D", 10), ("D", 6), R1K, "R4 1kΩ")
+        led(s, bb, 6, 5, "B")
+        bb.wire(("A", 5), ("GND", 5), INK)
+        bb.mark(("C", 10), "Vo")
+        legend(s, 480, ["（ここまでは非反転増幅のサンプルと同じ）", "追加 R4 1kΩ（茶黒赤金）：D10〜D6",
+                        "追加 LED：A（長い足）→ B6、K → B5", "追加 黒：A5 → GND 列"],
+               ["Vo ＝ 3 × Vi が約 2 V を超えると光り始める", "Vi を上げるほど明るい（電流 ＝（Vo − 2）÷ 1 kΩ）",
+                "Vi 3 V で Vo 9 V → 約 7 mA、飽和後は明るさ一定", "DMM：Vo は C10（○）、Vi は I4"])
+        save(s, "op22_bb_noninverting_led.svg")
+        return
     bb.mark(("D", 10), "Vo")
     legend(s, 480, [x.format(r="C") for x in PM_LEFT] + ["緑：Vi G4 → ＋入力 3番の列 C12"],
            ["紫：−入力 2番 D11 → 列14 D14", "R1 2kΩ（帰還）：B10〜B14", "R2 1kΩ：C14〜C17、A17 → GND",
@@ -252,8 +292,9 @@ def op16_noninv():
     save(s, "op16_bb_noninverting.svg")
 
 
-def op17_inv():
-    s, bb = board("反転増幅回路のサンプル配線（SRX-42PS・±12 V、Av ＝ −2）", "pm")
+def op17_inv(with_led=False):
+    title = "反転増幅回路 ＋ LED の配線（Av ＝ −2、LED は逆向き）" if with_led else "反転増幅回路のサンプル配線（SRX-42PS・±12 V、Av ＝ −2）"
+    s, bb = board(title, "pm")
     pot(s, bb); pot_power(bb); chip(s, bb); unused_b(bb); pm_power(bb)
     bb.wire(("G", 4), ("C", 7), GREEN)                       # Vi → 列7
     bb.res(("B", 7), ("B", 11), R1K, "R1 1kΩ", lpos="below")
@@ -261,6 +302,17 @@ def op17_inv():
     bb.wire(("D", 11), ("D", 16), PURPLE)                    # −入力 → 列16
     bb.res(("C", 10), ("C", 16), R2K)
     s.text(bb.H("C", 14.5)[0], bb.Y("B") + 2, "R2 2kΩ", size=10, weight="bold")
+    if with_led:
+        bb.res(("D", 10), ("D", 6), R1K, "R4 1kΩ")
+        led(s, bb, 5, 6, "B")                                  # 逆向き：K が出力側（列6）、A が GND 側（列5）
+        bb.wire(("A", 5), ("GND", 5), INK)
+        bb.mark(("A", 10), "Vo", side="right")
+        legend(s, 480, ["（ここまでは反転増幅のサンプルと同じ）", "追加 R4 1kΩ（茶黒赤金）：D10〜D6",
+                        "追加 LED（逆向き）：K（短い足）→ B6、A → B5", "追加 黒：A5 → GND 列"],
+               ["出力がマイナスなので、電流は GND → LED → 出力の向き", "Vo ＝ −2 × Vi が −2 V より下がると光る",
+                "Vi 4 V で Vo −8 V → 約 6 mA", "DMM：Vo は A10（○）、Vi は E7（R1 の入口）"])
+        save(s, "op23_bb_inverting_led.svg")
+        return
     bb.mark(("D", 10), "Vo")
     legend(s, 480, [x.format(r="B") for x in PM_LEFT] + ["緑：Vi G4 → 列7 C7、R1 1kΩ：B7〜B11"],
            ["＋入力 3番：A12 → GND", "紫：−入力 D11 → D16、R2 2kΩ：C10〜C16",
@@ -268,12 +320,23 @@ def op17_inv():
     save(s, "op17_bb_inverting.svg")
 
 
-def op18_follower():
-    s, bb = board("ボルテージフォロワのサンプル配線（SRX-42PS・±12 V、負荷 1 kΩ）", "pm")
+def op18_follower(with_led=False):
+    title = "ボルテージフォロワ ＋ LED の配線（負荷を LED に）" if with_led else "ボルテージフォロワのサンプル配線（SRX-42PS・±12 V、負荷 1 kΩ）"
+    s, bb = board(title, "pm")
     pot(s, bb); pot_power(bb); chip(s, bb); unused_b(bb, "D"); pm_power(bb)
     bb.wire(("G", 4), ("C", 12), GREEN)                      # Vi → ＋入力
     bb.wire(("D", 10), ("D", 11), PURPLE)                    # 出力 → −入力
-    bb.res(("B", 10), ("B", 15), R1K, "負荷 1kΩ", lpos="below")
+    bb.res(("B", 10), ("B", 15), R1K, "R 1kΩ" if with_led else "負荷 1kΩ", lpos="below")
+    if with_led:
+        led(s, bb, 15, 16, "C")
+        bb.wire(("A", 16), ("GND", 16), INK)
+        bb.mark(("C", 10), "Vo")
+        legend(s, 480, ["（ここまではフォロワのサンプルと同じ）", "R 1kΩ：B10〜B15（A15 → GND の線は外す）",
+                        "追加 LED：A（長い足）→ C15、K → C16", "追加 黒：A16 → GND 列"],
+               ["Vo ＝ Vi。LED 電流 ＝（Vi − 2）÷ 1 kΩ", "比較：同じ R 1kΩ＋LED を VR のワイパに直接つなぐと暗い",
+                "（VR は電流を出せないので電圧が下がる）", "DMM：Vo は C10（○）、Vi は I4"])
+        save(s, "op24_bb_follower_led.svg")
+        return
     bb.wire(("A", 15), ("GND", 15), INK)
     bb.mark(("C", 10), "Vo")
     legend(s, 480, [x.format(r="D") for x in PM_LEFT] + ["緑：Vi G4 → ＋入力 3番の列 C12"],
@@ -317,4 +380,6 @@ def op20_layout():
 if __name__ == "__main__":
     for f in (op14_bb, op15_comparator, op16_noninv, op17_inv, op18_follower, op20_layout):
         f()
+    for f in (op15_comparator, op16_noninv, op17_inv, op18_follower):
+        f(with_led=True)
     print("ok")
