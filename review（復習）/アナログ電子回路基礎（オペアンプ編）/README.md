@@ -16,9 +16,9 @@
 | 1 | [アナログ IC](01_analog_ic.md) | アナログとディジタル、アナログ IC の種類、チップ構成・内部構造・回路数・パッケージ、DIP8 のピン番号 |
 | 2 | [オペアンプの基本](02_opamp_basics.md) | 用途と歴史、増幅率と dB、入出力端子、$V_o = A_o(V_{i+} - V_{i-})$、電源、飽和とレール・ツゥ・レール |
 | 3 | [オペアンプの特性と種類](03_opamp_characteristics.md) | 最大定格、オフセット・バイアス電流・ドリフト、スルーレート、GBW、回路構成・機能による種類 |
-| 4 | [比較回路（コンパレータ）](04_comparator.md) | 基準電圧の分圧、H / L の判定、基準電圧の設計 |
+| 4 | [比較回路（コンパレータ）](04_comparator.md) | 基準電圧の分圧、H / L の判定、基準電圧の設計、ブレッドボード（SRX-42PS）での組み方 |
 | 5 | [帰還と負帰還](05_feedback.md) | 帰還率 β、正帰還と負帰還、増幅率 ≒ 1/β、仮想短絡 |
-| 6 | [増幅回路](06_amplifier_circuits.md) | 非反転増幅、反転増幅、ボルテージフォロワ（導出・計算・設計・飽和） |
+| 6 | [増幅回路](06_amplifier_circuits.md) | 非反転増幅、反転増幅、ボルテージフォロワ（導出・計算・設計・飽和）、ブレッドボード（SRX-42PS・±12 V）での組み方と測定 |
 | 7 | [実験：温度センサ回路](07_temperature_sensor_experiment.md) | LM60 の動作確認、29℃ で LED が点灯する回路の設計、穴番号つき配線表、DMM での測定の流れ、トラブル対応、ヒステリシス |
 
 ### 演習・実習の索引
@@ -30,6 +30,8 @@
 | 基準電圧の計算・設計 | 分圧で $V_{ref}$ を作る | [第4章](04_comparator.md#計算例) |
 | 負帰還の増幅率 | $\frac{A}{1 + A\beta}$ と $\frac{1}{\beta}$ の比較 | [第5章](05_feedback.md#計算で確かめる) |
 | 増幅回路の計算・設計 | 非反転・反転・飽和の判定 | [第6章](06_amplifier_circuits.md#確認問題) |
+| 比較回路を組む | SRX-42PS・＋5 V、VR・2 kΩ・1 kΩ | [第4章](04_comparator.md#ブレッドボードで組んでみるsrx-42ps) |
+| 増幅回路を組む | SRX-42PS・±12 V、非反転 3 倍・反転 −2 倍・フォロワ | [第6章](06_amplifier_circuits.md#ブレッドボードで組んでみるsrx-42ps) |
 | 実験 (1)：動作確認回路 | LM60 の出力電圧を測定 | [第7章](07_temperature_sensor_experiment.md#7-2-課題-1-動作確認回路) |
 | 実験 (2)：29℃ で LED 点灯 | 設計・配線・動作試験 | [設計](07_temperature_sensor_experiment.md#7-3-課題-2-29-以上で-led-が点灯する回路の設計)・[配線](07_temperature_sensor_experiment.md#7-4-ブレッドボードの配線何をどの穴に挿すか)・[測定](07_temperature_sensor_experiment.md#7-5-一連の流れ組み立て--測定--動作試験) |
 
@@ -116,7 +118,7 @@
 ├── 05_feedback.md
 ├── 06_amplifier_circuits.md
 ├── 07_temperature_sensor_experiment.md
-├── images/                                ← 図解（SVG、14点）
+├── images/                                ← 図解（SVG、18点）
 └── tools/                                 ← 図解を再生成する Python スクリプト
 ```
 
@@ -126,5 +128,6 @@
 - 図を修正したいときは `tools/` のスクリプトを編集して再生成できます：
 
 ```bash
-python3 tools/figs_op.py images
+python3 tools/figs_op.py images      # 第1〜7章の図
+python3 tools/figs_op_bb.py images   # 第4・6章のブレッドボード配線サンプル
 ```
