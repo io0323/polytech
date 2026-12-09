@@ -251,27 +251,11 @@ def fig09():
 
 # ---------------- fig10 breadboard ----------------
 def fig10():
-    s = SVG(860, 380, "ブレッドボードの内部接続")
-    s.text(430, 26, "ブレッドボード：内部でつながっている穴（色付き線）", size=19, weight="bold")
-    s.rect(40, 50, 780, 300, fill="#fafaf9", stroke="#d6d3d1", sw=2, rx=12)
-    # power rails
-    for y, c, lab in ((80, RED, "電源（＋）ライン：横一列がつながる"), (320, BLUE, "GND（−）ライン：横一列がつながる")):
-        for k in range(30):
-            s.rect(80 + k * 24, y - 5, 10, 10, fill="#e7e5e4", stroke="#a8a29e", sw=1)
-        s.line(75, y + 14 if y < 200 else y - 14, 795, y + 14 if y < 200 else y - 14, color=c, w=4)
-        s.text(430, y - 18 if y < 200 else y + 22, lab, size=14, color=c, weight="bold")
-    # terminal strips
-    for blk, y0 in ((0, 125), (1, 215)):
-        for col in range(22):
-            x = 85 + col * 24
-            for r in range(5):
-                s.rect(x - 5, y0 + r * 15, 10, 10, fill="#e7e5e4", stroke="#a8a29e", sw=1)
-            if col % 1 == 0:
-                s.line(x, y0 - 2, x, y0 + 4 * 15 + 12, color=ORANGE, w=2.5)
-    s.rect(70, 200, 540, 10, fill="#d6d3d1", stroke="none")
-    s.box(625, 118, 185, 66, ["縦5穴がひとまとまり", "（実験回路用）", "横どうしは別"], fill=LORANGE, stroke=ORANGE, size=13)
-    s.box(625, 192, 185, 36, "← 中央の溝で上下は分離", fill=LGRAY, stroke=MUTED, size=12)
-    s.box(625, 238, 185, 66, ["ICは溝をまたいで", "挿すと各ピンが", "別々の列になる"], fill=LGRAY, stroke=MUTED, size=12)
+    from bbsrx import overview
+    s = SVG(880, 470, "ブレッドボードの内部接続")
+    s.text(440, 24, "ブレッドボード（SRX-42PS）：内部でつながっている穴", size=19, weight="bold")
+    s.text(440, 44, "列 1〜30 を抜き出した図。同じ色の枠の 5 穴が 1 つにつながる", size=11, color=MUTED)
+    overview(s, 40, 84, 30)
     save(s, "fig10_breadboard.svg")
 
 

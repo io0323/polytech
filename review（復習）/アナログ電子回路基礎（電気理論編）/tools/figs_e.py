@@ -2,7 +2,7 @@
 import os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from svglib import *
-from figs_c import BB, P, psu
+from bbsrx import SRX, P
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "images"
 os.makedirs(OUT, exist_ok=True)
@@ -62,78 +62,55 @@ def fig26():
 
 
 def fig27():
-    s = SVG(880, 470, "GNDを使った分圧回路の配線と測定")
-    s.text(440, 24, "例1：5 V の分圧回路をブレッドボードに組み、GND を基準に各点を測る", size=17, weight="bold")
-    bb = BB(s, 190, 90, 16, top=("+5V", "GND"))
-    pp, pm = psu(s, 30, 110, "5.00 V")
-    s.poly([pp, (pp[0], 90), bb.H("+", 1)], color=RED, w=5)
-    s.poly([pm, (pm[0], 116), bb.H("-", 1)], color=INK, w=5)
-    s.text(85, 205, "黒（−）端子 ＝ GND", size=11, color=INK, weight="bold")
-    bb.wire(("+", 3), ("a", 3), RED)
-    bb.res(("b", 3), ("b", 8), "2k", "R1 = 2 kΩ", dy=-16)
-    bb.res(("c", 8), ("c", 13), "3k", "R2 = 3 kΩ", dy=18)
-    bb.wire(("d", 13), ("-", 13), INK)
-    for c, lab, col in ((3, "A：5 V", RED), (8, "B：3 V（出力）", PURPLE), (13, "GND：0 V", INK)):
-        x, y = bb.H("e", c)
-        s.text(x, y + 26, lab, size=12, color=col, weight="bold")
-    # DMM
-    com, vo = dmm_box(s, 330, 410, "3.00 V")
-    g = bb.H("-", 15)
-    # black clip to GND rail at col 15: route right side
-    s.path(f"M{com[0]},{com[1]} C{com[0]-40},{com[1]+40} 640,470 640,{g[1]+60} L640,{g[1]+10} L{g[0]},{g[1]}", color=INK, w=2.5)
-    e8 = bb.H("e", 8)
-    s.path(f"M{vo[0]},{vo[1]} C{vo[0]+20},{vo[1]+20} {e8[0]},{e8[1]+90} {e8[0]},{e8[1]}", color=RED, w=2.5)
-    s.dot(*g, r=5, color=INK); s.dot(*e8, r=5, color=RED)
-    s.box(660, 70, 205, 210, ["DMM の黒（COM）は", "GND レールに", "ワニ口で留めておく", "", "赤を当てる場所を", "変えるだけで", "A・B・GND の電圧が", "順に測れる"], fill=LYEL, stroke=ORANGE, size=12)
-    s.box(660, 300, 205, 100, ["赤→ ＋5V レール：5.00 V", "赤→ 列8（B）：3.00 V", "赤→ 列13（GND）：0.00 V"], fill=LBLUE, stroke=BLUE, size=12)
+    s = SVG(880, 560, "GNDを使った分圧回路の配線と測定")
+    s.text(440, 24, "例1：5 V の分圧回路を SRX-42PS に組み、GND を基準に各点を測る", size=17, weight="bold")
+    s.text(440, 44, "+5V は上の内側の列、GND は下の内側の列（本体の中でつながっている）", size=11, color=MUTED)
+    bb = SRX(s, 40, 90, 16)
+    bb.wire(("+5", 3), ("J", 3), RED)
+    bb.res(("I", 3), ("I", 8), "2k", "R1 = 2 kΩ")
+    bb.res(("H", 8), ("H", 13), "3k", "R2 = 3 kΩ", lpos="below")
+    bb.wire(("F", 13), ("GND", 13), INK)
+    for c, lab, col in ((3, "A：5 V", RED), (8, "B：3 V（出力）", PURPLE)):
+        x, y = bb.H("G", c)
+        s.text(x, y + 2, lab, size=11, color=col, weight="bold")
+    com, vo = dmm_box(s, 330, 500, "3.00 V")
+    g = bb.H("GND", 15)
+    s.path(f"M{com[0]},{com[1]} C{com[0]-30},{com[1]+30} {g[0]+60},{g[1]+80} {g[0]},{g[1]}", color=INK, w=2.5)
+    f8 = bb.H("F", 8)
+    s.path(f"M{vo[0]},{vo[1]} C{vo[0]+40},{vo[1]+20} {f8[0]-80},{f8[1]+60} {f8[0]},{f8[1]}", color=RED, w=2.5)
+    s.dot(*g, r=5, color=INK); s.dot(*f8, r=5, color=RED)
+    s.box(560, 90, 300, 190, ["DMM の黒（COM）は", "下の GND 列に", "ワニ口で留めておく", "", "赤を当てる場所を変えるだけで",
+                              "A・B・GND の電圧が順に測れる"], fill=LYEL, stroke=ORANGE, size=12)
+    s.box(560, 300, 300, 100, ["赤 → +5V 列：5.00 V", "赤 → 列8（F8 など）：3.00 V", "赤 → 列13（F13）：0.00 V"], fill=LBLUE, stroke=BLUE, size=12)
     s.save(os.path.join(OUT, "fig27_bb_gnd_divider.svg"))
 
 
 def fig28():
-    s = SVG(880, 560, "±15V電源とGND")
-    s.text(440, 24, "例2：±15 V 電源 ― GND は「−端子」ではなく真ん中の端子", size=17, weight="bold")
-    # schematic (left)
-    cx = 110
-    flag(s, cx, 85, "+15 V")
-    s.line(cx, 90, cx, 112)
-    s.resistor(cx, 147, length=66, label="R1", value="10 kΩ", lside="right")
-    s.line(cx, 180, cx, 240); s.dot(cx, 210)
-    s.line(cx, 210, cx - 40, 210); s.circle(cx - 45, 210, 5, fill="#fff", stroke=PURPLE, sw=2.5)
-    s.text(cx - 45, 192, "M", size=14, weight="bold", color=PURPLE)
-    s.resistor(cx, 273, length=66, label="R2", value="10 kΩ", lside="right")
-    s.line(cx, 306, cx, 328)
-    s.circle(cx, 333, 5, fill="#fff", stroke=BLUE, sw=2.5)
-    s.text(cx, 355, "−15 V", size=15, weight="bold", color=BLUE)
-    s.text(cx, 395, "GND は回路に直接つながらず", size=11, color=MUTED)
-    s.text(cx, 412, "「測る基準」として使う", size=11, color=MUTED)
-    # breadboard (right)
-    bb = BB(s, 330, 90, 16, top=("+15V", "GND"), bottom=("GND", "−15V"))
-    # PSU with 3 terminals
-    px, py = 195, 300
-    s.rect(px, py, 110, 100, fill=LGRAY, stroke=INK, sw=2, rx=8)
-    s.text(px + 55, py + 84, "±15 V 電源", size=11, weight="bold")
-    terms = [(px + 22, RED, "+15"), (px + 55, INK, "COM"), (px + 88, BLUE, "−15")]
-    for x, c, lab in terms:
-        s.circle(x, py + 16, 7, fill=c, stroke=INK, sw=1)
-        s.text(x, py + 40, lab, size=11, weight="bold", color=c)
-    s.text(px + 55, py + 60, "COM ＝ GND", size=11, weight="bold")
-    p15, pc, m15 = (px + 22, py + 9), (px + 55, py + 9), (px + 88, py + 9)
-    t1, tg, bm = bb.H("+", 1), bb.H("-", 1), bb.H("b-", 1)
-    s.poly([p15, (p15[0], 70), (t1[0] - 30, 70), (t1[0] - 30, t1[1]), t1], color=RED, w=4)
-    s.poly([pc, (pc[0], 120), (tg[0] - 20, 120), (tg[0] - 20, tg[1]), tg], color=INK, w=4)
-    s.poly([m15, (m15[0], py - 10), (bm[0] - 10, py - 10), (bm[0] - 10, bm[1]), bm], color=BLUE, w=4)
-    # link top GND and bottom GND at col 16
-    a, b = bb.H("-", 16), bb.H("b+", 16)
-    s.poly([a, (a[0] + 16, a[1]), (b[0] + 16, b[1]), b], color=INK, w=4)
-    s.dot(*a, r=4, color=INK); s.dot(*b, r=4, color=INK)
-    # circuit
-    bb.wire(("+", 3), ("a", 3), RED)
-    bb.res(("b", 3), ("b", 8), "10k", "R1 = 10 kΩ", dy=-16)
-    bb.res(("c", 8), ("c", 13), "10k", "R2 = 10 kΩ", dy=18)
-    bb.wire(("e", 13), ("b-", 13), BLUE)
-    s.text(bb.H("d", 8)[0], bb.H("d", 8)[1] + 2, "M", size=13, weight="bold", color=PURPLE)
-    s.box(330, 430, 250, 116, ["上の GND と下の GND を", "ジャンパでつなぐ（列16の外側）", "", "−15 V は一番低い電位。", "GND（0 V）とは別物"], fill=LYEL, stroke=ORANGE, size=12)
-    s.box(600, 430, 265, 116, ["黒（COM）を GND に当てて", "赤→ ＋15V レール： 15.0 V", "赤→ 列8（M）：   0.00 V", "赤→ −15V レール：−15.0 V"], fill=LBLUE, stroke=BLUE, size=12)
+    s = SVG(880, 600, "±15V電源とGND")
+    s.text(440, 24, "例2：±15 V と GND ― GND は −15 V の列ではなく、下の内側の列", size=17, weight="bold")
+    s.text(440, 44, "SRX-42PS：SW2 を ON、SW3 を ±15V に。+15V は上の外側、−15V は下の外側", size=11, color=MUTED)
+    cx = 90
+    flag(s, cx, 105, "+15 V")
+    s.line(cx, 110, cx, 132)
+    s.resistor(cx, 167, length=66, label="R1", value="10 kΩ", lside="right")
+    s.line(cx, 200, cx, 260); s.dot(cx, 230)
+    s.line(cx, 230, cx - 40, 230); s.circle(cx - 45, 230, 5, fill="#fff", stroke=PURPLE, sw=2.5)
+    s.text(cx - 45, 212, "M", size=14, weight="bold", color=PURPLE)
+    s.resistor(cx, 293, length=66, label="R2", value="10 kΩ", lside="right")
+    s.line(cx, 326, cx, 348)
+    s.circle(cx, 353, 5, fill="#fff", stroke=BLUE, sw=2.5)
+    s.text(cx, 375, "−15 V", size=15, weight="bold", color=BLUE)
+    s.text(cx, 410, "GND は回路に直接つながらず", size=11, color=MUTED)
+    s.text(cx, 427, "「測る基準」として使う", size=11, color=MUTED)
+    bb = SRX(s, 220, 90, 16, used=("+15", "GND", "-15"))
+    bb.wire(("J", 3), ("+15", 3), "#ca8a04")
+    bb.res(("I", 3), ("I", 8), "10k", "R1 = 10 kΩ")
+    bb.res(("H", 8), ("H", 13), "10k", "R2 = 10 kΩ", lpos="below")
+    bb.wire(("F", 13), ("-15", 14), BLUE)
+    s.text(bb.H("G", 8)[0], bb.Y("G") + 2, "M", size=13, weight="bold", color=PURPLE)
+    s.box(220, 480, 300, 110, ["+15V（上の外側）と +5V（上の内側）、", "GND（下の内側）と −15V（下の外側）を", "取り違えない", "",
+                               "−15 V は一番低い電位。GND（0 V）とは別物"], fill=LYEL, stroke=ORANGE, size=12)
+    s.box(540, 480, 320, 110, ["黒（COM）を GND 列に当てて", "赤 → +15V 列：15.0 V", "赤 → 列8（M）：0.00 V", "赤 → −15V 列：−15.0 V"], fill=LBLUE, stroke=BLUE, size=12)
     s.save(os.path.join(OUT, "fig28_bb_dual_supply.svg"))
 
 

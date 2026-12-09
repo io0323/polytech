@@ -108,7 +108,7 @@
 ```bash
 python3 tools/figs_a.py images   # 第1〜3章の図
 python3 tools/figs_b.py images   # 第4〜7章の図
-python3 tools/figs_c.py images   # 第8章（ブレッドボード配線図）
+python3 tools/figs_c.py images   # 第8章（ブレッドボード配線図、SRX-42PS。共通部品は tools/bbsrx.py）
 python3 tools/figs_e.py images   # 第8章（GND を使った例）
 python3 tools/figs_d.py images   # 第9章（DMM）
 python3 tools/figs_f.py images   # 第2章（抵抗のイラスト：向き・代表的な値）
