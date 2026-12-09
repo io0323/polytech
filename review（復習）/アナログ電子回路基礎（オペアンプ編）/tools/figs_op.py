@@ -36,9 +36,9 @@ def terminal(s, x, y, label=None, side="left", color=RED):
 
 # ---------------- figures ----------------
 def op01_signals():
-    s = SVG(860, 300, "アナログ信号とディジタル信号")
-    s.text(430, 26, "アナログ信号（連続）とディジタル信号（離散）", size=18, weight="bold")
-    for k, (ox, title, col) in enumerate(((40, "アナログ信号：連続的に変化", RED), (460, "ディジタル信号：とびとびの値（H / L）", BLUE))):
+    s = SVG(860, 300, "アナログ信号とデジタル信号")
+    s.text(430, 26, "アナログ信号（連続）とデジタル信号（離散）", size=18, weight="bold")
+    for k, (ox, title, col) in enumerate(((40, "アナログ信号：連続的に変化", RED), (460, "デジタル信号：とびとびの値（H / L）", BLUE))):
         s.text(ox + 180, 62, title, size=15, weight="bold", color=col)
         x0, y0, w = ox + 20, 230, 340
         s.line(x0, y0, x0 + w + 10, y0, color=MUTED, w=1.5, marker="ahK")
