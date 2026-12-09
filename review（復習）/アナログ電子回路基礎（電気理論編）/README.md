@@ -11,7 +11,7 @@
 | 章 | タイトル | 主な内容 |
 |:-:|---|---|
 | 1 | [電気の基礎](01_basics.md) | 電子と電流の向き、導体・絶縁体、V・I・R、オームの法則、回路図、実習 0-1 |
-| 2 | [抵抗器・指数・接頭語](02_resistor_and_units.md) | 抵抗器の種類、カラーコード、計算例、指数、接頭語、実習 0-2・0-3 |
+| 2 | [抵抗器・指数・接頭語](02_resistor_and_units.md) | 抵抗器の種類、カラーコード（向き・代表的な値のイラスト）、計算例、指数、接頭語、実習 0-2・0-3 |
 | 3 | [電圧の基準とテスター測定](03_measurement.md) | 電圧の基準、テスター、電圧（並列）・電流（直列）の測定、ブレッドボード、実習 0-4・0-5 |
 | 4 | [電圧降下と合成抵抗](04_voltage_drop_and_combined_resistance.md) | 電圧降下、GND、直列（分圧）・並列（分流）、実習 0-4・0-8・0-9 |
 | 5 | [電力と電力量](05_power.md) | P = VI、ジュール熱、電力量、kWh、熱量の例題 |
@@ -96,7 +96,7 @@
 ├── 07_capacitor_and_coil.md
 ├── 08_breadboard_and_circuit_design.md
 ├── 09_dmm_measurement_patterns.md
-├── images/                   ← 図解（SVG、28点）
+├── images/                   ← 図解（SVG、31点）
 └── tools/                    ← 図解を再生成する Python スクリプト
 ```
 
@@ -111,4 +111,5 @@ python3 tools/figs_b.py images   # 第4〜7章の図
 python3 tools/figs_c.py images   # 第8章（ブレッドボード配線図）
 python3 tools/figs_e.py images   # 第8章（GND を使った例）
 python3 tools/figs_d.py images   # 第9章（DMM）
+python3 tools/figs_f.py images   # 第2章（抵抗のイラスト：向き・代表的な値）
 ```
