@@ -20,6 +20,8 @@
 | 6 | [スイッチング回路](06_switching.md) | IB と Rb の計算、hFE のばらつきへの対策 |
 | 7 | [無安定マルチバイブレータ](07_astable_multivibrator.md) | 動作のしくみ、各部波形（図 3-1）、発振周波数、実習課題 |
 | 8 | [（補足）実習の組み方と測定](08_practice_guide.md) | 穴番号つきの配線表（何をどこに挿すか）、DMM での部品チェック、LED 回路の一連の流れ、オシロスコープの使い方、トランジスタで LED を ON/OFF、マルチバイブレータの配線と観測 |
+| 9 | [オシロスコープの使い方](09_oscilloscope.md) | プローブ接続（GND・×10）、操作パネル、画面の見方、MEASURE、VOLTS/DIV・SEC/DIV・POSITION、トリガ、入力結合、複数チャンネル、カーソル |
+| 10 | [2SC1815 のデータシート](10_2sc1815_datasheet.md) | 特長・ピン配置、最大定格とコレクタ損失、電気的特性と hFE ランク、特性グラフの読み方（温度と VBE） |
 
 ### 演習・実習の索引
 
@@ -31,6 +33,8 @@
 | スイッチング回路の計算 | IB・Rb、hFE を半分にした計算 | [第6章](06_switching.md) |
 | 図 3-1 各部波形 | VC1・VB1・VC2・VB2 の波形 | [第7章](07_astable_multivibrator.md#各部波形図-3-1-の解答) |
 | 実習課題：無安定マルチバイブレータ | 周期・周波数の計算と観測 | [第7章](07_astable_multivibrator.md#実習課題無安定マルチバイブレータ回路の実験)・[組み方](08_practice_guide.md#6-実習2無安定マルチバイブレータの組み方と観測) |
+| オシロの目盛りの読み方 | 電圧・周期・周波数、MEASURE・カーソルの確かめ算 | [第9章](09_oscilloscope.md#確認問題) |
+| 2SC1815 の定格チェック | コレクタ損失、hFE ランクで IB を計算 | [第10章](10_2sc1815_datasheet.md#確認問題) |
 
 ---
 
@@ -48,6 +52,8 @@
 | ベース抵抗 | $R_b = \dfrac{\text{入力電圧} - 0.6}{I_B}$ | hFE は半分程度、または IB を 2〜5倍で設計 |
 | マルチバイブレータの周期 | $T_1 \fallingdotseq 0.69 C_2 R_{B2}$、 $T_2 \fallingdotseq 0.69 C_1 R_{B1}$ | |
 | マルチバイブレータの周波数 | $f = \dfrac{1}{1.38\,CR}$ | 0.1 μF・30 kΩ → 約 242 Hz |
+| オシロの読み方 | 電圧 ＝ V/div × 目盛り、周期 ＝ s/div × 目盛り、$f = 1/T$ | 250 μs × 4 ＝ 1 ms → 1 kHz |
+| コレクタ損失 | $P_C = I_C \times V_{CE} \leq 400\ \mathrm{mW}$（2SC1815） | 5 V なら IC ≦ 80 mA |
 
 **単位の近道**：V ÷ mA ＝ kΩ、V ÷ kΩ ＝ mA、μF × kΩ ＝ ms
 
@@ -117,7 +123,9 @@
 ├── 06_switching.md
 ├── 07_astable_multivibrator.md
 ├── 08_practice_guide.md
-├── images/                       ← 図解（SVG、18点）
+├── 09_oscilloscope.md
+├── 10_2sc1815_datasheet.md
+├── images/                       ← 図解（SVG、25点）
 └── tools/                        ← 図解を再生成する Python スクリプト
 ```
 
@@ -129,4 +137,5 @@
 ```bash
 python3 tools/figs_dt.py images      # 第1〜7章の図
 python3 tools/figs_dt_bb.py images   # 第8章（配線図・ピン配置・穴番号）
+python3 tools/figs_dt_osc.py images  # 第9章（オシロスコープ）・第10章（2SC1815）
 ```
