@@ -264,4 +264,4 @@ $$
 | 型番 | B / C / Q（グレード）、M3X（SOT-23）、Z（TO-92） |
 | 応用 | 非反転増幅（3 倍）で 18.75 mV/℃ にすると細かく読める |
 
-[← 前の章：LM358 のデータシート](08_lm358_datasheet.md) ｜ [目次](README.md)
+[← 前の章：LM358 のデータシート](08_lm358_datasheet.md) ｜ [目次](README.md) ｜ [次の章：16P 課題 →](10_two_stage_temperature_switch.md)

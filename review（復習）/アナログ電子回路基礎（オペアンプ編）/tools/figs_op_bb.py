@@ -377,9 +377,59 @@ def op20_layout():
     save(s, "op20_srx42ps_layout.svg")
 
 
+def op29_two_stage_bb():
+    s, bb = board("16P 課題：温度センサ＋非反転増幅＋比較回路の配線（SRX-42PS）", "pm", h=640)
+    # LM60（下半分 B14・B15・B16）
+    for i, lab in enumerate(("1", "2", "3")):
+        x, y = bb.H("B", 14 + i)
+        s.line(x, y, x, y - 14, color="#9ca3af", w=2.5); s.dot(x, y, 3, "#6b7280")
+        s.text(x + 7, y + 10, lab, size=9, weight="bold", color=PURPLE)
+    x, y = bb.H("B", 15)
+    s.path(f"M{x-26},{y-14} L{x-26},{y-24} A26,14 0 0 1 {x+26},{y-24} L{x+26},{y-14} Z", fill="#1f2937", color=INK, w=1.5)
+    s.text(x, y - 22, "LM60", size=9, color="#fff", weight="bold")
+    bb.wire(("E", 14), ("+5", 14), RED)              # LM60 1番 → +5V
+    bb.wire(("A", 16), ("GND", 16), INK)             # LM60 3番 → GND
+    bb.wire(("D", 15), ("D", 12), GREEN)             # Vout → ① ＋入力（3番）
+    chip(s, bb)
+    bb.wire(("J", 10), ("+15", 9), "#ca8a04")        # 8番 → +15V
+    bb.wire(("A", 13), ("GND", 13), INK)             # 4番 → GND
+    # ① 非反転増幅：−入力（列11）→ 列7、R1 2k C10–C7、R2 1k B7–B3、A3 → GND
+    bb.wire(("D", 11), ("D", 7), PURPLE)
+    bb.res(("C", 10), ("C", 7), R2K, "R1 2kΩ", lpos="below")
+    bb.res(("B", 7), ("B", 3), R1K, "R2 1kΩ", lpos="below")
+    bb.wire(("A", 3), ("GND", 3), INK)
+    # ① 出力（列10 下）→ ② ＋入力（列13 上）
+    a, b = bb.H("D", 10), bb.H("G", 13)
+    s.path(f"M{a[0]},{a[1]} C{a[0]-40},{a[1]-60} {b[0]+60},{b[1]-70} {b[0]},{b[1]}", color=TEAL, w=3)
+    s.dot(*a, r=3.5, color=TEAL); s.dot(*b, r=3.5, color=TEAL)
+    # VR 10k（上半分 H20・H21・H22）
+    for i, lab in enumerate(("1", "2", "3")):
+        x, y = bb.H("H", 20 + i)
+        s.line(x, y, x, y - 12, color="#9ca3af", w=2.5); s.dot(x, y, 3, "#6b7280")
+    x, y = bb.H("H", 21)
+    s.rect(x - 28, y - 34, 56, 22, fill="#1d4ed8", stroke=INK, sw=1.5, rx=4)
+    s.circle(x, y - 23, 7, fill="#e5e7eb", stroke=INK, sw=1.2); s.line(x - 5, y - 23, x + 5, y - 23, color=INK, w=2)
+    s.text(x + 34, y - 23, "VR 10kΩ", size=10, anchor="start", weight="bold", color=BLUE)
+    bb.wire(("J", 20), ("+15", 20), "#ca8a04")       # VR 端 → +15V
+    bb.wire(("F", 22), ("GND", 22), INK)             # VR 端 → GND
+    bb.wire(("I", 21), ("I", 12), ORANGE)            # ワイパ → ② −入力（6番）
+    # ② 出力（列11 上）→ R4 1k → LED → GND
+    bb.res(("I", 11), ("I", 7), R1K, "R4 1kΩ")
+    led(s, bb, 7, 6, "G")
+    bb.wire(("F", 6), ("GND", 6), INK)
+    legend(s, 520, ["本体：SW1・SW2 を ON、SW3 を ±15V に", "LM60：B14・B15・B16（1・2・3）、E14 → +5V、A16 → GND",
+                    "緑：Vout D15 → ① ＋入力 D12（3番）", "LM358：1〜4番 E10〜E13、8〜5番 F10〜F13、J10 → +15V、A13 → GND",
+                    "①：紫 D11 → D7、R1 2kΩ C10〜C7、R2 1kΩ B7〜B3、A3 → GND"],
+           ["青緑：① 出力 D10 → ② ＋入力 G13（5番）", "VR：H20・H21・H22、J20 → +15V、F22 → GND",
+            "橙：ワイパ I21 → ② −入力 I12（6番）", "②出力（7番）：R4 1kΩ I11〜I7、LED A → G7・K → G6",
+            "黒：F6 → GND、DMM：Vo は A15・VA は A10、Vref は G21"])
+    save(s, "op29_bb_two_stage.svg")
+
+
 if __name__ == "__main__":
     for f in (op14_bb, op15_comparator, op16_noninv, op17_inv, op18_follower, op20_layout):
         f()
     for f in (op15_comparator, op16_noninv, op17_inv, op18_follower):
         f(with_led=True)
+    op29_two_stage_bb()
     print("ok")
