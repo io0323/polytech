@@ -32,6 +32,7 @@
 | 負帰還の増幅率 | $\frac{A}{1 + A\beta}$ と $\frac{1}{\beta}$ の比較 | [第5章](05_feedback.md#計算で確かめる) |
 | 増幅回路の計算・設計 | 非反転・反転・飽和の判定 | [第6章](06_amplifier_circuits.md#確認問題) |
 | 比較回路を組む | SRX-42PS・＋5 V、VR・2 kΩ・1 kΩ | [第4章](04_comparator.md#ブレッドボードで組んでみるsrx-42ps) |
+| LED を光らせる | 比較回路の H/L、非反転の明るさ、反転（LED 逆向き）、フォロワで明るさ比較 | [第4章](04_comparator.md#led-を追加して光らせる)・[第6章](06_amplifier_circuits.md#led-を追加して光らせる入力に比例して明るくなる) |
 | 増幅回路を組む | SRX-42PS・±12 V、非反転 3 倍・反転 −2 倍・フォロワ | [第6章](06_amplifier_circuits.md#ブレッドボードで組んでみるsrx-42ps) |
 | 実験 (1)：動作確認回路 | LM60 の出力電圧を測定 | [第7章](07_temperature_sensor_experiment.md#7-2-課題-1-動作確認回路) |
 | データシートの読み取り | 定格・特性値と講座の回路のチェック | [第8章](08_lm358_datasheet.md#確認問題) |
@@ -124,7 +125,7 @@
 ├── 06_amplifier_circuits.md
 ├── 07_temperature_sensor_experiment.md
 ├── 08_lm358_datasheet.md
-├── images/                                ← 図解（SVG、20点）
+├── images/                                ← 図解（SVG、24点）
 └── tools/                                 ← 図解を再生成する Python スクリプト
 ```
 
