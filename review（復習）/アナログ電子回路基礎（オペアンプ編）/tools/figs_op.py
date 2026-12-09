@@ -524,8 +524,40 @@ def op14_bb():
     save(s, "op14_bb_temperature_alarm.svg")
 
 
+def op19_ranges():
+    s = SVG(880, 420, "LM358の入力・出力の範囲")
+    s.text(440, 26, "LM358 が扱える電圧の範囲（入力：同相入力電圧範囲、出力：振れる範囲の目安）", size=16, weight="bold")
+    for k, (ox, title, vmin, vmax, ticks, inp, outp) in enumerate((
+            (70, "単一電源 ＋5 V", 0.0, 5.0, [0, 1, 2, 3, 3.5, 4, 5], (0.0, 3.5), (0.005, 3.5)),
+            (480, "対称電源 ±12 V", -12.0, 12.0, [-12, -6, 0, 6, 10.5, 12], (-12.0, 10.5), (-11.9, 10.5)))):
+        top, bot = 70, 360
+        Y = lambda v: bot - (v - vmin) / (vmax - vmin) * (bot - top)
+        s.text(ox + 150, 50, title, size=15, weight="bold", color=BLUE if k else GREEN)
+        s.line(ox + 40, top, ox + 40, bot, color=MUTED, w=1.5)
+        for t in ticks:
+            s.line(ox + 34, Y(t), ox + 46, Y(t), color=MUTED, w=1.2)
+            s.text(ox + 30, Y(t), f"{t:g} V".replace("-", "−"), size=11, anchor="end", color=MUTED)
+        s.line(ox + 40, Y(vmax), ox + 330, Y(vmax), color=RED, w=1.5, dash="5 4")
+        s.line(ox + 40, Y(vmin), ox + 330, Y(vmin), color=INK, w=1.5, dash="5 4")
+        s.text(ox + 334, Y(vmax), "V＋（8番）", size=11, anchor="start", color=RED, weight="bold")
+        s.text(ox + 334, Y(vmin), "GND（4番）" if k == 0 else "V−（4番）", size=11, anchor="start", weight="bold")
+        s.rect(ox + 80, Y(inp[1]), 80, Y(inp[0]) - Y(inp[1]), fill=LGREEN, stroke=GREEN, sw=2, rx=4)
+        s.text(ox + 120, (Y(inp[1]) + Y(inp[0])) / 2 - 10, "入力", size=13, weight="bold", color=GREEN)
+        s.text(ox + 120, (Y(inp[1]) + Y(inp[0])) / 2 + 10, "OK", size=13, weight="bold", color=GREEN)
+        s.rect(ox + 80, Y(vmax), 80, Y(inp[1]) - Y(vmax), fill="#fee2e2", stroke=RED, sw=1.5, rx=4, dash="4 3")
+        s.text(ox + 120, (Y(vmax) + Y(inp[1])) / 2, "範囲外", size=11, color=RED, weight="bold")
+        s.rect(ox + 200, Y(outp[1]), 80, Y(outp[0]) - Y(outp[1]), fill=LBLUE, stroke=BLUE, sw=2, rx=4)
+        s.text(ox + 240, (Y(outp[1]) + Y(outp[0])) / 2 - 10, "出力", size=13, weight="bold", color=BLUE)
+        s.text(ox + 240, (Y(outp[1]) + Y(outp[0])) / 2 + 10, "の目安", size=12, weight="bold", color=BLUE)
+        s.text(ox + 286, Y(outp[1]) + 12, "V＋ − 1.5 V", size=10, anchor="start", color=BLUE)
+        s.text(ox + 286, Y(outp[1]) + 26, "程度まで", size=10, anchor="start", color=BLUE)
+    s.text(440, 392, "入力の上限は V＋ − 1.5 V（25℃）。下限は V−（GND）まで。GND より 0.3 V 以上低い電圧は入れない", size=12)
+    s.text(440, 410, "出力の上限は負荷と電源電圧で変わる（重い負荷ほど低い）。L 側は軽い負荷なら V− の数 mV 上まで下がる", size=12, color=MUTED)
+    save(s, "op19_lm358_ranges.svg")
+
+
 if __name__ == "__main__":
     for f in (op01_signals, op02_packages, op03_amp_symbol, op04_opamp_terminals, op05_transfer, op06_ac_char,
-              op07_comparator, op08_feedback, op09_noninv, op10_inv, op11_follower, op12_lm60, op13_alarm, op14_bb):
+              op07_comparator, op08_feedback, op09_noninv, op10_inv, op11_follower, op12_lm60, op13_alarm, op14_bb, op19_ranges):
         f()
     print("ok")
