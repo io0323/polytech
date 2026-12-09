@@ -21,6 +21,7 @@
 | 6 | [増幅回路](06_amplifier_circuits.md) | 非反転増幅、反転増幅、ボルテージフォロワ（導出・計算・設計・飽和）、ブレッドボード（SRX-42PS・±12 V）での組み方と測定 |
 | 7 | [実験：温度センサ回路](07_temperature_sensor_experiment.md) | LM60 の動作確認、29℃ で LED が点灯する回路の設計、穴番号つき配線表、DMM での測定の流れ、トラブル対応、ヒステリシス |
 | 8 | [LM358 のデータシートを読む](08_lm358_datasheet.md) | データシートの日本語訳（特長・概要・絶対最大定格・推奨動作条件・ピン・電気的特性）、単位と値のフォロー、講座の回路とのチェック |
+| 9 | [LM60 のデータシートを読む](09_lm60_datasheet.md) | 特長・概要（6.25 mV/℃・424 mV・−40〜125℃）、ピン配置（TO-92 底面図）、型番、精度と誤差の見積もり、出力インピーダンス、増幅の応用 |
 
 ### 演習・実習の索引
 
@@ -35,7 +36,7 @@
 | LED を光らせる | 比較回路の H/L、非反転の明るさ、反転（LED 逆向き）、フォロワで明るさ比較 | [第4章](04_comparator.md#led-を追加して光らせる)・[第6章](06_amplifier_circuits.md#led-を追加して光らせる入力に比例して明るくなる) |
 | 増幅回路を組む | SRX-42PS・±12 V、非反転 3 倍・反転 −2 倍・フォロワ | [第6章](06_amplifier_circuits.md#ブレッドボードで組んでみるsrx-42ps) |
 | 実験 (1)：動作確認回路 | LM60 の出力電圧を測定 | [第7章](07_temperature_sensor_experiment.md#7-2-課題-1-動作確認回路) |
-| データシートの読み取り | 定格・特性値と講座の回路のチェック | [第8章](08_lm358_datasheet.md#確認問題) |
+| データシートの読み取り | 定格・特性値と講座の回路のチェック | [第8章](08_lm358_datasheet.md#確認問題)・[第9章](09_lm60_datasheet.md#確認問題) |
 | 実験 (2)：29℃ で LED 点灯 | 設計・配線・動作試験 | [設計](07_temperature_sensor_experiment.md#7-3-課題-2-29-以上で-led-が点灯する回路の設計)・[配線](07_temperature_sensor_experiment.md#7-4-ブレッドボードの配線何をどの穴に挿すか)・[測定](07_temperature_sensor_experiment.md#7-5-一連の流れ組み立て--測定--動作試験) |
 
 ---
@@ -125,7 +126,8 @@
 ├── 06_amplifier_circuits.md
 ├── 07_temperature_sensor_experiment.md
 ├── 08_lm358_datasheet.md
-├── images/                                ← 図解（SVG、24点）
+├── 09_lm60_datasheet.md
+├── images/                                ← 図解（SVG、27点）
 └── tools/                                 ← 図解を再生成する Python スクリプト
 ```
 

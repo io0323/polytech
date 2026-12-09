@@ -1,6 +1,6 @@
 # 第8章 LM358 のデータシートを読む（日本語訳とフォロー）
 
-[← 前の章：実験 温度センサ回路](07_temperature_sensor_experiment.md) ｜ [目次](README.md)
+[← 前の章：実験 温度センサ回路](07_temperature_sensor_experiment.md) ｜ [目次](README.md) ｜ [次の章：LM60 のデータシート →](09_lm60_datasheet.md)
 
 ---
 
@@ -418,4 +418,4 @@ $$
 | 出力 | H は電源より数 V 低い、L はほぼ 0 V。ソース電流 20 mA 以上 |
 | 読み方 | 設計は MIN・MAX で。メーカーごとに値が違うので手元の IC のデータシートで確認 |
 
-[← 前の章：実験 温度センサ回路](07_temperature_sensor_experiment.md) ｜ [目次](README.md)
+[← 前の章：実験 温度センサ回路](07_temperature_sensor_experiment.md) ｜ [目次](README.md) ｜ [次の章：LM60 のデータシート →](09_lm60_datasheet.md)

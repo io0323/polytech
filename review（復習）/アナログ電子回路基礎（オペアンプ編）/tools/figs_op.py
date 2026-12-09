@@ -418,8 +418,107 @@ def op19_ranges():
     save(s, "op19_lm358_ranges.svg")
 
 
+def op25_lm60_pinout():
+    s = SVG(900, 460, "LM60 のピン配置と内部")
+    s.text(450, 26, "LM60（TO-92）のピン配置と内部のしくみ", size=17, weight="bold")
+    # 正面図
+    x, y = 120, 70
+    s.path(f"M{x-55},{y+110} L{x-55},{y+40} A55,45 0 0 1 {x+55},{y+40} L{x+55},{y+110} Z", fill="#1f2937", color=INK, w=2)
+    s.text(x, y + 70, "LM60", size=15, color="#fff", weight="bold")
+    s.text(x, y + 92, "BIZ", size=12, color="#fde68a", weight="bold")
+    for i, (lab, col) in enumerate((("1 +Vs", RED), ("2 Vo", PURPLE), ("3 GND", INK))):
+        lx = x - 30 + i * 30
+        s.line(lx, y + 110, lx, y + 190, color="#9ca3af", w=5)
+        s.text(lx, y + 208 + (i % 2) * 16, lab, size=12, weight="bold", color=col)
+    s.text(x, y + 262, "正面（平らな面）を手前、足を下", size=12, color=MUTED)
+    s.text(x, y + 280, "左から 1・2・3", size=13, weight="bold")
+    # 底面図
+    bx, by = 330, 150
+    s.path(f"M{bx-70},{by} L{bx+70},{by} A70,70 0 0 1 {bx-70},{by} Z", fill="#e5e7eb", color=INK, w=2)
+    for i, lab in enumerate(("+Vs", "Vout", "GND")):
+        px = bx - 34 + i * 34
+        s.rect(px - 8, by + 8, 16, 12, fill="#fff", stroke=INK, sw=1.5)
+        s.text(px, by - 10, lab, size=11, weight="bold")
+    s.text(bx, by + 92, "底面図（データシートの描き方）", size=12, color=MUTED)
+    s.text(bx, by + 110, "平らな面が上。左から +Vs・Vout・GND", size=12, color=MUTED)
+    s.text(bx, by + 128, "→ 正面図と左右は同じ", size=12, weight="bold", color=BLUE)
+    # 内部ブロック
+    ox, oy = 520, 60
+    s.rect(ox, oy + 20, 340, 250, fill="#fff", stroke=INK, sw=2, rx=8)
+    s.text(ox + 30, oy + 12, "+Vs", size=12, weight="bold", color=RED)
+    s.line(ox + 40, oy + 20, ox + 40, oy + 60)
+    s.rect(ox + 20, oy + 60, 120, 90, fill=LBLUE, stroke=BLUE, sw=1.5, rx=6)
+    s.text(ox + 80, oy + 80, "温度を感じる", size=11, weight="bold", color=BLUE)
+    s.text(ox + 80, oy + 96, "トランジスタ", size=11, weight="bold", color=BLUE)
+    s.text(ox + 80, oy + 120, "（VBE が温度で", size=10, color=MUTED)
+    s.text(ox + 80, oy + 134, "　変わる）", size=10, color=MUTED)
+    s.line(ox + 80, oy + 150, ox + 80, oy + 185); s.dot(ox + 80, oy + 170)
+    s.circle(ox + 80, oy + 205, 18, fill="#fff", stroke=INK, sw=2)
+    s.line(ox + 80, oy + 195, ox + 80, oy + 215, color=INK, w=2, marker="ahK")
+    s.text(ox + 110, oy + 205, "定電流", size=10, anchor="start", color=MUTED)
+    s.line(ox + 80, oy + 223, ox + 80, oy + 270)
+    s.text(ox + 80, oy + 290, "GND", size=12, weight="bold")
+    s.line(ox + 80, oy + 170, ox + 190, oy + 170)
+    s.poly([(ox + 190, oy + 145), (ox + 190, oy + 195), (ox + 245, oy + 170)], close=True, fill="#fff", color=INK, w=2)
+    s.text(ox + 205, oy + 170, "×", size=12, weight="bold")
+    s.line(ox + 245, oy + 170, ox + 340, oy + 170)
+    terminal(s, ox + 345, oy + 170, "Vo", side="right", color=PURPLE)
+    s.text(ox + 220, oy + 120, "増幅して", size=11, color=MUTED)
+    s.text(ox + 220, oy + 136, "6.25 mV/℃＋424 mV に", size=11, color=MUTED)
+    s.box(20, 392, 860, 56, ["TO-92 の LM60：1 番 ＋Vs（電源 2.7〜10 V）、2 番 Vo（温度に比例した電圧）、3 番 GND",
+                             "逆に挿すと電源が逆向きにかかり、センサが熱くなって壊れる → 通電直後に指で触って確認"], fill=LYEL, stroke=ORANGE, size=13)
+    save(s, "op25_lm60_pinout.svg")
+
+
+def op26_lm60_range():
+    s = SVG(880, 400, "LM60 の全温度範囲の出力")
+    s.text(440, 26, "LM60 の出力：−40〜＋125℃ で 174〜1205 mV（マイナスの温度でも出力はプラス）", size=15, weight="bold")
+    x0, y0, w, h = 90, 340, 480, 270
+    X = lambda t: x0 + w * (t + 50) / 200
+    Y = lambda v: y0 - h * v / 1400
+    s.line(x0, y0, x0 + w + 10, y0, color=MUTED, w=1.5, marker="ahK"); s.line(x0, y0 + 6, x0, y0 - h - 10, color=MUTED, w=1.5, marker="ahK")
+    for t in range(-50, 151, 25):
+        s.text(X(t), y0 + 16, f"{t}".replace("-", "−"), size=10, color=MUTED)
+        s.line(X(t), y0, X(t), y0 - h, color="#eef2f7", w=1)
+    for v in range(0, 1401, 200):
+        s.text(x0 - 8, Y(v), str(v), size=10, anchor="end", color=MUTED)
+        s.line(x0, Y(v), x0 + w, Y(v), color="#eef2f7", w=1)
+    s.line(X(0), y0, X(0), y0 - h, color=MUTED, w=1.2, dash="4 3")
+    s.text(x0 + w + 6, y0 + 32, "温度 T [℃]", size=12, anchor="end", color=MUTED)
+    s.text(x0 + 6, y0 - h - 12, "Vo [mV]", size=12, anchor="start", color=MUTED)
+    s.line(X(-40), Y(174), X(125), Y(1205.25), color=RED, w=3.5)
+    for t, v, c in ((-40, 174, BLUE), (0, 424, INK), (25, 580.25, GREEN), (125, 1205.25, ORANGE)):
+        s.dot(X(t), Y(v), 5, c)
+        s.text(X(t) + 8, Y(v) + (14 if t < 100 else -10), f"{t}℃ → {v:g} mV".replace("-", "−"), size=11, anchor="start" if t < 100 else "end", color=c, weight="bold")
+    s.box(600, 60, 260, 110, ["Vo ＝ 6.25 mV × T ＋ 424 mV", "0℃ でも 424 mV 出る", "（オフセット）"], fill=LYEL, stroke=ORANGE, size=13)
+    s.box(600, 185, 260, 140, ["−40℃：6.25 × (−40) ＝ −250", "　−250 ＋ 424 ＝ 174 mV", "→ マイナスの電源なしで", "　 マイナスの温度が測れる"],
+          fill=LBLUE, stroke=BLUE, size=13)
+    save(s, "op26_lm60_range.svg")
+
+
+def op27_lm60_amp():
+    s = SVG(880, 380, "LM60 の出力を増幅する")
+    s.text(440, 26, "応用：LM60 の出力を非反転増幅（3 倍）して、1℃ あたりの電圧を大きくする", size=15, weight="bold")
+    lx = 100
+    s.rect(lx - 40, 140, 80, 70, fill=LGRAY, stroke=INK, sw=2, rx=6); s.text(lx, 175, "LM60", size=14, weight="bold")
+    s.line(lx, 140, lx, 90); s.text(lx + 6, 86, "+5 V", size=12, anchor="start", color=RED, weight="bold")
+    s.line(lx, 210, lx, 300); s.gnd(lx, 300)
+    p = opamp(s, 300, 175, plus_top=True, label="LM358")
+    s.line(lx + 40, 175, 220, 175); s.line(220, 175, 220, p["top"][1]); s.line(220, p["top"][1], p["top"][0], p["top"][1])
+    s.text(lx + 46, 162, "6.25 mV/℃ ＋ 424 mV", size=11, anchor="start", color=PURPLE)
+    ox = p["out"][0] + 50
+    s.line(p["out"][0], 175, ox + 70, 175); s.dot(ox, 175); terminal(s, ox + 75, 175, "Vo", side="right", color=PURPLE)
+    s.line(ox, 175, ox, 205); s.resistor(ox, 232, length=50, label="R1", value="2 kΩ"); s.line(ox, 257, ox, 280); s.dot(ox, 280)
+    s.line(ox, 280, ox, 295); s.resistor(ox, 320, length=46, label="R2", value="1 kΩ"); s.line(ox, 343, ox, 355); s.gnd(ox, 355)
+    s.poly([p["bot"], (270, p["bot"][1]), (270, 280), (ox, 280)])
+    s.box(600, 60, 260, 150, ["Av ＝ 1 ＋ 2 ÷ 1 ＝ 3 倍", "Vo ＝ 3 ×（6.25T ＋ 424）", "　 ＝ 18.75 mV × T ＋ 1272 mV",
+                              "25℃ → 1.741 V", "29℃ → 1.816 V"], fill=LYEL, stroke=ORANGE, size=13)
+    s.box(600, 225, 260, 120, ["1℃ あたり 6.25 mV →", "18.75 mV に（3 倍）", "DMM の 1 mV ＝ 約 0.05℃", "→ 細かく読める"], fill=LBLUE, stroke=BLUE, size=13)
+    save(s, "op27_lm60_amplifier.svg")
+
+
 if __name__ == "__main__":
     for f in (op01_signals, op02_packages, op03_amp_symbol, op04_opamp_terminals, op05_transfer, op06_ac_char,
-              op07_comparator, op08_feedback, op09_noninv, op10_inv, op11_follower, op12_lm60, op13_alarm, op19_ranges):
+              op07_comparator, op08_feedback, op09_noninv, op10_inv, op11_follower, op12_lm60, op13_alarm, op19_ranges, op25_lm60_pinout, op26_lm60_range, op27_lm60_amp):
         f()
     print("ok")
