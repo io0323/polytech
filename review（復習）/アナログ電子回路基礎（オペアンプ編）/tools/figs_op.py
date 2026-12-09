@@ -517,8 +517,63 @@ def op27_lm60_amp():
     save(s, "op27_lm60_amplifier.svg")
 
 
+def op28_two_stage():
+    s = SVG(1000, 520, "非反転増幅＋比較回路の温度スイッチ")
+    s.text(500, 26, "16P 課題：LM60 → 非反転増幅（3 倍）→ 比較回路 → LED（29℃ 以上で点灯）", size=16, weight="bold")
+    top, bot = 70, 470
+    s.line(330, top, 780, top, w=2.5, color="#ca8a04"); s.text(786, top, "+15 V", size=12, anchor="start", weight="bold", color="#ca8a04")
+    s.line(40, bot, 780, bot, w=2.5); s.text(786, bot, "GND", size=12, anchor="start", weight="bold")
+    # LM60 (+5V)
+    lx = 90
+    s.rect(lx - 38, 210, 76, 76, fill=LGRAY, stroke=INK, sw=2, rx=6)
+    s.text(lx, 240, "LM60", size=14, weight="bold"); s.text(lx, 260, "温度センサ", size=10, color=MUTED)
+    s.line(lx, 210, lx, 140); s.circle(lx, 135, 5, fill="#fff", stroke=RED, sw=2.5)
+    s.text(lx, 118, "+5 V", size=13, weight="bold", color=RED)
+    s.text(lx + 8, 160, "※ +15 V は不可", size=10, anchor="start", color=RED, weight="bold")
+    s.text(lx + 8, 174, "（最大 10 V）", size=10, anchor="start", color=RED)
+    s.line(lx, 286, lx, bot); s.dot(lx, bot)
+    s.text(lx + 42, 236, "Vout", size=11, anchor="start", color=PURPLE, weight="bold")
+    # amp1
+    p1 = opamp(s, 250, 260, plus_top=True, label="①")
+    s.line(lx + 38, 248, 200, 248); s.line(200, 248, 200, p1["top"][1]); s.line(200, p1["top"][1], p1["top"][0], p1["top"][1])
+    o1 = p1["out"][0] + 30
+    s.line(p1["out"][0], 260, o1, 260); s.dot(o1, 260)
+    s.line(o1, 260, o1, 350); s.line(o1, 350, o1 - 40, 350)
+    s.resistor(o1 - 70, 350, vertical=False, length=56, label="R1", value="2 kΩ")
+    s.line(o1 - 98, 350, 220, 350); s.dot(220, 350)
+    s.line(220, p1["bot"][1], p1["bot"][0], p1["bot"][1]); s.line(220, p1["bot"][1], 220, 380)
+    s.resistor(220, 408, length=46, label="R2", value="1 kΩ", lside="left"); s.line(220, 431, 220, bot); s.dot(220, bot)
+    s.text(250, 450, "〈非反転増幅回路〉 Av ＝ 1 ＋ 2 ÷ 1 ＝ 3", size=12, anchor="start", color=BLUE, weight="bold")
+    s.text(o1 + 6, 248, "VA", size=12, anchor="start", color=PURPLE, weight="bold")
+    # amp2
+    p2 = opamp(s, 560, 260, plus_top=True, label="②")
+    s.line(o1, 260, 520, 260); s.line(520, 260, 520, p2["top"][1]); s.line(520, p2["top"][1], p2["top"][0], p2["top"][1])
+    # VR（+15V から下ろす線は VA の線を「またぐ」）
+    vx = 470
+    s.line(vx, top, vx, 250); s.path(f"M{vx},250 A10,10 0 0 1 {vx},270", color=INK, w=2); s.line(vx, 270, vx, 330); s.dot(vx, top)
+    s.resistor(vx, 360, length=56, label="VR", value="10 kΩ", lside="left")
+    s.line(vx - 20, 385, vx + 20, 335, color=INK, w=1.8, marker="ahK")
+    s.line(vx, 388, vx, bot); s.dot(vx, bot)
+    s.line(vx + 14, 360, 500, 360); s.line(500, 360, 500, p2["bot"][1]); s.line(500, p2["bot"][1], p2["bot"][0], p2["bot"][1])
+    s.text(505, 340, "Vref", size=12, anchor="start", color=PURPLE, weight="bold")
+    s.text(560, 450, "〈比較回路〉", size=12, anchor="start", color=BLUE, weight="bold")
+    # output LED
+    ox = p2["out"][0] + 50
+    s.line(p2["out"][0], 260, ox, 260); s.line(ox, 260, ox, 290)
+    s.resistor(ox, 318, length=50, label="R4", value="1 kΩ"); s.line(ox, 343, ox, 370)
+    s.poly([(ox - 14, 370), (ox + 14, 370), (ox, 392)], close=True, fill="#fecaca", color=RED, w=2)
+    s.line(ox - 14, 392, ox + 14, 392, color=RED, w=3); s.line(ox + 10, 376, ox + 24, 362, color=ORANGE, w=2, marker="ahO")
+    s.text(ox + 26, 384, "LED", size=12, anchor="start", weight="bold", color=RED)
+    s.line(ox, 392, ox, bot); s.dot(ox, bot)
+    s.box(830, 90, 160, 130, ["VA ＝ 3 × Vout", "＝ 18.75T＋1272", "　　　　[mV]", "29℃ → 1.816 V", "Vref を 1.816 V に"], fill=LYEL, stroke=ORANGE, size=12)
+    s.box(830, 235, 160, 95, ["VA ＞ Vref → H", "→ LED 点灯", "VA ＜ Vref", "→ 消灯"], fill=LBLUE, stroke=BLUE, size=12)
+    s.box(830, 345, 160, 110, ["LM358 の電源", "（図では省略）", "8 番 → +15 V", "4 番 → GND"], fill=LGRAY, stroke=MUTED, size=12)
+    s.text(450, 500, "①②は 1 個の LM358 の中の 2 回路（① ピン 1〜3、② ピン 5〜7）", size=12, color=MUTED)
+    save(s, "op28_two_stage_schematic.svg")
+
+
 if __name__ == "__main__":
     for f in (op01_signals, op02_packages, op03_amp_symbol, op04_opamp_terminals, op05_transfer, op06_ac_char,
-              op07_comparator, op08_feedback, op09_noninv, op10_inv, op11_follower, op12_lm60, op13_alarm, op19_ranges, op25_lm60_pinout, op26_lm60_range, op27_lm60_amp):
+              op07_comparator, op08_feedback, op09_noninv, op10_inv, op11_follower, op12_lm60, op13_alarm, op19_ranges, op25_lm60_pinout, op26_lm60_range, op27_lm60_amp, op28_two_stage):
         f()
     print("ok")
