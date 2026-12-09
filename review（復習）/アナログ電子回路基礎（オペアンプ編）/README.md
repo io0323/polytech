@@ -124,7 +124,7 @@
 ├── 06_amplifier_circuits.md
 ├── 07_temperature_sensor_experiment.md
 ├── 08_lm358_datasheet.md
-├── images/                                ← 図解（SVG、19点）
+├── images/                                ← 図解（SVG、20点）
 └── tools/                                 ← 図解を再生成する Python スクリプト
 ```
 
@@ -135,5 +135,5 @@
 
 ```bash
 python3 tools/figs_op.py images      # 第1〜7章の図
-python3 tools/figs_op_bb.py images   # 第4・6章のブレッドボード配線サンプル
+python3 tools/figs_op_bb.py images   # SRX-42PS のブレッドボード配線図（第4・6・7章）
 ```
