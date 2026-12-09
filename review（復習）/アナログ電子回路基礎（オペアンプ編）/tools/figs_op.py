@@ -1,4 +1,4 @@
-"""OPアンプ回路技術：図解 SVG 生成"""
+"""アナログ電子回路基礎（オペアンプ編）：図解 SVG 生成"""
 import os, sys, math
 sys.path.insert(0, os.path.dirname(__file__))
 from svglib import *
@@ -391,11 +391,13 @@ P = 22
 
 
 class BBF:
-    def __init__(self, s, x0, y0, n=30):
+    def __init__(self, s, x0, y0, n=30, rails=None):
         self.s, self.x0, self.y0, self.n = s, x0, y0, n
+        rails = rails or {"T+": ("+5V", RED), "T-": ("GND", INK), "B-": ("GND", INK), "B+": ("+5V", RED)}
         W = (n + 1) * P
         s.rect(x0 - 8, y0 - 22, W + 40, 16 * P + 4, fill="#fafaf9", stroke="#d6d3d1", sw=2, rx=10)
-        for rr, lab, col in (("T+", "+5V", RED), ("T-", "GND", INK), ("B-", "GND", INK), ("B+", "+5V", RED)):
+        for rr in ("T+", "T-", "B-", "B+"):
+            lab, col = rails[rr]
             y = self.Y(rr)
             off = -10 if rr in ("T+", "B-") else 10
             s.line(x0 + 8, y + off, x0 + W - 8, y + off, color=col, w=2)
