@@ -12,9 +12,10 @@
 | 1 | [電気について](01_electricity.md) | 電気の三要素、オームの法則、電圧の伝わり方 |
 | 2 | [デジタル信号と論理回路](02_digital_signal.md) | 0 と 1 の信号、ビット・バイト・ワード、MSB／LSB、AND・OR・NOT、多数ビットの論理演算（マスク） |
 | 3 | [数値表現](03_number_representation.md) | 2・8・10・16 進数、基数変換、2 進数の加減算、2 の補数、小数、シフト演算、浮動小数点数、情報量の単位 |
-| 4 | [コンピュータの構成](04_computer_architecture.md) | コンピュータの歴史、5 大装置、主記憶と補助記憶、マザーボード |
-
-このあと、プログラム言語、文字表現（シフト JIS・UTF-8 など）、オペレーティングシステムの章を追加予定です。
+| 4 | [コンピュータの構成](04_computer_architecture.md) | コンピュータの歴史、5 大装置、マザーボード、処理の流れ、バス、メモリの種類、記憶階層 |
+| 5 | [プログラミング言語](05_programming_language.md) | 機械語、アセンブリ言語、高級言語の種類、コンパイラとインタプリタ |
+| 6 | [文字表現](06_character_encoding.md) | 文字コード、ASCII コード表、JIS・シフト JIS・EUC-JP、Unicode と UTF-8、BOM、文字化け |
+| 7 | [オペレーティングシステム](07_operating_system.md) | OS の位置づけ、OS の種類と歴史、TSS などの役割、UNIX／Linux と Windows のファイル構造 |
 
 ---
 
@@ -29,7 +30,10 @@
 | 2 進数の加減算 | 101010＋11011、101110−11100 | [第3章](03_number_representation.md#練習問題) |
 | 2 の補数 | −14、−100 | [第3章](03_number_representation.md#練習問題10-進数を-2-の補数8-ビットに変換せよ) |
 | 小数の変換 | 45.625、63.9375 | [第3章](03_number_representation.md#練習問題次の-10-進数を-2-進数に変換せよ) |
-| コンピュータの構成 | 5 大装置、記憶装置、歴史 | [第4章](04_computer_architecture.md#確認問題) |
+| コンピュータの構成 | 5 大装置、バス、メモリ、記憶階層、歴史 | [第4章](04_computer_architecture.md#確認問題) |
+| プログラミング言語 | 機械語・アセンブラ・コンパイラとインタプリタ | [第5章](05_programming_language.md#確認問題) |
+| 文字コード | ASCII、シフト JIS、UTF-8、文字化け | [第6章](06_character_encoding.md#確認問題) |
+| OS | 階層、TSS、ファイル構造とパス | [第7章](07_operating_system.md#確認問題) |
 
 ---
 
@@ -48,6 +52,11 @@
 | シフト | 左 1 桁 ＝ 2 倍、右 1 桁 ＝ 1/2 |
 | 単精度浮動小数点 | 符号 1・指数 8（＋127）・仮数 23 |
 | 5 大装置 | 入力・出力・記憶・演算・制御 |
+| バス | アドレス（一方向）・データ（双方向）。32 本 → 4 GB |
+| メモリ | DRAM（主記憶）、SRAM（キャッシュ）、ROM（不揮発） |
+| 言語 | 機械語 ← アセンブラ ← アセンブリ言語、機械語 ← コンパイラ ← 高級言語 |
+| 文字コード | A ＝ 0x41、a ＝ 0x61、0 ＝ 0x30。あ：SJIS 82A0、UTF-8 E38182 |
+| OS | 基本ソフトウェア。TSS、ファイルは木構造 |
 
 ---
 
@@ -60,7 +69,10 @@
 ├── 02_digital_signal.md
 ├── 03_number_representation.md
 ├── 04_computer_architecture.md
-├── images/          ← 図解（SVG、13点）
+├── 05_programming_language.md
+├── 06_character_encoding.md
+├── 07_operating_system.md
+├── images/          ← 図解（SVG、25点）
 └── tools/
     ├── svglib.py
     └── figs_cp.py   ← 図解の生成スクリプト
