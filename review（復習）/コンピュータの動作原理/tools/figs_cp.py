@@ -397,7 +397,307 @@ def cp13_mobo():
     save(s, "cp13_mobo.svg")
 
 
+# ---------------------------------------------------------------- 第4章（追加）
+def cp14_flow():
+    s = SVG(960, 530, "処理の流れ（例）")
+    s.text(480, 24, "処理の流れの例：キーボードの値を計算してディスプレイに出す", size=17, weight="bold")
+    s.rect(250, 60, 380, 170, fill=LPURPLE, stroke=PURPLE, rx=12, dash="6 4")
+    s.text(290, 78, "CPU", size=14, color=PURPLE, weight="bold")
+    s.box(280, 110, 140, 56, "制御装置", fill="#fff", stroke=PURPLE, size=15, weight="bold")
+    s.box(470, 110, 140, 56, "演算装置", fill="#fff", stroke=PURPLE, size=15, weight="bold")
+    s.box(250, 330, 380, 60, "主記憶装置（メモリ）", fill=LBLUE, stroke=BLUE, size=15, weight="bold")
+    s.box(40, 330, 150, 60, "入力装置", fill=LGREEN, stroke=GREEN, size=15, weight="bold")
+    s.box(700, 330, 150, 60, "出力装置", fill=LORANGE, stroke=ORANGE, size=15, weight="bold")
+    def lab(x, y, t, c):
+        s.circle(x, y, 12, fill="#fff", stroke=c, sw=1.8); s.text(x, y + 1, t, size=12, color=c, weight="bold")
+    C, D = RED, BLUE
+    # control (dashed red)
+    s.line(300, 168, 300, 328, color=C, w=2, dash="6 4", marker="ahR"); lab(285, 250, "1", C); lab(285, 285, "5", C)
+    s.line(280, 138, 115, 138, color=C, w=2, dash="6 4"); s.line(115, 138, 115, 328, color=C, w=2, dash="6 4", marker="ahR"); lab(100, 230, "3", C)
+    s.line(422, 130, 468, 130, color=C, w=2, dash="6 4", marker="ahR"); lab(445, 100, "7", C)
+    s.line(360, 108, 360, 50); s.items.pop()
+    s.line(400, 108, 400, 50, color=C, w=2, dash="6 4"); s.line(400, 50, 775, 50, color=C, w=2, dash="6 4")
+    s.line(775, 50, 775, 328, color=C, w=2, dash="6 4", marker="ahR"); lab(790, 200, "10", C)
+    s.line(340, 168, 340, 328, color=C, w=2, dash="6 4", marker="ahR"); lab(355, 300, "8", C)
+    # data (blue)
+    s.line(380, 328, 380, 170, color=D, w=3, marker="ahB"); lab(396, 250, "2", D)
+    s.line(192, 360, 248, 360, color=D, w=3, marker="ahB"); lab(220, 342, "4", D)
+    s.line(580, 328, 580, 170, color=D, w=3, marker="ahB"); lab(596, 250, "6", D)
+    s.line(520, 170, 520, 328, color=D, w=3, marker="ahB"); lab(505, 250, "9", D)
+    s.line(632, 360, 698, 360, color=D, w=3, marker="ahB"); lab(665, 342, "11", D)
+    steps = ["① メモリから命令を読む指示", "② メモリから命令を読む", "③ キーボード入力を指示", "④ キーボードからデータを入力",
+             "⑤ メモリからデータを読む指示", "⑥ メモリからデータを読む", "⑦ 演算を指示", "⑧ 結果の保存を指示",
+             "⑨ 演算結果をメモリに保存", "⑩ 表示を指示", "⑪ ディスプレイに結果を表示"]
+    for i, t in enumerate(steps):
+        x = 40 + (i % 4) * 225; y = 420 + (i // 4) * 26
+        s.text(x, y, t, size=12, anchor="start", color=RED if i in (0, 2, 4, 6, 7, 9) else BLUE)
+    s.line(600, 500, 640, 500, color=C, w=2, dash="6 4"); s.text(648, 500, "制御の流れ", size=12, anchor="start")
+    s.line(760, 500, 800, 500, color=D, w=3); s.text(808, 500, "データの流れ", size=12, anchor="start")
+    save(s, "cp14_flow.svg")
+
+
+def cp15_bus():
+    s = SVG(940, 440, "CPU とバスの構成（Intel 80486 の例）")
+    s.text(470, 26, "CPU・メモリ・入出力をつなぐ 3 種類のバス（Intel 80486 の例）", size=17, weight="bold")
+    s.box(40, 70, 70, 300, ["C", "P", "U"], fill=LPURPLE, stroke=PURPLE, size=18, weight="bold")
+    for i in range(4):
+        s.line(110, 80 + i * 6, 880, 80 + i * 6, color=ORANGE, w=1.6)
+        s.line(110, 340 + i * 6, 880, 340 + i * 6, color=BLUE, w=1.6)
+    s.line(110, 130, 600, 130, color=TEAL, w=2.5); s.line(110, 136, 600, 136, color=TEAL, w=2.5)
+    s.text(600, 66, "アドレスバス（32 本：A0〜A31）　CPU → 相手の一方向", size=13, color=ORANGE, weight="bold")
+    s.text(560, 385, "データバス（32 本：D0〜D31）　双方向", size=13, color=BLUE, weight="bold")
+    s.text(390, 122, "I/O アドレスバス（16 本）", size=12, color=TEAL, weight="bold")
+    s.box(270, 170, 130, 130, ["メモリ"], fill=LBLUE, stroke=BLUE, size=16, weight="bold")
+    s.line(310, 98, 310, 168, color=ORANGE, w=2, marker="ahO")
+    s.line(350, 338, 350, 302, color=BLUE, w=2, marker="ahB"); s.line(370, 302, 370, 338, color=BLUE, w=2, marker="ahB")
+    s.box(520, 170, 110, 130, ["入出力", "ポート"], fill=LGRAY, stroke=MUTED, size=15, weight="bold")
+    s.line(560, 138, 560, 168, color=TEAL, w=2, marker="ahK")
+    s.line(570, 338, 570, 302, color=BLUE, w=2, marker="ahB"); s.line(590, 302, 590, 338, color=BLUE, w=2, marker="ahB")
+    devs = ["ディスプレイ", "記憶装置（HDD）", "キーボード", "マウス"]
+    for i, d in enumerate(devs):
+        y = 180 + i * 30
+        s.line(630, y, 680, y); s.box(680, y - 12, 34, 24, "IF", fill="#fff", stroke=INK, size=11, weight="bold")
+        s.line(714, y, 740, y); s.text(748, y, d, size=12, anchor="start")
+    pts = []; x = 180
+    for k in range(10):
+        pts += [(x, 420), (x, 405), (x + 12, 405), (x + 12, 420), (x + 24, 420)]; x += 24
+    s.poly(pts, color=INK, w=1.8); s.text(170, 412, "クロック", size=12, anchor="end", weight="bold")
+    s.text(640, 412, "IF ＝ インタフェース（装置ごとの接続回路）", size=12, color=MUTED)
+    save(s, "cp15_bus.svg")
+
+
+def cp16_memory():
+    s = SVG(900, 400, "メモリの種類")
+    s.text(450, 26, "メモリの種類：RAM（揮発性）と ROM（不揮発性）", size=17, weight="bold")
+    s.box(40, 180, 100, 44, "メモリ", fill=LGRAY, stroke=INK, size=16, weight="bold")
+    s.box(220, 90, 100, 44, "RAM", fill=LBLUE, stroke=BLUE, size=16, weight="bold")
+    s.box(220, 270, 100, 44, "ROM", fill=LORANGE, stroke=ORANGE, size=16, weight="bold")
+    s.text(270, 152, "電源を切ると消える（揮発性）", size=12, color=BLUE)
+    s.text(270, 332, "電源を切っても消えない（不揮発性）", size=12, color=ORANGE)
+    s.poly([(140, 202), (180, 202), (180, 112), (218, 112)]); s.poly([(180, 202), (180, 292), (218, 292)])
+    items = [(70, "DRAM", "主記憶に使う。安価で大容量。リフレッシュが必要", BLUE, LBLUE),
+             (125, "SRAM", "キャッシュメモリ。高速だが高価。リフレッシュ不要", BLUE, LBLUE),
+             (215, "マスク ROM", "製造時に書き込み、あとから書き換えできない", ORANGE, LORANGE),
+             (270, "EPROM", "紫外線で消去して書き換えできる", ORANGE, LORANGE),
+             (325, "EEPROM", "電気で消去・書き換えできる（フラッシュメモリの仲間）", ORANGE, LORANGE)]
+    for y, n, d, c, f in items:
+        s.box(390, y - 20, 120, 40, n, fill=f, stroke=c, size=14, weight="bold")
+        s.text(525, y, d, size=12, anchor="start")
+        src = 112 if c == BLUE else 292
+        s.poly([(320, src), (355, src), (355, y), (388, y)], w=2)
+    s.text(450, 385, "RAM：Random Access Memory　ROM：Read Only Memory　SRAM：Static RAM　DRAM：Dynamic RAM", size=11, color=MUTED)
+    save(s, "cp16_memory.svg")
+
+
+def cp17_hierarchy():
+    s = SVG(860, 400, "記憶装置の速度と容量（記憶階層）")
+    s.text(430, 26, "記憶階層：上ほど高速・小容量・高価、下ほど低速・大容量・安価", size=17, weight="bold")
+    levels = [("レジスタ（CPU 内）", "数百バイト", LPURPLE, PURPLE), ("キャッシュメモリ（SRAM）", "数 MB", LBLUE, BLUE),
+              ("主記憶（DRAM）", "数 GB〜数十 GB", LGREEN, GREEN), ("ディスクキャッシュ", "主記憶の一部など", LYEL, ORANGE),
+              ("補助記憶（SSD・HDD）", "数百 GB〜数 TB", LORANGE, ORANGE)]
+    cx = 430
+    for i, (n, cap, f, c) in enumerate(levels):
+        y = 60 + i * 62; hw = 90 + i * 55
+        s.poly([(cx - hw, y + 52), (cx - hw + 25, y), (cx + hw - 25, y), (cx + hw, y + 52)], close=True, fill=f, color=c, w=2)
+        s.text(cx, y + 20, n, size=14, weight="bold"); s.text(cx, y + 39, cap, size=12, color=MUTED)
+    s.line(60, 360, 60, 70, color=RED, w=4, marker="ahR"); s.text(78, 70, "高速", size=14, anchor="start", color=RED, weight="bold")
+    s.text(78, 355, "低速", size=13, anchor="start", color=MUTED)
+    s.line(800, 70, 800, 360, color=BLUE, w=4, marker="ahB"); s.text(782, 355, "大容量", size=14, anchor="end", color=BLUE, weight="bold")
+    s.text(782, 75, "小容量", size=13, anchor="end", color=MUTED)
+    s.text(430, 385, "よく使うデータを上の段にコピーしておき、速さと容量を両立させる", size=13, color=MUTED)
+    save(s, "cp17_hierarchy.svg")
+
+
+# ---------------------------------------------------------------- 第5章
+def cp18_lang():
+    s = SVG(920, 380, "プログラミング言語の段階")
+    s.text(460, 26, "同じ「1 ＋ 1」を 3 つの言語で書く（x86 の例）", size=17, weight="bold")
+    cols = [("高級言語（C 言語）", ["int a = 1;", "a = a + 1;"], LGREEN, GREEN, "人が読みやすい"),
+            ("アセンブリ言語", ["mov eax, 1", "add eax, 1"], LBLUE, BLUE, "命令に名前をつけた"),
+            ("機械語（16 進数）", ["B8 01 00 00 00", "83 C0 01"], LGRAY, INK, "CPU が直接実行")]
+    for i, (t, lines, f, c, memo) in enumerate(cols):
+        x = 40 + i * 300
+        s.text(x + 120, 70, t, size=15, weight="bold", color=c)
+        s.rect(x, 85, 240, 110, fill=f, stroke=c, rx=8)
+        for j, l in enumerate(lines):
+            s.add(f'<text x="{x + 20}" y="{125 + j * 34}" font-size="16" font-family="monospace" fill="{INK}" dominant-baseline="middle">{l}</text>')
+        s.text(x + 120, 215, memo, size=12, color=MUTED)
+        if i < 2:
+            s.line(x + 245, 140, x + 295, 140, color=PURPLE, w=3, marker="ahP")
+    s.text(325, 120, "コンパイラ", size=11, color=PURPLE, weight="bold")
+    s.text(625, 120, "アセンブラ", size=11, color=PURPLE, weight="bold")
+    s.text(460, 260, "機械語は 2 進数で書くと：10111000 00000001 00000000 00000000 00000000 …", size=13)
+    s.rect(140, 290, 640, 60, fill=LYEL, stroke=ORANGE, rx=10)
+    s.text(460, 310, "mov eax, 1 ：レジスタ eax に 1 を入れる", size=13, weight="bold")
+    s.text(460, 333, "add eax, 1 ：eax に 1 を足す（結果 eax ＝ 2）", size=13, weight="bold")
+    save(s, "cp18_lang.svg")
+
+
+def cp19_compile():
+    s = SVG(920, 360, "コンパイラとインタプリタ")
+    s.text(460, 26, "コンパイラは「まとめて翻訳」、インタプリタは「1 行ずつ翻訳して実行」", size=17, weight="bold")
+    s.text(40, 70, "コンパイラ方式（C 言語など）", size=15, anchor="start", weight="bold", color=BLUE)
+    s.box(40, 90, 160, 70, ["ソース", "プログラム"], fill="#fff", stroke=INK, size=14)
+    s.line(202, 125, 258, 125, color=BLUE, w=3, marker="ahB")
+    s.box(260, 90, 150, 70, ["コンパイラ", "（一括翻訳）"], fill=LBLUE, stroke=BLUE, size=14, weight="bold")
+    s.line(412, 125, 468, 125, color=BLUE, w=3, marker="ahB")
+    s.box(470, 90, 160, 70, ["実行ファイル", "（機械語）"], fill=LGRAY, stroke=INK, size=14)
+    s.line(632, 125, 688, 125, color=BLUE, w=3, marker="ahB")
+    s.box(690, 90, 190, 70, ["実行（何度でも", "翻訳なしで速い）"], fill=LGREEN, stroke=GREEN, size=14)
+    s.text(40, 205, "インタプリタ方式（Python など）", size=15, anchor="start", weight="bold", color=ORANGE)
+    s.box(40, 225, 160, 100, ["1 行目", "2 行目", "3 行目 …"], fill="#fff", stroke=INK, size=14)
+    s.line(202, 275, 258, 275, color=ORANGE, w=3, marker="ahO")
+    s.box(260, 240, 200, 70, ["インタプリタ", "1 行ずつ翻訳 → 実行"], fill=LORANGE, stroke=ORANGE, size=14, weight="bold")
+    s.path("M460,260 C540,220 540,330 460,290", color=ORANGE, w=2.5, marker="ahO")
+    s.text(560, 275, "くり返す", size=13, anchor="start", color=ORANGE, weight="bold")
+    s.box(660, 240, 220, 70, ["エラーの行ですぐ止まる", "→ 試しやすい"], fill=LYEL, stroke=ORANGE, size=13)
+    save(s, "cp19_compile.svg")
+
+
+# ---------------------------------------------------------------- 第6章
+def cp20_codes():
+    s = SVG(980, 440, "文字コードによるバイト列の違い")
+    s.text(490, 26, "「abcあいう＋改行」を文字コードごとに 16 進数で表す", size=17, weight="bold")
+    rows = [("シフト JIS", ["61", "62", "63", "82 A0", "82 A2", "82 A4", "0A"], None),
+            ("JIS（ISO-2022-JP）", ["61", "62", "63", "1B 24 42", "24 22", "24 24", "24 26", "1B 28 42", "0A"], (3, 7)),
+            ("EUC-JP", ["61", "62", "63", "A4 A2", "A4 A4", "A4 A6", "0A"], None),
+            ("UTF-8", ["61", "62", "63", "E3 81 82", "E3 81 84", "E3 81 86", "0A"], None),
+            ("UTF-16", ["00 61", "00 62", "00 63", "30 42", "30 44", "30 46", "00 0A"], None)]
+    chars = {7: ["a", "b", "c", "あ", "い", "う", "LF"], 9: ["a", "b", "c", "ESC $ B", "あ", "い", "う", "ESC ( B", "LF"]}
+    for r, (name, cells, esc) in enumerate(rows):
+        y = 60 + r * 70
+        s.text(30, y + 22, name, size=14, anchor="start", weight="bold")
+        x = 220
+        for k, c in enumerate(cells):
+            w = 22 + 26 * len(c.split())
+            isesc = esc and k in esc
+            jp = chars[len(cells)][k] in "あいう"
+            f = LRED if isesc else (LYEL if jp else ("#fff" if chars[len(cells)][k] != "LF" else LGRAY))
+            s.rect(x, y, w, 28, fill=f, stroke=INK, sw=1.2)
+            s.add(f'<text x="{x + w / 2}" y="{y + 15}" font-size="13" font-family="monospace" text-anchor="middle" fill="{INK}" dominant-baseline="middle">{c}</text>')
+            s.text(x + w / 2, y + 44, chars[len(cells)][k], size=12, color=RED if isesc else MUTED)
+            x += w
+    s.text(490, 425, "英数字は ASCII と同じ値（UTF-16 以外）。ひらがな 1 文字の長さは 2 バイト（UTF-8 は 3 バイト）。赤はエスケープシーケンス", size=12, color=MUTED)
+    save(s, "cp20_codes.svg")
+
+
+def cp21_textfile():
+    s = SVG(960, 380, "テキストファイルの処理と文字化け")
+    s.text(480, 26, "テキストファイルは文字コードの並び：解釈を間違えると文字化け", size=17, weight="bold")
+    s.rect(30, 70, 270, 120, fill=LGRAY, stroke=INK, rx=8)
+    s.text(165, 88, "ファイルの中身（16 進数）", size=13, weight="bold")
+    for i, t in enumerate(["68 65 6C 6C 6F", "1B 24 42 24 33 24 73", "24 4B 24 41 24 4F", "1B 28 42"]):
+        s.add(f'<text x="50" y="{115 + i * 22}" font-size="13" font-family="monospace" fill="{INK}" dominant-baseline="middle">{t}</text>')
+    s.line(302, 130, 358, 130, color=BLUE, w=3, marker="ahB"); s.text(330, 115, "読み込み", size=12, color=BLUE)
+    s.box(360, 90, 200, 80, ["テキストエディタ", "（ソフトウェア）"], fill=LBLUE, stroke=BLUE, size=14, weight="bold")
+    s.line(562, 110, 640, 90, color=GREEN, w=3, marker="ahG"); s.line(562, 150, 640, 170, color=RED, w=3, marker="ahR")
+    s.box(645, 60, 290, 60, ["JIS として読む → hello こんにちは"], fill=LGREEN, stroke=GREEN, size=14, weight="bold")
+    s.box(645, 140, 290, 60, ["別のコードで読む → hello$3$s$K$A$O"], fill=LRED, stroke=RED, size=14, weight="bold")
+    s.text(790, 215, "文字化け", size=14, color=RED, weight="bold")
+    s.box(30, 250, 900, 100, ["① ファイルの中身は 0／1 の並び（文字コード）にすぎない",
+                              "② ソフトウェアが「どの文字コードか」を決めて文字に置き換え、画面に表示する",
+                              "③ 書いたときと違う文字コードで読むと、正しい文字にならない（文字化け）"],
+          fill="#fff", stroke=MUTED, size=14)
+    save(s, "cp21_textfile.svg")
+
+
+# ---------------------------------------------------------------- 第7章
+def cp22_layers():
+    s = SVG(900, 380, "ソフトウェアの階層")
+    s.text(450, 26, "ソフトウェアの階層：OS がハードウェアとアプリケーションの間に入る", size=17, weight="bold")
+    s.box(120, 60, 360, 56, "応用ソフトウェア（アプリケーション）", fill=LGREEN, stroke=GREEN, size=15, weight="bold")
+    s.rect(120, 140, 360, 150, fill=LGRAY, stroke=MUTED, rx=10)
+    s.text(300, 158, "システムソフトウェア", size=13, color=MUTED, weight="bold")
+    s.box(140, 175, 320, 44, "ミドルウェア", fill=LYEL, stroke=ORANGE, size=14, weight="bold")
+    s.box(140, 230, 320, 48, "基本ソフトウェア（OS）", fill=LBLUE, stroke=BLUE, size=15, weight="bold")
+    s.box(120, 310, 360, 50, "ハードウェア", fill=LPURPLE, stroke=PURPLE, size=15, weight="bold")
+    for x1, y1, y2 in ((180, 118, 228), (420, 118, 173), (300, 280, 308)):
+        s.line(x1, y1, x1, y2, color=INK, w=2.5, marker="ahK", start_marker="ahK")
+    notes = [(88, "Web ブラウザ、ワープロ、表計算"), (197, "データベース管理システム、開発支援ツールなど"),
+             (254, "Windows・Linux・macOS など＋サービスプログラム"), (335, "CPU・メモリ・ディスク・周辺機器")]
+    for y, t in notes:
+        s.line(482, y, 520, y, color=MUTED, w=1.5, dash="4 4"); s.text(528, y, t, size=13, anchor="start")
+    save(s, "cp22_layers.svg")
+
+
+def cp23_os_roles():
+    s = SVG(920, 360, "OS の役割")
+    s.text(460, 26, "OS の役割：時分割で共有し、ハードウェアの違いを隠す", size=17, weight="bold")
+    s.text(220, 60, "① TSS（タイムシェアリング）", size=15, weight="bold", color=BLUE)
+    s.box(150, 150, 140, 70, ["CPU を", "時分割で使う"], fill=LBLUE, stroke=BLUE, size=14, weight="bold")
+    for i, (x, y, ex, ey) in enumerate(((60, 90, 170, 148), (60, 270, 170, 222), (380, 180, 292, 185))):
+        s.box(x - 20, y - 18, 90, 36, f"利用者 {'ABC'[i]}", fill="#fff", stroke=INK, size=12)
+        s.line(x + 70 if x < 200 else x - 22, y, ex, ey, color=MUTED, w=1.5, dash="4 4")
+    pts = []
+    for k, c in enumerate("ABCABCAB"):
+        col = (RED, GREEN, ORANGE)["ABC".index(c)]
+        s.rect(40 + k * 45, 315, 45, 24, fill="#fff", stroke=col, sw=2)
+        s.text(62 + k * 45, 328, c, size=12, color=col, weight="bold")
+    s.text(220, 302, "短い時間で切り替えるので、同時に使っているように見える", size=11, color=MUTED)
+    s.text(690, 60, "② ハードウェアの違いを吸収", size=15, weight="bold", color=GREEN)
+    for i, wave in enumerate(("M0,0 L10,-10 L20,0 L30,-10 L40,0", "M0,0 L0,-10 L15,-10 L15,0 L30,0 L30,-10 L40,-10", "M0,0 L10,0 L10,-10 L20,-10 L30,0 L40,-10")):
+        x = 530 + i * 125
+        s.box(x, 85, 100, 50, "アプリ", fill=LGREEN, stroke=GREEN, size=13, weight="bold")
+        s.box(x, 150, 100, 50, "OS", fill=LBLUE, stroke=BLUE, size=13, weight="bold")
+        s.rect(x, 215, 100, 50, fill=LPURPLE, stroke=PURPLE, rx=10); s.text(x + 50, 232, "HW", size=13, weight="bold")
+        s.add(f'<path transform="translate({x + 30},{258})" d="{wave}" stroke="{PURPLE}" stroke-width="2" fill="none"/>')
+        s.line(x + 50, 137, x + 50, 148, w=2)
+        s.line(x + 50, 202, x + 50, 213, w=2)
+    s.text(690, 290, "ハードウェアが違っても、OS が同じ形で", size=12, color=MUTED)
+    s.text(690, 308, "アプリに見せるので、アプリはそのまま動く", size=12, color=MUTED)
+    save(s, "cp23_os_roles.svg")
+
+
+def tree(s, nodes, edges, files):
+    for a, b in edges:
+        (x1, y1), (x2, y2) = nodes[a][:2], nodes[b][:2]
+        s.line(x1, y1 + 14, x2, y2 - 14, color=MUTED, w=1.6)
+    for k, (x, y, label) in nodes.items():
+        w = 14 + 9 * len(label)
+        if k in files:
+            s.path(f"M{x - w / 2 + 10},{y - 14} L{x + w / 2},{y - 14} L{x + w / 2},{y + 14} L{x - w / 2},{y + 14} L{x - w / 2},{y - 4} Z",
+                   fill=LYEL, color=ORANGE, w=1.6)
+        else:
+            s.rect(x - w / 2, y - 14, w, 28, fill=LBLUE, stroke=BLUE, sw=1.6, rx=4)
+        s.add(f'<text x="{x}" y="{y + 1}" font-size="13" font-family="monospace" text-anchor="middle" fill="{INK}" dominant-baseline="middle">{label}</text>')
+
+
+def cp24_unix():
+    s = SVG(900, 400, "UNIX／Linux のファイル構造")
+    s.text(450, 26, "UNIX／Linux：ルート「/」から始まる 1 本の木", size=17, weight="bold")
+    n = {"r": (450, 70, "/"), "etc": (150, 150, "etc"), "usr": (310, 150, "usr"), "home": (470, 150, "home"),
+         "lib": (630, 150, "lib"), "bin": (760, 150, "bin"),
+         "pw": (90, 230, "passwd"), "sh": (210, 230, "shadow"), "loc": (310, 230, "local"),
+         "abe": (420, 230, "abe"), "ki": (540, 230, "kishida"), "usa": (480, 310, "usa"), "ch": (610, 310, "china"),
+         "an": (480, 370, "anpo"), "ec": (610, 370, "economy")}
+    e = [("r", k) for k in ("etc", "usr", "home", "lib", "bin")] + [("etc", "pw"), ("etc", "sh"), ("usr", "loc"),
+         ("home", "abe"), ("home", "ki"), ("ki", "usa"), ("ki", "ch"), ("usa", "an"), ("ch", "ec")]
+    tree(s, n, e, {"pw", "sh", "an", "ec"})
+    s.box(690, 220, 190, 100, ["絶対パスの例", "/home/kishida/", "china/economy"], fill=LGRAY, stroke=MUTED, size=13)
+    s.rect(40, 340, 30, 20, fill=LBLUE, stroke=BLUE, rx=4); s.text(78, 350, "ディレクトリ", size=12, anchor="start")
+    s.path("M50,370 L70,370 L70,390 L40,390 L40,380 Z", fill=LYEL, color=ORANGE, w=1.5); s.text(78, 380, "ファイル", size=12, anchor="start")
+    save(s, "cp24_unix.svg")
+
+
+def cp25_windows():
+    s = SVG(900, 380, "Windows のファイル構造")
+    s.text(450, 26, "Windows：ドライブ（C:、D:）ごとに木がある", size=17, weight="bold")
+    n = {"c": (300, 75, "C:\\"), "pf": (130, 160, "Program Files"), "win": (300, 160, "Windows"), "usa": (450, 160, "usa"),
+         "ja": (70, 245, "Java"), "my": (190, 245, "MySQL"), "s32": (300, 245, "System32"), "an": (410, 245, "anpo"),
+         "tr": (500, 245, "trade"), "d": (720, 75, "D:\\"), "ch": (720, 160, "china"), "tw": (660, 245, "taiwan"),
+         "ec": (790, 245, "economy")}
+    e = [("c", "pf"), ("c", "win"), ("c", "usa"), ("pf", "ja"), ("pf", "my"), ("win", "s32"), ("usa", "an"), ("usa", "tr"),
+         ("d", "ch"), ("ch", "tw"), ("ch", "ec")]
+    tree(s, n, e, {"an", "tr", "ec"})
+    s.text(300, 50, "C ドライブ", size=13, color=BLUE, weight="bold"); s.text(720, 50, "D ドライブ", size=13, color=BLUE, weight="bold")
+    s.box(140, 295, 620, 60, ["絶対パスの例：C:\\usa\\trade　D:\\china\\economy",
+                              "区切りの「\\」は日本語環境では「¥」と表示されることがある"], fill=LGRAY, stroke=MUTED, size=13)
+    save(s, "cp25_windows.svg")
+
+
 if __name__ == "__main__":
     for f in (cp01_ohm, cp02_voltage, cp03_signal, cp04_bits, cp05_gates, cp06_mask, cp07_div, cp08_group,
-              cp09_complement, cp10_shift, cp11_float, cp12_units, cp13_mobo):
+              cp09_complement, cp10_shift, cp11_float, cp12_units, cp13_mobo, cp14_flow, cp15_bus, cp16_memory,
+              cp17_hierarchy, cp18_lang, cp19_compile, cp20_codes, cp21_textfile, cp22_layers, cp23_os_roles,
+              cp24_unix, cp25_windows):
         f()
