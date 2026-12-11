@@ -11,7 +11,7 @@
 |---|---|---|
 | 1 | [はじめに](01_introduction.md) | 学習の目標、おもな実験、機材（IC トレーナー CT-311S）、使用する IC（74HC／74LS）、74HC00 のピン配置 |
 | 2 | [2 進数](02_binary.md) | ビットとバイト、2・10・16 進数、基数変換、加減算、情報量の単位、整数、2 の補数、浮動小数点数 |
-| 3 | [論理代数](03_logic_algebra.md) | ブール代数のなりたち、NOT・AND・NAND・OR・NOR・XOR・XNOR、ベン図、タイミングチャート、汎用論理ゲート、クロックとエッジ、ビット演算、ビットシフトとシリアル通信、基本定理、簡単化 |
+| 3 | [論理代数](03_logic_algebra.md) | ブール代数のなりたち、NOT・バッファ・AND・NAND・OR・NOR・XOR・XNOR、ベン図、タイミングチャート、汎用論理ゲート、クロックとエッジ、ビット演算、ビットシフトとシリアル通信、基本定理、簡単化 |
 | 4 | [IC トレーナー](04_ic_trainer.md) | CT-311S の構成（スイッチ・LED・パルス・クロック）、配線の基本手順 |
 | 5 | [TTL と CMOS](05_ttl_cmos.md) | TTL と 74HC（CMOS）、CMOS の NOT・NAND・NOR、DIP パッケージ、電圧レベルと低電圧化 |
 | 6 | [論理演算回路の実験](06_logic_gate_experiments.md) | 74HC08・32・04・00・10・02 の真理値表と配線、4 入力 OR、AND＋NOT の NAND、3 入力 NOR |
@@ -61,6 +61,7 @@
 | 2 の補数 | 反転して ＋1 |
 | 単精度浮動小数点 | 1＋8＋23 ビット、$(-1)^s \times 2^{e-127} \times (1+m)$ |
 | AND／OR／NOT | 全部 1 で 1 ／ 1 つでも 1 で 1 ／ 反転 |
+| バッファ | f ＝ A（反転しない）。駆動能力・波形整形・3 ステート（Z）でバスから切り離す |
 | NAND／NOR | AND・OR の否定。汎用論理ゲート |
 | XOR／XNOR | 不一致で 1 ／ 一致で 1 |
 | ド・モルガン | $\overline{A \cdot B} = \overline{A} + \overline{B}$、$\overline{A + B} = \overline{A} \cdot \overline{B}$ |
@@ -95,7 +96,7 @@
 ├── 11_sync_counters.md
 ├── 12_shift_registers.md
 ├── 13_datasheets.md
-├── images/          ← 図解（SVG、62点）
+├── images/          ← 図解（SVG、63点）
 └── tools/
     ├── svglib.py
     ├── figs_dc.py   ← 図解の生成スクリプト（第1〜3章前半）
@@ -103,7 +104,7 @@
     ├── figs_dc3.py  ← 図解の生成スクリプト（第7・13章）
     ├── figs_dc4.py  ← 問題文の図と予想波形
     ├── figs_dc5.py  ← 測定結果（期待値）の図
-    └── figs_dc6.py  ← 出力の H・L・開放、論理代数の年表、上線の範囲の図
+    └── figs_dc6.py  ← 出力の H・L・開放、論理代数の年表、上線の範囲、バッファの図
 ```
 
 図解を作り直すとき：
