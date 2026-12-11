@@ -95,7 +95,7 @@
 ├── 11_sync_counters.md
 ├── 12_shift_registers.md
 ├── 13_datasheets.md
-├── images/          ← 図解（SVG、61点）
+├── images/          ← 図解（SVG、62点）
 └── tools/
     ├── svglib.py
     ├── figs_dc.py   ← 図解の生成スクリプト（第1〜3章前半）
@@ -103,7 +103,7 @@
     ├── figs_dc3.py  ← 図解の生成スクリプト（第7・13章）
     ├── figs_dc4.py  ← 問題文の図と予想波形
     ├── figs_dc5.py  ← 測定結果（期待値）の図
-    └── figs_dc6.py  ← 出力の H・L・開放の図、論理代数の年表
+    └── figs_dc6.py  ← 出力の H・L・開放、論理代数の年表、上線の範囲の図
 ```
 
 図解を作り直すとき：

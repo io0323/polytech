@@ -1,4 +1,4 @@
-"""デジタル回路：出力の H・L・開放の図と、論理代数の年表を生成する。
+"""デジタル回路：出力の H・L・開放の図、論理代数の年表、論理式の読み方の図を生成する。
 使い方: python3 tools/figs_dc6.py [出力フォルダ]（省略時は images/）
 """
 import os
@@ -114,7 +114,37 @@ def dc61_timeline():
     save(s, "dc61_timeline.svg")
 
 
+def dc62_overline():
+    s = SVG(1000, 420, "上線の範囲で意味が変わる")
+    s.text(500, 30, "上線（NOT）の範囲で意味が変わる：A ＝ 1、B ＝ 0 のとき", size=17, weight="bold")
+    cols = [
+        ("A・B 全体に 1 本の上線（NAND）", ["① 線の下を先に計算", "A・B ＝ 1・0 ＝ 0", "② 最後に反転", "0 → 1"], "1", BLUE, "#eff6ff"),
+        ("A と B に別々の上線", ["① それぞれ先に反転", "Ā ＝ 0、B̄ ＝ 1", "② そのあと AND", "0・1 ＝ 0"], "0", RED, "#fef2f2"),
+        ("別々の上線を OR でつなぐ", ["① それぞれ先に反転", "Ā ＝ 0、B̄ ＝ 1", "② そのあと OR", "0 ＋ 1 ＝ 1"], "1", GREEN, "#ecfdf5"),
+    ]
+    for i, (title, lines, ans, col, fill) in enumerate(cols):
+        x = 40 + i * 315
+        s.rect(x, 55, 290, 340, fill=fill, stroke=col, rx=10)
+        s.text(x + 145, 82, title, size=13, weight="bold", color=col)
+        # 式（上線を線で描く）
+        y = 140
+        if i == 0:
+            s.text(x + 145, y, "f ＝ A ・ B", size=24, weight="bold")
+            s.line(x + 140, y - 26, x + 205, y - 26, w=2.5)
+        else:
+            op = "・" if i == 1 else "＋"
+            s.text(x + 145, y, f"f ＝ A {op} B", size=24, weight="bold")
+            s.line(x + 140, y - 26, x + 158, y - 26, w=2.5)
+            s.line(x + 187, y - 26, x + 205, y - 26, w=2.5)
+        for k, t in enumerate(lines):
+            s.text(x + 145, 190 + k * 30, t, size=14, color=INK if k % 2 else MUTED)
+        s.text(x + 145, 345, f"答え f ＝ {ans}", size=20, weight="bold", color=col)
+    s.text(500, 412, "左と右は同じ答え（ド・モルガンの定理）。真ん中だけ違う ＝ 上線は「どこまでかかっているか」が大事", size=12, color=MUTED)
+    save(s, "dc62_overline.svg")
+
+
 if __name__ == "__main__":
     dc59_output_states()
     dc60_pullup()
     dc61_timeline()
+    dc62_overline()
