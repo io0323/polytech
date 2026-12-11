@@ -15,7 +15,7 @@
 | 4 | [IC トレーナー](04_ic_trainer.md) | CT-311S の構成（スイッチ・LED・パルス・クロック）、配線の基本手順 |
 | 5 | [TTL と CMOS](05_ttl_cmos.md) | TTL と 74HC（CMOS）、CMOS の NOT・NAND・NOR、DIP パッケージ、電圧レベルと低電圧化 |
 | 6 | [論理演算回路の実験](06_logic_gate_experiments.md) | 74HC08・32・04・00・10・02 の真理値表と配線、4 入力 OR、AND＋NOT の NAND、3 入力 NOR |
-| 7 | [組み合わせ回路の実験](07_combinational_circuits.md) | f＝AB＋BCD、XOR、ド・モルガンの回路、カルノー図（決裁・多数決） |
+| 7 | [組み合わせ回路の実験](07_combinational_circuits.md) | f＝AB＋BCD、XOR・XNOR、ド・モルガンの回路、カルノー図（決裁・多数決） |
 | 8 | [個性的なゲート素子と応用回路](08_special_gates.md) | シュミットトリガと波形整形、水晶発振回路、オープンコレクタとリレー、7 セグメント LED（10 進・16 進） |
 | 9 | [フリップフロップ回路の実験](09_flip_flops.md) | RS・クロック付き RS・D・JK・T フリップフロップ、バウンシング防止回路 |
 | 10 | [非同期式カウンタ](10_async_counters.md) | 8 進カウンタと 5 パルス検出（伝搬遅延とヒゲ）、5 進・6 進・3 進カウンタ、ロックアウト |
@@ -42,7 +42,7 @@
 | ビットシフト | 4 ビット左シフト（平成 12 年）、7÷32（平成 31 年）、シフトレジスタ（令和元年） | [第3章](03_logic_algebra.md#3-6-ビットシフト演算) |
 | 簡単化・回路の読み取り | ド・モルガンの表、簡単化 5 問、NAND 回路（平成 28 年）、タイミング（令和 8 年）、XOR（令和元年） | [第3章](03_logic_algebra.md#3-7-基本定理) |
 | ゲート IC の実験 | AND・OR・NOT・NAND・3 入力 NAND・NOR、4 入力 OR、3 入力 NOR | [第6章](06_logic_gate_experiments.md) |
-| 組み合わせ回路 | f＝AB＋BCD、XOR、ド・モルガン、決裁、結婚の条件 | [第7章](07_combinational_circuits.md) |
+| 組み合わせ回路 | f＝AB＋BCD、XOR、XNOR、ド・モルガン、決裁、結婚の条件 | [第7章](07_combinational_circuits.md) |
 | 応用回路 | シュミット、発振回路、リレー、7 セグメント LED の真理値表と式 | [第8章](08_special_gates.md) |
 | フリップフロップ | RS の遷移、タイミングチャート、D・JK、バウンシング | [第9章](09_flip_flops.md) |
 | カウンタ | 非同期 8・5・N・3 進、同期 3・5 進、BCD | [第10章](10_async_counters.md)・[第11章](11_sync_counters.md) |
@@ -95,12 +95,12 @@
 ├── 11_sync_counters.md
 ├── 12_shift_registers.md
 ├── 13_datasheets.md
-├── images/          ← 図解（SVG、44点）
+├── images/          ← 図解（SVG、45点）
 └── tools/
     ├── svglib.py
     ├── figs_dc.py   ← 図解の生成スクリプト（第1〜3章前半）
     ├── figs_dc2.py  ← 図解の生成スクリプト（第3章後半〜第12章）
-    └── figs_dc3.py  ← 図解の生成スクリプト（第13章）
+    └── figs_dc3.py  ← 図解の生成スクリプト（第7・13章）
 ```
 
 図解を作り直すとき：

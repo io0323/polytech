@@ -78,6 +78,49 @@ def dc44_levels():
     save(s, "dc44_levels.svg")
 
 
+def dc45_xnor():
+    from figs_dc2 import g, label_in, label_out, dot, wire
+    from figs_dc import gate
+    s = SVG(980, 360, "EX-NOR 回路（7.3 の解答例）")
+    s.text(490, 26, "7.3 解答例：EX-NOR（一致回路）f ＝ Ā・B̄ ＋ A・B", size=17, weight="bold")
+    x0 = 60
+    s.text(250, 60, "① AND・OR・NOT で作る", size=13, weight="bold", color=BLUE)
+    label_in(s, x0, 100, "A"); label_in(s, x0, 250, "B")
+    s.line(x0, 100, x0 + 125, 100, w=2); s.line(x0, 250, x0 + 105, 250, w=2)
+    dot(s, x0 + 25, 100); dot(s, x0 + 25, 250)
+    s.poly([(x0 + 25, 100), (x0 + 25, 175), (x0 + 45, 175)], w=2)
+    s.poly([(x0 + 25, 250), (x0 + 25, 210), (x0 + 45, 210)], w=2)
+    na = gate(s, "NOT", x0 + 45, 175, scale=0.55, inputs=False, label=False)
+    nb = gate(s, "NOT", x0 + 45, 210, scale=0.55, inputs=False, label=False)
+    k = 0.8
+    gate(s, "AND", x0 + 150, 112, scale=k, inputs=False, label=False)
+    gate(s, "AND", x0 + 150, 230, scale=k, inputs=False, label=False)
+    wire(s, (x0 + 125, 100), (x0 + 150, 112 - 12 * k), xm=x0 + 125)
+    wire(s, (x0 + 105, 250), (x0 + 150, 112 + 12 * k), xm=x0 + 105)
+    wire(s, na, (x0 + 150, 230 - 12 * k), xm=x0 + 120)
+    wire(s, nb, (x0 + 150, 230 + 12 * k), xm=x0 + 132)
+    o = g(s, "OR", x0 + 260, 171, [(x0 + 190, 112), (x0 + 190, 230)])
+    label_out(s, *o, "f")
+    s.text(x0 + 195, 92, "A・B", size=12, color=MUTED)
+    s.text(x0 + 195, 262, "Ā・B̄", size=12, color=MUTED)
+    s.text(250, 310, "74HC04 ＋ 74HC08 × 2 ＋ 74HC32 × 1", size=12, color=MUTED)
+    s.line(490, 50, 490, 340, color="#e5e7eb", w=2)
+    s.text(720, 60, "② XOR の出力を反転して作る", size=13, weight="bold", color=BLUE)
+    label_in(s, 580, 150, "A"); label_in(s, 580, 180, "B")
+    o = g(s, "XOR", 640, 165, [(580, 150), (580, 180)], k=0.9)
+    o = g(s, "NOT", o[0] + 30, 165, [o], k=0.6)
+    label_out(s, *o, "f")
+    s.text(720, 230, "f ＝ (A ⊕ B) の否定", size=13, weight="bold")
+    s.text(720, 255, "7.2 の XOR 回路の後ろに NOT を 1 個つなぐだけ", size=12, color=MUTED)
+    rows = [("A", "B", "f")] + [(a, b, f) for a, b, f in (("0", "0", "1"), ("0", "1", "0"), ("1", "0", "0"), ("1", "1", "1"))]
+    for r, row in enumerate(rows):
+        for c, t in enumerate(row):
+            s.rect(860 + c * 36, 120 + r * 24, 36, 24, fill=LGRAY if r == 0 else (LYEL if c == 2 else "#fff"), stroke=INK, sw=1)
+            s.text(878 + c * 36, 132 + r * 24, t, size=12, weight="bold" if r == 0 or c == 2 else "normal")
+    save(s, "dc45_xnor.svg")
+
+
 if __name__ == "__main__":
     dc43_ff_pinouts()
     dc44_levels()
+    dc45_xnor()
