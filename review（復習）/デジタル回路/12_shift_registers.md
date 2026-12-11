@@ -161,4 +161,4 @@ JK-FF を D-FF として使うには、$J = D$、$K = \overline{D}$ とします
 | シフトと計算 | 左 n ビット ＝ $2^n$ 倍、右 n ビット ＝ $1/2^n$ 倍 |
 | 双方向 | モード信号でマルチプレクサを切り替える |
 
-[← 前の章：同期式カウンタ](11_sync_counters.md) ｜ [目次](README.md)
+[← 前の章：同期式カウンタ](11_sync_counters.md) ｜ [目次](README.md) ｜ [次の章：データシートの読み方 →](13_datasheets.md)
