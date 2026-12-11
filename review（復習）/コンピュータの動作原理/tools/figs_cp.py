@@ -695,9 +695,48 @@ def cp25_windows():
     save(s, "cp25_windows.svg")
 
 
+def timeline(s, y, items, x0=60, x1=950):
+    """横向きの年表。items は (時期, [枠内の行], 枠の色, 線の色)。"""
+    s.line(x0, y, x1, y, color=MUTED, w=3, marker="ah")
+    n = len(items)
+    step = (x1 - x0 - 40) / n
+    bw = min(200, step - 16)
+    for i, (when, lines, fill, col) in enumerate(items):
+        cx = x0 + step * (i + 0.5)
+        s.circle(cx, y, 9, fill=col, stroke=col)
+        s.text(cx, y - 24, when, size=14, weight="bold", color=col)
+        s.line(cx, y + 9, cx, y + 40, color=col, w=2)
+        s.box(cx - bw / 2, y + 40, bw, 30 + 22 * len(lines), lines, fill=fill, stroke=col, size=13)
+
+
+def cp26_devices():
+    s = SVG(1000, 250, "素子の移り変わり")
+    s.text(500, 30, "素子の移り変わり", size=18, weight="bold")
+    timeline(s, 110, [
+        ("1940 年代", ["真空管"], LPURPLE, PURPLE),
+        ("1950 年代", ["トランジスタ"], LBLUE, BLUE),
+        ("1960 年代", ["IC", "（集積回路）"], LGREEN, GREEN),
+        ("1970 年代", ["LSI・", "マイクロプロセッサ"], LYEL, ORANGE),
+        ("1980 年代以降", ["VLSI（数十億個の", "トランジスタ）"], LRED, RED),
+    ])
+    save(s, "cp26_devices.svg")
+
+
+def cp27_os_history():
+    s = SVG(1000, 250, "パソコン OS の流れ")
+    s.text(500, 30, "パソコン OS の流れ", size=18, weight="bold")
+    timeline(s, 110, [
+        ("1970 年代", ["UNIX（1973 C 言語化）", "CP/M（1974）"], LPURPLE, PURPLE),
+        ("1980 年代", ["MS-DOS（1981）"], LBLUE, BLUE),
+        ("1990 年代", ["Linux（1991）", "Windows 95（1995）"], LGREEN, GREEN),
+        ("2000 年代以降", ["Windows XP〜11", "Android・iOS"], LYEL, ORANGE),
+    ])
+    save(s, "cp27_os_history.svg")
+
+
 if __name__ == "__main__":
     for f in (cp01_ohm, cp02_voltage, cp03_signal, cp04_bits, cp05_gates, cp06_mask, cp07_div, cp08_group,
               cp09_complement, cp10_shift, cp11_float, cp12_units, cp13_mobo, cp14_flow, cp15_bus, cp16_memory,
               cp17_hierarchy, cp18_lang, cp19_compile, cp20_codes, cp21_textfile, cp22_layers, cp23_os_roles,
-              cp24_unix, cp25_windows):
+              cp24_unix, cp25_windows, cp26_devices, cp27_os_history):
         f()

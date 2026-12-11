@@ -39,14 +39,7 @@
 | UNIX | 1973 | C 言語で書き直され、PDP-11（コンピュータ）で動作 |
 | Linux | 1991（開発開始） | ヘルシンキ大学の学生リーナス・トーバルズが開発。Minix を参考にした UNIX 互換 OS |
 
-```mermaid
-timeline
-  title パソコン OS の流れ
-  1970年代 : UNIX（1973 C 言語化） : CP/M（1974）
-  1980年代 : MS-DOS（1981）
-  1990年代 : Linux（1991） : Windows 95（1995）
-  2000年代以降 : Windows XP〜11 : Android・iOS
-```
+![パソコン OS の流れ](images/cp27_os_history.svg)
 
 > **フォロー：UNIX と Linux の関係**
 > UNIX は 1969 年に開発が始まり、1973 年に C 言語で書き直されたことで、ほかのコンピュータへ移しやすくなりました。
