@@ -1,4 +1,4 @@
-"""デジタル回路：出力の H・L・開放の図、論理代数の年表、論理式の読み方、バッファ回路、汎用論理ゲートの XNOR の図を生成する。
+"""デジタル回路：出力の H・L・開放の図、論理代数の年表、論理式の読み方、バッファ回路、汎用論理ゲート（XNOR ほか）の図を生成する。
 使い方: python3 tools/figs_dc6.py [出力フォルダ]（省略時は images/）
 """
 import os
@@ -281,6 +281,76 @@ def dc64_universal_xnor():
     save(s, "dc64_universal_xnor.svg")
 
 
+def inv_gate(s, G, x, y, k=0.6):
+    """入力 2 本をつないだ G（＝ NOT）。x,y は本体左端・中央。出力端を返す。"""
+    nor = 5 * k if G == "NOR" else 0
+    tx = x - 18 * k
+    s.line(tx, y - 12 * k, tx, y + 12 * k, w=2)
+    s.circle(tx, y, 3, fill=INK, stroke=INK, sw=1)
+    s.line(tx, y - 12 * k, x + nor, y - 12 * k, w=2); s.line(tx, y + 12 * k, x + nor, y + 12 * k, w=2)
+    return gate(s, G, x, y, scale=k, inputs=False, label=False)
+
+
+def neg_in_neg_out(s, G, x, y, col, title, out_label):
+    """各入力を NOT → G → NOT（4 個）。"""
+    k = 0.6
+    nor = 5 * 0.7 if G == "NOR" else 0
+    s.text(x - 10, y - 70, title, size=13, anchor="start", weight="bold", color=col)
+    for yy, n in ((y - 30, "A"), (y + 30, "B")):
+        s.line(x, yy, x + 40, yy, w=2)
+        s.text(x - 6, yy, n, size=13, anchor="end", weight="bold")
+        inv_gate(s, G, x + 58, yy, k)
+    xo = x + 58 + (40 if G == "NAND" else 42) * k
+    g2 = gate(s, G, x + 170, y, scale=0.7, inputs=False, label=False)
+    for yy, ty in ((y - 30, y - 8), (y + 30, y + 8)):
+        s.line(xo + (6 * k), yy, x + 145, yy, w=2); s.line(x + 145, yy, x + 145, ty, w=2)
+        s.line(x + 145, ty, x + 170 + nor, ty, w=2)
+    s.line(g2[0], y, g2[0] + 12, y, w=2)
+    o = inv_gate(s, G, g2[0] + 30, y, k)
+    s.line(o[0], y, o[0] + 14, y, w=2)
+    s.text(o[0] + 18, y, out_label, size=13, anchor="start", weight="bold")
+    return o
+
+
+def dc65_universal_rest():
+    s = SVG(1100, 650, "汎用論理ゲート：残りの回路")
+    s.text(550, 30, "汎用論理ゲート：NOR・NAND・XOR・バッファも 1 種類で作る", size=17, weight="bold")
+    s.text(250, 62, "NAND だけで作る", size=15, weight="bold", color=BLUE)
+    s.text(800, 62, "NOR だけで作る", size=15, weight="bold", color=GREEN)
+    s.line(500, 50, 500, 640, color="#e5e7eb", w=2)
+    # 1 段目：NOR（NAND 4 個）／NAND（NOR 4 個）
+    neg_in_neg_out(s, "NAND", 70, 170, BLUE, "NOR（NAND 4 個）", "A NOR B")
+    neg_in_neg_out(s, "NOR", 580, 170, GREEN, "NAND（NOR 4 個）", "A NAND B")
+    s.text(250, 250, "A・B を反転 → NAND で A＋B → 反転", size=12, color=MUTED)
+    s.text(790, 250, "A・B を反転 → NOR で A・B → 反転", size=12, color=MUTED)
+    # 2 段目：XOR（NOR 5 個）
+    s.text(570, 300, "XOR（NOR 5 個 ＝ XNOR の 4 個 ＋ NOT）", size=13, anchor="start", weight="bold", color=GREEN)
+    o = four_gate(s, "NOR", 600, 410, GREEN, k=0.6)
+    s.line(o[0], 410, o[0] + 12, 410, w=2)
+    o5 = inv_gate(s, "NOR", o[0] + 32, 410, 0.6)
+    s.line(o5[0], 410, o5[0] + 12, 410, w=2)
+    s.text(o5[0] + 16, 410, "A⊕B", size=13, anchor="start", weight="bold")
+    s.text(800, 510, "G1〜G4 で XNOR、最後の NOR（＝ NOT）で反転", size=12, color=MUTED)
+    # 左 2 段目：XOR は既出の案内
+    s.box(40, 300, 420, 200, ["XOR（NAND 4 個）は前の図", "XNOR（NAND 5 個）は「XNOR を作る」の図", "",
+                              "NAND で XOR、NOR で XNOR が 4 個。", "反対側はどちらも 4 個 ＋ NOT 1 個 ＝ 5 個"],
+          fill=LYEL, stroke=ORANGE, size=13)
+    # 3 段目：バッファ
+    for side, G, col in ((0, "NAND", BLUE), (1, "NOR", GREEN)):
+        x = 70 + side * 510
+        y = 590
+        s.text(x - 10, y - 50, f"バッファ（{G} 2 個 ＝ NOT を 2 回）", size=13, anchor="start", weight="bold", color=col)
+        s.line(x, y, x + 40, y, w=2); s.text(x - 6, y, "A", size=13, anchor="end", weight="bold")
+        g1 = inv_gate(s, G, x + 58, y)
+        s.line(g1[0], y, g1[0] + 30, y, w=2)
+        s.text(g1[0] + 15, y - 14, "Ā", size=12, weight="bold", color=RED)
+        g2 = inv_gate(s, G, g1[0] + 48, y)
+        s.line(g2[0], y, g2[0] + 14, y, w=2)
+        s.text(g2[0] + 18, y, "A", size=13, anchor="start", weight="bold")
+        s.text(x + 235, y, "NOT 2 回で元に戻る（復元の法則）", size=11, anchor="start", color=MUTED)
+    save(s, "dc65_universal_rest.svg")
+
+
 if __name__ == "__main__":
     dc59_output_states()
     dc60_pullup()
@@ -288,3 +358,4 @@ if __name__ == "__main__":
     dc62_overline()
     dc63_buffer()
     dc64_universal_xnor()
+    dc65_universal_rest()
