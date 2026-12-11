@@ -1,4 +1,4 @@
-"""デジタル回路：出力の H・L・開放を説明する図を生成する。
+"""デジタル回路：出力の H・L・開放の図と、論理代数の年表を生成する。
 使い方: python3 tools/figs_dc6.py [出力フォルダ]（省略時は images/）
 """
 import os
@@ -94,6 +94,27 @@ def dc60_pullup():
     save(s, "dc60_pullup.svg")
 
 
+def dc61_timeline():
+    s = SVG(1000, 330, "論理代数からデジタル回路へ")
+    s.text(500, 30, "論理代数からデジタル回路へ", size=18, weight="bold")
+    y = 120
+    s.line(60, y, 950, y, color=MUTED, w=3, marker="ah")
+    items = [
+        ("紀元前 4 世紀", "アリストテレス", ["三段論法", "（論理学の基礎）"], "#ede9fe", "#7c3aed"),
+        ("1847 年・1854 年", "ジョージ・ブール", ["論理を 0 と 1 で", "表す代数（ブール代数）"], "#dbeafe", BLUE),
+        ("1937 年", "クロード・シャノン", ["ブール代数を", "リレー回路に応用"], "#dcfce7", GREEN),
+        ("現在", "コンピュータ", ["ブール代数で設計した", "論理回路で動く"], "#fef3c7", ORANGE),
+    ]
+    for i, (when, who, what, fill, col) in enumerate(items):
+        cx = 150 + i * 230
+        s.circle(cx, y, 9, fill=col, stroke=col)
+        s.text(cx, y - 24, when, size=14, weight="bold", color=col)
+        s.line(cx, y + 9, cx, y + 40, color=col, w=2)
+        s.box(cx - 100, y + 40, 200, 140, [who, ""] + what, fill=fill, stroke=col, size=13)
+    save(s, "dc61_timeline.svg")
+
+
 if __name__ == "__main__":
     dc59_output_states()
     dc60_pullup()
+    dc61_timeline()

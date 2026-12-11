@@ -72,7 +72,7 @@
 ├── 05_programming_language.md
 ├── 06_character_encoding.md
 ├── 07_operating_system.md
-├── images/          ← 図解（SVG、25点）
+├── images/          ← 図解（SVG、27点）
 └── tools/
     ├── svglib.py
     └── figs_cp.py   ← 図解の生成スクリプト
