@@ -137,6 +137,11 @@ $$
 \text{正転} = A \cdot \overline{B} \qquad \text{逆転} = \overline{A} \cdot B
 $$
 
+> **フォロー：式の読み方**
+> - 正転 ＝ $A \cdot \overline{B}$：「A が 1、かつ B が 0」のとき（10）だけ正転リレーが ON。
+> - 逆転 ＝ $\overline{A} \cdot B$：「A が 0、かつ B が 1」のとき（01）だけ逆転リレーが ON。
+> - 00 と 11 ではどちらの式も 0 なので停止。2 つの式が同時に 1 になることはない（正転と逆転が同時に入らない）ことも、式から確かめられます。
+
 ![オープンコレクタでリレーを駆動](images/dc27_relay.svg)
 
 ### リレーのしくみ
@@ -225,6 +230,15 @@ g &= D + \overline{C}B + C\overline{B} + B\overline{A}
 \end{aligned}
 $$
 
+> **フォロー：式の読み方**
+> 左の a〜g はセグメントの名前、右の D・C・B・A は入力の 4 ビット（D が 8 の位、A が 1 の位）です。「その数字を入れたとき、右の式が 1 ならセグメントが点く」と読みます。
+> 例：**2**（D C B A ＝ 0 0 1 0）を入れると
+> - a ＝ D ＋ CA ＋ $\overline{C}$B ＋ $\overline{C}\,\overline{A}$ ＝ 0 ＋ 0 ＋ 1 ＋ 1 ＝ **1**（点く）
+> - c ＝ C ＋ $\overline{B}$ ＋ A ＝ 0 ＋ 0 ＋ 0 ＝ **0**（消える）
+> - e ＝ $\overline{C}\,\overline{A}$ ＋ B$\overline{A}$ ＝ 1 ＋ 1 ＝ **1**（点く）
+>
+> 「2」の形は c だけが欠けるので合っています。式に D が単独で入っている a・f・g は、D ＝ 1（8・9）なら必ず点きます。
+
 > **フォロー：カルノー図の作り方（a の例）**
 > 行を BA（00・01・11・10）、列を DC（00・01・11・10）にして、a ＝ 1 のマスに 1、10〜15 のマスに × を書きます。× は 1 として囲んでもよいので、D の列（10・11 の 8 マス）をまとめて囲めば「D」の 1 項になります。
 > 囲み方によって式は何通りもありえます。上の式はその一例で、すべて真理値表で検算しています。
@@ -290,6 +304,11 @@ f &= DB + D\overline{C} + C\overline{A} + \overline{B}\,\overline{A} + \overline
 g &= DA + D\overline{C} + \overline{C}B + B\overline{A} + \overline{D}C\overline{B}
 \end{aligned}
 $$
+
+> **フォロー：式の読み方**
+> 読み方は 10 進のときと同じです。例：**b**（11 ＝ D C B A ＝ 1 0 1 1）を入れると、a の式の各項は
+> $\overline{D}B$ ＝ 0、$CB$ ＝ 0、$D\overline{A}$ ＝ 0、$\overline{C}\,\overline{A}$ ＝ 0、$\overline{D}CA$ ＝ 0、$D\overline{C}\,\overline{B}$ ＝ 0 で、a ＝ **0**（小文字の b には上の横棒がない）。
+> 項が 3 文字（$\overline{D}CA$ など）のものは、4 つの入力のうち 3 つが決まったときだけ 1 になる、狭い範囲の項です。
 
 ---
 

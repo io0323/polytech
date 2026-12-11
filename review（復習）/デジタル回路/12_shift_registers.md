@@ -149,6 +149,13 @@ D_0 &= M \cdot Q_1 + \overline{M} \cdot DL
 \end{aligned}
 $$
 
+> **フォロー：式の読み方**
+> $D_1 = M \cdot Q_2 + \overline{M} \cdot Q_0$ は「M が 1 なら Q2、M が 0 なら Q0」と読みます。
+> - M ＝ 1 のとき：$1 \cdot Q_2 + 0 \cdot Q_0 = Q_2$（左隣の値が入る ＝ 右シフト）
+> - M ＝ 0 のとき：$0 \cdot Q_2 + 1 \cdot Q_0 = Q_0$（右隣の値が入る ＝ 左シフト）
+>
+> 「$M \cdot X + \overline{M} \cdot Y$」は **M で X と Y を切りかえる**定番の形（2 入力マルチプレクサ）です。
+
 JK-FF を D-FF として使うには、$J = D$、$K = \overline{D}$ とします（J・K が 1・0 でセット、0・1 でリセット）。クロックは 3 個の FF に共通です。
 
 使う IC の例：74HC107（JK-FF）× 2、74HC08（AND）× 2、74HC32（OR）× 1、74HC04（NOT）× 1。
