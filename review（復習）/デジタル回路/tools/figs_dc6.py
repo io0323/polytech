@@ -1,4 +1,4 @@
-"""デジタル回路：出力の H・L・開放の図、論理代数の年表、論理式の読み方の図を生成する。
+"""デジタル回路：出力の H・L・開放の図、論理代数の年表、論理式の読み方、バッファ回路の図を生成する。
 使い方: python3 tools/figs_dc6.py [出力フォルダ]（省略時は images/）
 """
 import os
@@ -143,8 +143,86 @@ def dc62_overline():
     save(s, "dc62_overline.svg")
 
 
+def buf(s, x, y, k=1.0, bubble=False, en=False):
+    """バッファ（三角形）。x,y は左端中央。出力端の x を返す。"""
+    s.poly([(x, y - 22 * k), (x, y + 22 * k), (x + 40 * k, y)], close=True, fill="#fff", w=2.2)
+    ox = x + 40 * k
+    if bubble:
+        s.circle(ox + 5 * k, y, 5 * k, fill="#fff", stroke=INK, sw=2.2)
+        ox += 10 * k
+    return ox
+
+
+def dc63_buffer():
+    s = SVG(1000, 640, "バッファ回路")
+    s.text(500, 30, "バッファ回路：入力をそのまま出す（f ＝ A）", size=17, weight="bold")
+    # ① 記号と真理値表
+    s.rect(30, 50, 300, 270, fill="#f8fafc", stroke="#cbd5e1", rx=10)
+    s.text(180, 76, "① バッファの記号（MIL）", size=13, weight="bold")
+    s.line(70, 140, 110, 140, w=2); s.text(62, 140, "A", size=14, anchor="end", weight="bold")
+    ox = buf(s, 110, 140, 1.2)
+    s.line(ox, 140, ox + 40, 140, w=2); s.text(ox + 48, 140, "f", size=14, anchor="start", weight="bold", italic=True)
+    s.text(180, 188, "丸（○）がない ＝ 反転しない", size=12, color=MUTED)
+    for r, (a, f) in enumerate((("A", "f"), ("0", "0"), ("1", "1"))):
+        yy = 222 + r * 28
+        s.rect(130, yy - 14, 50, 28, fill="#e2e8f0" if r == 0 else "#fff", stroke="#94a3b8", sw=1)
+        s.rect(180, yy - 14, 50, 28, fill="#e2e8f0" if r == 0 else "#fff", stroke="#94a3b8", sw=1)
+        s.text(155, yy + 5, a, size=13, weight="bold" if r == 0 else "normal")
+        s.text(205, yy + 5, f, size=13, weight="bold" if r == 0 else "normal", color=BLUE if r else INK)
+    # ② NOT との比較
+    s.rect(350, 50, 300, 270, fill="#f8fafc", stroke="#cbd5e1", rx=10)
+    s.text(500, 76, "② NOT（インバータ）との違い", size=13, weight="bold")
+    for i, (bub, lab, tt) in enumerate(((False, "バッファ", "0 → 0、1 → 1"), (True, "NOT", "0 → 1、1 → 0"))):
+        y = 130 + i * 90
+        s.line(390, y, 420, y, w=2)
+        ox = buf(s, 420, y, 1.0, bubble=bub)
+        s.line(ox, y, ox + 30, y, w=2)
+        s.text(560, y - 8, lab, size=13, weight="bold", anchor="start", color=BLUE if not bub else RED)
+        s.text(560, y + 12, tt, size=12, anchor="start")
+    s.text(500, 300, "記号の違いは出力の丸だけ", size=12, color=MUTED)
+    # ③ NOT 2 個 ＝ バッファ
+    s.rect(670, 50, 300, 270, fill="#f8fafc", stroke="#cbd5e1", rx=10)
+    s.text(820, 76, "③ NOT を 2 つ重ねるとバッファ", size=13, weight="bold")
+    s.line(690, 150, 710, 150, w=2); s.text(686, 150, "A", size=13, anchor="end", weight="bold")
+    ox = buf(s, 710, 150, 0.9, bubble=True)
+    s.line(ox, 150, ox + 30, 150, w=2)
+    s.text(ox + 15, 136, "Ā", size=13, weight="bold", color=RED)
+    ox2 = buf(s, ox + 30, 150, 0.9, bubble=True)
+    s.line(ox2, 150, ox2 + 24, 150, w=2); s.text(ox2 + 28, 150, "f", size=13, anchor="start", weight="bold", italic=True)
+    s.text(820, 220, "f ＝ （A の否定）の否定 ＝ A", size=13)
+    s.text(820, 248, "（復元の法則）", size=12, color=MUTED)
+    s.text(820, 290, "74HC04 の 2 回路で代用できる", size=12, color=MUTED)
+    # ④ 3 ステートバッファ
+    s.rect(30, 340, 940, 280, fill="#fff7ed", stroke=ORANGE, rx=10)
+    s.text(500, 366, "④ 3 ステートバッファ（例：74HC125）：イネーブル入力で「つなぐ／切り離す」", size=13, weight="bold")
+    y = 460
+    s.line(80, y, 130, y, w=2); s.text(72, y, "A", size=14, anchor="end", weight="bold")
+    ox = buf(s, 130, y, 1.3)
+    s.line(ox, y, ox + 50, y, w=2); s.text(ox + 58, y, "Y", size=14, anchor="start", weight="bold")
+    s.line(130 + 26, y + 60, 130 + 26, y + 16, w=2)
+    s.circle(156, y + 21, 5, fill="#fff", stroke=INK, sw=2)
+    s.text(156, y + 80, "/OE（L で有効）", size=12, weight="bold")
+    rows = [("/OE", "A", "Y"), ("L", "0", "0（L）"), ("L", "1", "1（H）"), ("H", "×", "Z（開放）")]
+    for r, row in enumerate(rows):
+        yy = 410 + r * 32
+        for c, v in enumerate(row):
+            s.rect(330 + c * 80, yy - 16, 80, 32, fill="#e2e8f0" if r == 0 else "#fff", stroke="#94a3b8", sw=1)
+            s.text(370 + c * 80, yy + 5, v, size=13, weight="bold" if r == 0 else "normal",
+                   color=ORANGE if (r == 3 and c == 2) else INK)
+    s.text(450, 560, "× ＝ 0 でも 1 でもよい", size=11, color=MUTED)
+    s.box(600, 395, 350, 200, [
+        "Z（ハイインピーダンス）＝ 開放と同じ", "",
+        "・/OE ＝ L：ふつうのバッファ（Y ＝ A）",
+        "・/OE ＝ H：出力を切り離す",
+        "・複数の IC の出力を 1 本の線（バス）に",
+        "　つなぎ、1 つだけ /OE ＝ L にして使う",
+        "・8 回路入りの 74HC244 も同じ考え方"], fill="#fff", stroke=ORANGE, size=12)
+    save(s, "dc63_buffer.svg")
+
+
 if __name__ == "__main__":
     dc59_output_states()
     dc60_pullup()
     dc61_timeline()
     dc62_overline()
+    dc63_buffer()
