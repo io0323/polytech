@@ -94,8 +94,8 @@ FG の設定：三角波（Ramp）、周波数 10 kHz、High 5 V・Low 0 V。CH1
 
 | 回路 | 素子 | 水晶 | 周期（予想） |
 |---|---|---|---|
-| TTL 型 | 74LS04 × 3、抵抗 220・560・220・1.8k | 1 MHz | $T = 1 / 1\,\text{MHz} = 1\,\mu\text{s}$ |
-| CMOS 型 | 74HCU04 × 2、1 MΩ、コンデンサ 2 個 | 10 MHz | $T = 1 / 10\,\text{MHz} = 100\,\text{ns}$ |
+| TTL 型 | 74LS04 × 3、抵抗 220・560・220・1.8k | 1 MHz | T = 1 / 1 MHz = 1 μs |
+| CMOS 型 | 74HCU04 × 2、1 MΩ、コンデンサ 2 個 | 10 MHz | T = 1 / 10 MHz = 100 ns |
 
 オシロスコープの CH1 で出力を観測し、カーソルで周期（または周波数）を測ります。
 
@@ -133,13 +133,11 @@ FG の設定：三角波（Ramp）、周波数 10 kHz、High 5 V・Low 0 V。CH1
 | 1 | 0 | 正転 |
 | 1 | 1 | 停止 |
 
-$$
-\text{正転} = A \cdot \overline{B} \qquad \text{逆転} = \overline{A} \cdot B
-$$
+<p align="center">正転 = A · B̅ 　　 逆転 = A̅ · B</p>
 
 > **フォロー：式の読み方**
-> - 正転 ＝ $A \cdot \overline{B}$：「A が 1、かつ B が 0」のとき（10）だけ正転リレーが ON。
-> - 逆転 ＝ $\overline{A} \cdot B$：「A が 0、かつ B が 1」のとき（01）だけ逆転リレーが ON。
+> - 正転 ＝ A · B̅：「A が 1、かつ B が 0」のとき（10）だけ正転リレーが ON。
+> - 逆転 ＝ A̅ · B：「A が 0、かつ B が 1」のとき（01）だけ逆転リレーが ON。
 > - 00 と 11 ではどちらの式も 0 なので停止。2 つの式が同時に 1 になることはない（正転と逆転が同時に入らない）ことも、式から確かめられます。
 
 ![オープンコレクタでリレーを駆動](images/dc27_relay.svg)
@@ -152,14 +150,10 @@ $$
 
 ### コイル電流制限抵抗の計算
 
-$$
-I = \frac{V_{\text{電源}} - V_{\text{OL}}}{R_{\text{コイル}} + R}
-\qquad
-R = \frac{V_{\text{電源}} - V_{\text{OL}}}{I} - R_{\text{コイル}}
-$$
+<p align="center">I = (V電源 - VOL) / (Rコイル + R) 　　 R = (V電源 - VOL) / I - Rコイル</p>
 
-**例**：24 V リレーをコイル定格（24 V・20 mA、コイル抵抗 1.2 kΩ）で使うなら、電源 24 V のままで $I = (24 - 0.4) / 1200 \fallingdotseq 19.7$ mA となり、抵抗は不要です。
-12 V リレー（コイル 400 Ω・30 mA）を 24 V で使うなら、$R = (24 - 0.4) / 0.03 - 400 \fallingdotseq 387\,\Omega$ → 390 Ω を入れます。
+**例**：24 V リレーをコイル定格（24 V・20 mA、コイル抵抗 1.2 kΩ）で使うなら、電源 24 V のままで I = (24 - 0.4) / 1200 ≒ 19.7 mA となり、抵抗は不要です。
+12 V リレー（コイル 400 Ω・30 mA）を 24 V で使うなら、R = (24 - 0.4) / 0.03 - 400 ≒ 387 Ω → 390 Ω を入れます。
 
 > **フォロー：オープンコレクタの IC**
 > 実験に使うのは部品表の **74LS06**（オープンコレクタ・反転バッファ、最大 30 V・40 mA）です。資料の見出しは「74HC06」ですが、74HC にはこの品種がないので 74LS06 と読み替えてください。
@@ -218,24 +212,14 @@ $$
 
 ### 論理式（カルノー図で簡単化した結果）
 
-$$
-\begin{aligned}
-a &= D + CA + \overline{C}B + \overline{C}\,\overline{A} \\
-b &= \overline{C} + BA + \overline{B}\,\overline{A} \\
-c &= C + \overline{B} + A \\
-d &= \overline{C}\,\overline{A} + \overline{C}B + B\overline{A} + C\overline{B}A \\
-e &= \overline{C}\,\overline{A} + B\overline{A} \\
-f &= D + C\overline{B} + C\overline{A} + \overline{B}\,\overline{A} \\
-g &= D + \overline{C}B + C\overline{B} + B\overline{A}
-\end{aligned}
-$$
+<p align="center">a = D + CA + C̅B + C̅ A̅<br>b = C̅ + BA + B̅ A̅<br>c = C + B̅ + A<br>d = C̅ A̅ + C̅B + BA̅ + CB̅A<br>e = C̅ A̅ + BA̅<br>f = D + CB̅ + CA̅ + B̅ A̅<br>g = D + C̅B + CB̅ + BA̅</p>
 
 > **フォロー：式の読み方**
 > 左の a〜g はセグメントの名前、右の D・C・B・A は入力の 4 ビット（D が 8 の位、A が 1 の位）です。「その数字を入れたとき、右の式が 1 ならセグメントが点く」と読みます。
 > 例：**2**（D C B A ＝ 0 0 1 0）を入れると
-> - a ＝ D ＋ CA ＋ $\overline{C}$B ＋ $\overline{C}\,\overline{A}$ ＝ 0 ＋ 0 ＋ 1 ＋ 1 ＝ **1**（点く）
-> - c ＝ C ＋ $\overline{B}$ ＋ A ＝ 0 ＋ 0 ＋ 0 ＝ **0**（消える）
-> - e ＝ $\overline{C}\,\overline{A}$ ＋ B$\overline{A}$ ＝ 1 ＋ 1 ＝ **1**（点く）
+> - a ＝ D ＋ CA ＋ C̅B ＋ C̅ A̅ ＝ 0 ＋ 0 ＋ 1 ＋ 1 ＝ **1**（点く）
+> - c ＝ C ＋ B̅ ＋ A ＝ 0 ＋ 0 ＋ 0 ＝ **0**（消える）
+> - e ＝ C̅ A̅ ＋ BA̅ ＝ 1 ＋ 1 ＝ **1**（点く）
 >
 > 「2」の形は c だけが欠けるので合っています。式に D が単独で入っている a・f・g は、D ＝ 1（8・9）なら必ず点きます。
 
@@ -293,22 +277,12 @@ $$
 
 論理式の例（カルノー図で簡単化）：
 
-$$
-\begin{aligned}
-a &= \overline{D}B + CB + D\overline{A} + \overline{C}\,\overline{A} + \overline{D}CA + D\overline{C}\,\overline{B} \\
-b &= \overline{C}\,\overline{A} + \overline{D}\,\overline{C} + \overline{D}BA + D\overline{B}A + \overline{D}\,\overline{B}\,\overline{A} \\
-c &= \overline{D}C + D\overline{C} + \overline{B}A + \overline{D}A + \overline{D}\,\overline{B} \\
-d &= D\overline{B} + \overline{C}BA + C\overline{B}A + CB\overline{A} + \overline{D}\,\overline{C}\,\overline{A} \\
-e &= DB + DC + B\overline{A} + \overline{C}\,\overline{A} \\
-f &= DB + D\overline{C} + C\overline{A} + \overline{B}\,\overline{A} + \overline{D}C\overline{B} \\
-g &= DA + D\overline{C} + \overline{C}B + B\overline{A} + \overline{D}C\overline{B}
-\end{aligned}
-$$
+<p align="center">a = D̅B + CB + DA̅ + C̅ A̅ + D̅CA + DC̅ B̅<br>b = C̅ A̅ + D̅ C̅ + D̅BA + DB̅A + D̅ B̅ A̅<br>c = D̅C + DC̅ + B̅A + D̅A + D̅ B̅<br>d = DB̅ + C̅BA + CB̅A + CBA̅ + D̅ C̅ A̅<br>e = DB + DC + BA̅ + C̅ A̅<br>f = DB + DC̅ + CA̅ + B̅ A̅ + D̅CB̅<br>g = DA + DC̅ + C̅B + BA̅ + D̅CB̅</p>
 
 > **フォロー：式の読み方**
 > 読み方は 10 進のときと同じです。例：**b**（11 ＝ D C B A ＝ 1 0 1 1）を入れると、a の式の各項は
-> $\overline{D}B$ ＝ 0、$CB$ ＝ 0、$D\overline{A}$ ＝ 0、$\overline{C}\,\overline{A}$ ＝ 0、$\overline{D}CA$ ＝ 0、$D\overline{C}\,\overline{B}$ ＝ 0 で、a ＝ **0**（小文字の b には上の横棒がない）。
-> 項が 3 文字（$\overline{D}CA$ など）のものは、4 つの入力のうち 3 つが決まったときだけ 1 になる、狭い範囲の項です。
+> D̅B ＝ 0、CB ＝ 0、DA̅ ＝ 0、C̅ A̅ ＝ 0、D̅CA ＝ 0、DC̅ B̅ ＝ 0 で、a ＝ **0**（小文字の b には上の横棒がない）。
+> 項が 3 文字（D̅CA など）のものは、4 つの入力のうち 3 つが決まったときだけ 1 になる、狭い範囲の項です。
 
 ---
 
@@ -326,7 +300,7 @@ $$
 
 <details><summary>解答</summary>
 
-$T = 1 / (10 \times 10^6) = 100$ **ns**
+T = 1 / (10 × 10⁶) = 100 **ns**
 
 </details>
 
