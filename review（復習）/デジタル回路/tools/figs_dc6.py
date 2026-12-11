@@ -1,4 +1,4 @@
-"""デジタル回路：出力の H・L・開放の図、論理代数の年表、論理式の読み方、バッファ回路の図を生成する。
+"""デジタル回路：出力の H・L・開放の図、論理代数の年表、論理式の読み方、バッファ回路、汎用論理ゲートの XNOR の図を生成する。
 使い方: python3 tools/figs_dc6.py [出力フォルダ]（省略時は images/）
 """
 import os
@@ -6,7 +6,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
 from svglib import SVG, INK, MUTED, BLUE, RED, GREEN, ORANGE, LYEL
-from figs_dc import save
+from figs_dc import save, gate
 
 
 def sw(s, x, y1, y2, closed, color=INK):
@@ -220,9 +220,71 @@ def dc63_buffer():
     save(s, "dc63_buffer.svg")
 
 
+def four_gate(s, G, x, y, col, k=0.7):
+    """同じゲート 4 個の XOR／XNOR 構成。x,y は入力の左端と中央。出力点と各ゲートの出力を返す。"""
+    nor = 5 * k if G == "NOR" else 0
+    g1 = gate(s, G, x + 90, y, scale=k, inputs=False, label=False)
+    g2 = gate(s, G, x + 210, y - 40, scale=k, inputs=False, label=False)
+    g3 = gate(s, G, x + 210, y + 45, scale=k, inputs=False, label=False)
+    g4 = gate(s, G, x + 320, y, scale=k, inputs=False, label=False)
+    ya, yb = y - 48, y + 53
+    s.line(x, ya, x + 210 + nor, ya, w=2); s.line(x, yb, x + 210 + nor, yb, w=2)
+    s.text(x - 6, ya, "A", size=13, anchor="end", weight="bold"); s.text(x - 6, yb, "B", size=13, anchor="end", weight="bold")
+    s.line(x + 50, ya, x + 50, y - 8, w=2); s.line(x + 50, y - 8, x + 90 + nor, y - 8, w=2); s.circle(x + 50, ya, 3, fill=INK, stroke=INK, sw=1)
+    s.line(x + 65, yb, x + 65, y + 8, w=2); s.line(x + 65, y + 8, x + 90 + nor, y + 8, w=2); s.circle(x + 65, yb, 3, fill=INK, stroke=INK, sw=1)
+    s.line(g1[0], y, x + 180, y, w=2); s.line(x + 180, y - 32, x + 180, y + 37, w=2); s.circle(x + 180, y, 3, fill=INK, stroke=INK, sw=1)
+    s.line(x + 180, y - 32, x + 210 + nor, y - 32, w=2); s.line(x + 180, y + 37, x + 210 + nor, y + 37, w=2)
+    s.line(g2[0], y - 40, x + 295, y - 40, w=2); s.line(x + 295, y - 40, x + 295, y - 8, w=2); s.line(x + 295, y - 8, x + 320 + nor, y - 8, w=2)
+    s.line(g3[0], y + 45, x + 295, y + 45, w=2); s.line(x + 295, y + 45, x + 295, y + 8, w=2); s.line(x + 295, y + 8, x + 320 + nor, y + 8, w=2)
+    for i, (gx, gy) in enumerate(((x + 90, y), (x + 210, y - 40), (x + 210, y + 45), (x + 320, y))):
+        s.text(gx + 18 * k, gy + 32 * k + 12, f"G{i + 1}", size=10, color=col)
+    return g4
+
+
+def dc64_universal_xnor():
+    s = SVG(1000, 560, "汎用論理ゲートで XNOR を作る")
+    s.text(500, 30, "汎用論理ゲートで XNOR（一致回路）を作る", size=17, weight="bold")
+    s.line(515, 50, 515, 400, color="#e5e7eb", w=2)
+    # NAND 5 個
+    s.text(250, 64, "NAND だけ：5 個（XOR の 4 個 ＋ NOT 1 個）", size=14, weight="bold", color=BLUE)
+    o = four_gate(s, "NAND", 30, 200, BLUE)
+    s.line(o[0], 200, o[0] + 12, 200, w=2)
+    s.text(o[0] + 2, 184, "A⊕B", size=11, anchor="start", color=MUTED)
+    tx = o[0] + 36
+    s.line(tx - 26 * 0.7, 192, tx - 26 * 0.7, 208, w=2)
+    s.line(o[0] + 12, 200, tx - 26 * 0.7, 200, w=2)
+    s.circle(tx - 26 * 0.7, 200, 3, fill=INK, stroke=INK, sw=1)
+    s.line(tx - 26 * 0.7, 192, tx, 192, w=2); s.line(tx - 26 * 0.7, 208, tx, 208, w=2)
+    o5 = gate(s, "NAND", tx, 200, scale=0.7, inputs=False, label=False)
+    s.text(tx + 18 * 0.7, 200 + 32 * 0.7 + 12, "G5", size=10, color=BLUE)
+    s.line(o5[0], 200, o5[0] + 12, 200, w=2)
+    s.text(o5[0] + 16, 200, "f", size=14, anchor="start", weight="bold", italic=True)
+    s.text(250, 300, "G1〜G4 で XOR（A⊕B）を作り、", size=12, color=MUTED)
+    s.text(250, 320, "G5（入力をつないだ NAND ＝ NOT）で反転する", size=12, color=MUTED)
+    # NOR 4 個
+    s.text(770, 64, "NOR だけ：4 個（XOR の NAND 版と同じ形）", size=14, weight="bold", color=GREEN)
+    o = four_gate(s, "NOR", 580, 200, GREEN)
+    s.line(o[0], 200, o[0] + 20, 200, w=2)
+    s.text(o[0] + 26, 200, "f", size=14, anchor="start", weight="bold", italic=True)
+    s.text(770, 300, "NAND 4 個で XOR になる形を、", size=12, color=MUTED)
+    s.text(770, 320, "そのまま NOR に置きかえると XNOR になる", size=12, color=MUTED)
+    # 途中の信号の表
+    s.text(500, 420, "NOR 4 個の途中の信号（G1 ＝ A と B の NOR）", size=13, weight="bold")
+    rows = [("A", "B", "G1", "G2", "G3", "f"), ("0", "0", "1", "0", "0", "1"), ("0", "1", "0", "1", "0", "0"),
+            ("1", "0", "0", "0", "1", "0"), ("1", "1", "0", "0", "0", "1")]
+    for r, row in enumerate(rows):
+        for c, v in enumerate(row):
+            x, y = 290 + c * 70, 448 + r * 22
+            s.rect(x, y - 11, 70, 22, fill="#e2e8f0" if r == 0 else "#fff", stroke="#94a3b8", sw=1)
+            s.text(x + 35, y + 1, v, size=12, weight="bold" if (r == 0 or c == 5) else "normal",
+                   color=GREEN if (c == 5 and r) else INK)
+    save(s, "dc64_universal_xnor.svg")
+
+
 if __name__ == "__main__":
     dc59_output_states()
     dc60_pullup()
     dc61_timeline()
     dc62_overline()
     dc63_buffer()
+    dc64_universal_xnor()
