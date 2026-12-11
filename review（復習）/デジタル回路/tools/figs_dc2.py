@@ -7,7 +7,7 @@ import sys
 sys.path.insert(0, os.path.dirname(__file__))
 from svglib import (SVG, INK, MUTED, BLUE, RED, GREEN, ORANGE, PURPLE, TEAL,
                     LBLUE, LRED, LGREEN, LYEL, LGRAY, LORANGE, LPURPLE)
-from figs_dc import save, bits, brace, gate
+from figs_dc import save, bits, brace, gate, track, axis_bottom, axis_under
 
 MK = {INK: "ahK", BLUE: "ahB", RED: "ahR", GREEN: "ahG", ORANGE: "ahO", PURPLE: "ahP"}
 
@@ -91,6 +91,7 @@ def timing(s, x0, y0, rows, unit, rh=52, h=24, grid=None, marks=None, mark_y=Non
             pts += [(x, yy), (x + unit, yy)]
             prev = v
         s.poly(pts, color=col, w=2.2)
+    track(s, x0, x0 + n * unit, y0 + (len(rows) - 1) * rh + h)
     return x0 + n * unit
 
 
@@ -241,6 +242,7 @@ def dc14_sr_answer():
     bits(s, 480, 330, "10001101", cw=34, ch=30, size=15)
     s.text(770, 345, "＝ 8D₍₁₆₎（イ）", size=16, anchor="start", weight="bold", color=PURPLE)
     s.text(480, 390, "1 回目の 1 は 9 ビット目になり、レジスタの外へ押し出される", size=12, color=MUTED)
+    axis_bottom(s)
     save(s, "dc14_sr_answer.svg")
 
 
@@ -796,6 +798,7 @@ def dc30_rs_timing():
     timing(s, 110, 60, [("S", S, BLUE), ("R", R, ORANGE), ("Q", Q, RED), ("Q̄", [1 - v for v in Q], PURPLE)], 26, grid=[4, 10, 16, 19])
     s.text(110 + 7 * 26, 300, "セット → 保持", size=12, color=MUTED)
     s.text(110 + 17.5 * 26, 300, "リセット → 保持", size=12, color=MUTED)
+    axis_bottom(s)
     save(s, "dc30_rs_timing.svg")
 
 
@@ -815,6 +818,7 @@ def dc31_crs():
     timing(s, 110, 60, [("S", S, BLUE), ("R", R, ORANGE), ("Clock", CK, INK), ("Q", Q, RED), ("Q̄", [1 - v for v in Q], PURPLE)], u,
            marks=[(6 * k + 3, f"t{k + 1}") for k in range(5)], mark_y=50)
     s.text(480, 335, "t1：保持（Q＝0）　t2：セット（Q＝1）　t3：保持　t4：リセット（Q＝0）　t5：保持", size=12, color=MUTED)
+    axis_bottom(s)
     save(s, "dc31_crs.svg")
 
 
@@ -848,6 +852,7 @@ def dc32_d_jk():
     timing(s, 110, 410, [("CK", CK, INK), ("Q", Q3, RED)], u, rh=44, grid=[6, 10, 14, 18, 22, 26])
     s.box(860, 90, 110, 120, ["J K 動作", "0 0 保持", "0 1 0", "1 0 1", "1 1 反転"], fill=LYEL, stroke=ORANGE, size=11)
     s.text(490, 540, "T フリップフロップの Q は CK の 1/2 の周波数になる（分周）", size=12, color=MUTED)
+    axis_bottom(s)
     save(s, "dc32_d_jk.svg")
 
 
@@ -877,6 +882,7 @@ def dc33_debounce():
     s.text(380, 374, "→ Q は 1 回だけ切り替わる（74HC279 の RS-FF）", size=12, color=MUTED)
     s.text(490, 1000, "最初に /R が 0 になった瞬間に Q ＝ 0。そのあと /R が 1 に戻っても（はね返り）、/S＝/R＝1 は「保持」なので Q は変わらない",
            size=11, color=MUTED)
+    axis_bottom(s)
     save(s, "dc33_debounce.svg")
 
 
@@ -911,6 +917,7 @@ def dc34_async8():
     s.text(490, 400, "5（101）→6（110）と 7（111）→0（000）では途中で一瞬 100 になり、OUT に 25 ns のヒゲ（グリッチ）が出る",
            size=12, color=RED)
     s.text(490, 425, "1 マス ＝ 25 ns、クロック 1 周期 ＝ 200 ns（5 MHz）。段数が増えるほど遅れが積み重なるのが非同期式の弱点", size=11, color=MUTED)
+    axis_bottom(s)
     save(s, "dc34_async8.svg")
 
 
@@ -943,6 +950,7 @@ def dc35_async5():
     state_diagram(s, nodes, [("0", "1"), ("1", "2"), ("2", "3"), ("3", "4"), ("4", "0"), ("5", "2"), ("6", "6"), ("7", "0")],
                   unused=("5", "6", "7"))
     s.box(720, 380, 245, 130, ["遷移表（次の状態）", "0→1　1→2　2→3", "3→4　4→0", "5→2　7→0", "6→6（ロックアウト）"], fill=LYEL, stroke=ORANGE, size=12)
+    axis_under(s, 16)
     save(s, "dc35_async5.svg")
 
 
@@ -966,6 +974,7 @@ def dc36_asyncN():
     s.box(560, 320, 400, 150, ["J1 ＝ Q̄2：カウント 5 で Q1 を 0 に", "Q2 のクロック ＝ Q1 ＋ CK・Q0・Q2",
                                "→ 5 の次は 000 に戻る", "", "※ 5→0 では Q0 と Q2 が同時に変わる", "（遅れの差で 2 に飛ぶことがある）"],
           fill=LYEL, stroke=ORANGE, size=11)
+    axis_under(s, 16)
     save(s, "dc36_asyncN.svg")
 
 
@@ -1002,6 +1011,7 @@ def dc37_async3():
                                "3 はごく短い時間だけ現れる（ヒゲ）"], fill=LYEL, stroke=ORANGE, size=12)
     s.text(300, 320, "FF1 のクロック ＝ Q0（Q0 の立ち下がりで反転）", size=12, color=MUTED)
     s.text(300, 345, "どちらも J ＝ K ＝ 1（T フリップフロップ）", size=12, color=MUTED)
+    axis_under(s, 16)
     save(s, "dc37_async3.svg")
 
 
@@ -1099,6 +1109,7 @@ def dc41_sipo():
     rows += [(f"Q{k + 1}", stages[k], cols[k]) for k in range(8)]
     timing(s, 110, 60, rows, u, rh=46, h=20, grid=[4 * k + 2 for k in range(9)], marks=[(4 * k + 3, str(k + 1)) for k in range(8)], mark_y=52)
     s.text(490, 540, "8 回目の立ち上がりの後：Q1〜Q8 ＝ 0,0,0,0,1,0,1,1（最初に入れた 1 が Q8 に届く）", size=12, color=MUTED)
+    axis_bottom(s)
     save(s, "dc41_sipo.svg")
 
 

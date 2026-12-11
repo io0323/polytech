@@ -6,7 +6,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
 from svglib import SVG, INK, MUTED, BLUE, RED, GREEN, ORANGE, PURPLE, TEAL, LBLUE, LRED, LGREEN, LYEL, LGRAY
-from figs_dc import save, gate
+from figs_dc import save, gate, axis_bottom, axis_under
 from figs_dc2 import g, wire, dot, label_in, label_out, timing, rs_circuit, ffbox, arrow
 
 F = {"NAND": lambda a, b: 1 - (a & b), "NOR": lambda a, b: 1 - (a | b), "XOR": lambda a, b: a ^ b, "AND": lambda a, b: a & b}
@@ -95,6 +95,7 @@ def dc47_q_timing():
         s.text(x0 - 30, y0 + 10, n, size=15, weight="bold")
         y = [F[f](p, q) for p, q in zip(a, b)]
         timing(s, x0 + 30, y0, [("A", a, INK), ("B", b, INK), ("Y", y, RED)], 50, rh=46, h=22, grid=list(range(1, 7)))
+    axis_under(s, 16)
     save(s, "dc47_q_timing.svg")
 
 
@@ -106,6 +107,7 @@ def dc48_q_and():
     timing(s, 160, 55, [("A", A, INK), ("B", B, INK), ("f", [0] * 9, "#cbd5e1")], 50, rh=55, h=30)
     s.text(160 + 9 * 50 + 20, 190, "← ここを描く", size=12, anchor="start", color=MUTED)
     gate(s, "AND", 740, 110, scale=1.0)
+    axis_bottom(s)
     save(s, "dc48_q_and.svg")
 
 
@@ -118,8 +120,7 @@ def dc49_q_sr():
     dat = [D[min(max((i + 2) // 6, 0), 9)] for i in range(n)]
     stb = [1 if 52 <= i < 56 else 0 for i in range(n)]
     timing(s, 130, 60, [("データ", dat, BLUE), ("ストローブ", stb, ORANGE), ("クロック", ck, INK)], 12, grid=[6 * k + 1 for k in range(10)])
-    arrow(s, 130, 235, 130 + 62 * 12, 235, color=INK, w=1.5)
-    s.text(130 + 62 * 12 + 10, 235, "時間", size=12, anchor="start")
+    axis_under(s, 24)
     save(s, "dc49_q_sr.svg")
 
 

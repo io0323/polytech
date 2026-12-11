@@ -233,6 +233,40 @@ def dc06_venn():
     save(s, "dc06_venn.svg")
 
 
+def time_axis(s, x0, x1, y, size=11):
+    """タイミングチャートの時間軸（左が古い、右が新しい）。y は軸の線の高さ。"""
+    xe = min(x1 + 16, s.w - 20)
+    s.line(x0, y, xe, y, color=MUTED, w=1.6, marker="ah")
+    s.text(x0, y + 14, "古い", size=size, anchor="start", color=MUTED)
+    s.text((x0 + xe) / 2, y + 14, "時間 →", size=size, color=MUTED, weight="bold")
+    s.text(xe, y + 14, "新しい", size=size, anchor="end", color=MUTED)
+
+
+def grow(s, dy):
+    """キャンバスの下を dy だけ広げる。"""
+    s.h += dy
+
+
+def track(s, x0, x1, ybot):
+    """描いたタイミングチャートの範囲を記録する（時間軸の位置合わせ用）。"""
+    s.__dict__.setdefault("_charts", []).append((x0, x1, ybot))
+
+
+def axis_bottom(s):
+    """図の一番下に、全チャート共通の時間軸を足す。"""
+    ch = s.__dict__.get("_charts", [])
+    x0, x1 = min(c[0] for c in ch), max(c[1] for c in ch)
+    y = s.h + 4
+    grow(s, 40)
+    time_axis(s, x0, x1, y)
+
+
+def axis_under(s, gap=18):
+    """各チャートのすぐ下に時間軸を足す。"""
+    for x0, x1, yb in s.__dict__.get("_charts", []):
+        time_axis(s, x0, x1, yb + gap)
+
+
 def wave(s, x0, y, vals, seg, h=26, color=INK):
     pts, prev = [], None
     for i, v in enumerate(vals):
@@ -243,6 +277,7 @@ def wave(s, x0, y, vals, seg, h=26, color=INK):
         pts += [(x, yy), (x + seg, yy)]
         prev = v
     s.poly(pts, color=color, w=2.4)
+    track(s, x0, x0 + len(vals) * seg, y)
 
 
 def dc07_timing():
@@ -267,6 +302,7 @@ def dc07_timing():
             s.line(40, y + 14, 920, y + 14, color=LGRAY, w=2)
     s.text(780, 115, "入力", size=13, anchor="start", color=MUTED, weight="bold")
     s.text(780, 225, "出力 f", size=13, anchor="start", color=MUTED, weight="bold")
+    axis_bottom(s)
     save(s, "dc07_timing.svg")
 
 
@@ -281,6 +317,7 @@ def dc08_not_timing():
         y = 100 + k * 70
         s.text(x0 - 20, y - 12, n, size=15, anchor="end", weight="bold", color=c, italic=(n == "f"))
         wave(s, x0, y, v, seg, h=30, color=c)
+    axis_bottom(s)
     save(s, "dc08_not_timing.svg")
 
 
@@ -359,6 +396,7 @@ def dc10_clock():
     s.line(110, 250, 140, 250, color=RED, w=3, marker="ahR"); s.text(150, 250, "立ち下がりエッジ（Falling Edge）：1 → 0 の瞬間", size=13, anchor="start")
     s.box(560, 200, 300, 110, ["f ＝ 1 ÷ T [Hz]", "1 kHz → T ＝ 1 ms", "1 MHz → T ＝ 1 μs"], fill=LYEL, stroke=ORANGE, size=14)
     s.text(450, 315, "フリップフロップなどは、エッジの瞬間にデータを取り込む", size=12, color=MUTED)
+    axis_bottom(s)
     save(s, "dc10_clock.svg")
 
 
@@ -377,6 +415,7 @@ def dc11_and_answer():
     s.rect(x0 + 5 * seg - 6, 50, 4 * seg + 12, 225, stroke=RED, sw=1.8, dash="6 4")
     s.box(680, 80, 200, 140, ["B ＝ 0 の間は", "f ＝ 0", "", "B ＝ 1 の間は", "f ＝ A"], fill=LYEL, stroke=ORANGE, size=13)
     s.text(450, 310, "AND は「B が 1 のときだけ A を通す」ゲートとして使える", size=13, color=MUTED)
+    axis_bottom(s)
     save(s, "dc11_and_answer.svg")
 
 
