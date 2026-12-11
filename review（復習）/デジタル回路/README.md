@@ -95,12 +95,13 @@
 ├── 11_sync_counters.md
 ├── 12_shift_registers.md
 ├── 13_datasheets.md
-├── images/          ← 図解（SVG、45点）
+├── images/          ← 図解（SVG、54点）
 └── tools/
     ├── svglib.py
     ├── figs_dc.py   ← 図解の生成スクリプト（第1〜3章前半）
     ├── figs_dc2.py  ← 図解の生成スクリプト（第3章後半〜第12章）
-    └── figs_dc3.py  ← 図解の生成スクリプト（第7・13章）
+    ├── figs_dc3.py  ← 図解の生成スクリプト（第7・13章）
+    └── figs_dc4.py  ← 問題文の図と予想波形
 ```
 
 図解を作り直すとき：
@@ -109,4 +110,5 @@
 python3 tools/figs_dc.py
 python3 tools/figs_dc2.py
 python3 tools/figs_dc3.py
+python3 tools/figs_dc4.py
 ```
