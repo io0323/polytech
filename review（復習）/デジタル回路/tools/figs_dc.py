@@ -414,7 +414,7 @@ def dc11_and_answer():
         wave(s, x0, y, v, seg, h=34, color=c)
     s.rect(x0 + 5 * seg - 6, 50, 4 * seg + 12, 225, stroke=RED, sw=1.8, dash="6 4")
     s.box(680, 80, 200, 140, ["B ＝ 0 の間は", "f ＝ 0", "", "B ＝ 1 の間は", "f ＝ A"], fill=LYEL, stroke=ORANGE, size=13)
-    s.text(450, 310, "AND は「B が 1 のときだけ A を通す」ゲートとして使える", size=13, color=MUTED)
+    s.text(450, 310, "AND は「B が 1 のときだけ A を通す」許可回路（イネーブル回路）として使える", size=13, color=MUTED)
     axis_bottom(s)
     save(s, "dc11_and_answer.svg")
 
