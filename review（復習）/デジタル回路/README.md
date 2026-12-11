@@ -11,9 +11,16 @@
 |---|---|---|
 | 1 | [はじめに](01_introduction.md) | 学習の目標、おもな実験、機材（IC トレーナー CT-311S）、使用する IC（74HC／74LS）、74HC00 のピン配置 |
 | 2 | [2 進数](02_binary.md) | ビットとバイト、2・10・16 進数、基数変換、加減算、情報量の単位、整数、2 の補数、浮動小数点数 |
-| 3 | [論理代数](03_logic_algebra.md) | ブール代数のなりたち、NOT・AND・NAND・OR・NOR・XOR・XNOR、ベン図、タイミングチャート、汎用論理ゲート、クロックとエッジ、ビット演算 |
-
-このあと、波形整形回路、フリップフロップ、カウンタ、シフトレジスタなどの章を追加予定です。
+| 3 | [論理代数](03_logic_algebra.md) | ブール代数のなりたち、NOT・AND・NAND・OR・NOR・XOR・XNOR、ベン図、タイミングチャート、汎用論理ゲート、クロックとエッジ、ビット演算、ビットシフトとシリアル通信、基本定理、簡単化 |
+| 4 | [IC トレーナー](04_ic_trainer.md) | CT-311S の構成（スイッチ・LED・パルス・クロック）、配線の基本手順 |
+| 5 | [TTL と CMOS](05_ttl_cmos.md) | TTL と 74HC（CMOS）、CMOS の NOT・NAND・NOR、DIP パッケージ、電圧レベルと低電圧化 |
+| 6 | [論理演算回路の実験](06_logic_gate_experiments.md) | 74HC08・32・04・00・10・02 の真理値表と配線、4 入力 OR、AND＋NOT の NAND、3 入力 NOR |
+| 7 | [組み合わせ回路の実験](07_combinational_circuits.md) | f＝AB＋BCD、XOR、ド・モルガンの回路、カルノー図（決裁・多数決） |
+| 8 | [個性的なゲート素子と応用回路](08_special_gates.md) | シュミットトリガと波形整形、水晶発振回路、オープンコレクタとリレー、7 セグメント LED（10 進・16 進） |
+| 9 | [フリップフロップ回路の実験](09_flip_flops.md) | RS・クロック付き RS・D・JK・T フリップフロップ、バウンシング防止回路 |
+| 10 | [非同期式カウンタ](10_async_counters.md) | 8 進カウンタと 5 パルス検出（伝搬遅延とヒゲ）、5 進・6 進・3 進カウンタ、ロックアウト |
+| 11 | [同期式カウンタ](11_sync_counters.md) | JK の励起表、同期式 3 進・5 進・BCD 10 進カウンタの設計 |
+| 12 | [シフトレジスタ](12_shift_registers.md) | 直列入力並列出力（D-FF・74HC164）、並列入力直列出力（74HC166）、リングカウンタ、双方向シフト |
 
 関連ノート：[コンピュータの動作原理](../コンピュータの動作原理/README.md)
 
@@ -31,6 +38,14 @@
 | 論理演算 | X□Y の真理値表（令和 6 年） | [第3章](03_logic_algebra.md#確認問題令和-6-年) |
 | クロック・タイミング | 周期、AND のタイミングチャート | [第3章](03_logic_algebra.md#確認問題) |
 | ビット演算 | NOT・AND・OR・XOR、全ビット反転（令和元年）、2 の補数の式 | [第3章](03_logic_algebra.md#確認問題-1) |
+| ビットシフト | 4 ビット左シフト（平成 12 年）、7÷32（平成 31 年）、シフトレジスタ（令和元年） | [第3章](03_logic_algebra.md#3-6-ビットシフト演算) |
+| 簡単化・回路の読み取り | ド・モルガンの表、簡単化 5 問、NAND 回路（平成 28 年）、タイミング（令和 8 年）、XOR（令和元年） | [第3章](03_logic_algebra.md#3-7-基本定理) |
+| ゲート IC の実験 | AND・OR・NOT・NAND・3 入力 NAND・NOR、4 入力 OR、3 入力 NOR | [第6章](06_logic_gate_experiments.md) |
+| 組み合わせ回路 | f＝AB＋BCD、XOR、ド・モルガン、決裁、結婚の条件 | [第7章](07_combinational_circuits.md) |
+| 応用回路 | シュミット、発振回路、リレー、7 セグメント LED の真理値表と式 | [第8章](08_special_gates.md) |
+| フリップフロップ | RS の遷移、タイミングチャート、D・JK、バウンシング | [第9章](09_flip_flops.md) |
+| カウンタ | 非同期 8・5・N・3 進、同期 3・5 進、BCD | [第10章](10_async_counters.md)・[第11章](11_sync_counters.md) |
+| シフトレジスタ | 直列入力の波形、リングカウンタ、演習問題 3 問 | [第12章](12_shift_registers.md#12-5-シフトレジスタ演習問題) |
 
 ---
 
@@ -50,6 +65,12 @@
 | クロック | $f = 1/T$。1 kHz → 1 ms、1 MHz → 1 μs |
 | ビット演算 | AND：取り出す、OR：1 にする、XOR：反転する |
 | IC の電源 | 14 ピン：7 番 GND・14 番 VCC |
+| 基本定理 | 吸収 $A + AB = A$、$A + \overline{A}B = A + B$、分配 $A + BC = (A+B)(A+C)$ |
+| TTL／CMOS | TTL：H ≧ 2.0 V・L ≦ 0.8 V。74HC：H ≧ 3.5 V・L ≦ 1.5 V（5 V） |
+| カルノー図 | 00・01・11・10 の順。2・4・8 マスで囲む。ドントケアは 1 として使ってよい |
+| FF | RS（S＝R＝1 禁止）、D（↑で D を記憶）、JK（J＝K＝1 で反転）、T（1/2 分周） |
+| 励起表 | 0→0：J0K×、0→1：J1K×、1→0：J×K1、1→1：J×K0 |
+| カウンタ | 非同期：遅れとヒゲ。同期：クロック共通。使わない状態のロックアウトを確認 |
 
 ---
 
@@ -61,14 +82,25 @@
 ├── 01_introduction.md
 ├── 02_binary.md
 ├── 03_logic_algebra.md
-├── images/          ← 図解（SVG、11点）
+├── 04_ic_trainer.md
+├── 05_ttl_cmos.md
+├── 06_logic_gate_experiments.md
+├── 07_combinational_circuits.md
+├── 08_special_gates.md
+├── 09_flip_flops.md
+├── 10_async_counters.md
+├── 11_sync_counters.md
+├── 12_shift_registers.md
+├── images/          ← 図解（SVG、42点）
 └── tools/
     ├── svglib.py
-    └── figs_dc.py   ← 図解の生成スクリプト
+    ├── figs_dc.py   ← 図解の生成スクリプト（第1〜3章前半）
+    └── figs_dc2.py  ← 図解の生成スクリプト（第3章後半〜第12章）
 ```
 
 図解を作り直すとき：
 
 ```bash
 python3 tools/figs_dc.py
+python3 tools/figs_dc2.py
 ```
