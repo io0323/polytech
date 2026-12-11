@@ -1,4 +1,4 @@
-"""デジタル回路：出力の H・L・開放の図、論理代数の年表、論理式の読み方、バッファ回路、汎用論理ゲート（XNOR ほか）の図を生成する。
+"""デジタル回路：出力の H・L・開放の図、論理代数の年表、論理式の読み方、バッファ回路、汎用論理ゲート（XNOR ほか）、CMOS の記号の図を生成する。
 使い方: python3 tools/figs_dc6.py [出力フォルダ]（省略時は images/）
 """
 import os
@@ -351,6 +351,128 @@ def dc65_universal_rest():
     save(s, "dc65_universal_rest.svg")
 
 
+def _mos(s, x, y, ch, color):
+    from figs_dc2 import mos
+    return mos(s, x, y, ch, color)
+
+
+def _dot(s, x, y):
+    s.circle(x, y, 3.5, fill=INK, stroke=INK, sw=1)
+
+
+def dc66_cmos_symbols():
+    s = SVG(1000, 600, "CMOS の図の記号と略語")
+    s.text(500, 30, "5-2 の図に出てくる記号の読み方", size=17, weight="bold")
+    # ① N-ch
+    for i, (ch, col, fill, title, cond, on, off) in enumerate((
+            ("N", GREEN, "#ecfdf5", "N-ch MOSFET（GND 側）", "ゲートが H で ON", "G ＝ H：D と S がつながる", "G ＝ L：切れる"),
+            ("P", BLUE, "#eff6ff", "P-ch MOSFET（電源側）", "ゲートが L で ON（○ ＝ 反対）", "G ＝ L：S と D がつながる", "G ＝ H：切れる"))):
+        x0 = 30 + i * 330
+        s.rect(x0, 50, 310, 280, fill=fill, stroke=col, rx=10)
+        s.text(x0 + 155, 76, title, size=14, weight="bold", color=col)
+        gx, gy = x0 + 60, 160
+        a, b = _mos(s, gx, gy, ch, col)
+        s.line(a[0], a[1], a[0], a[1] - 30, w=2, color=col); s.line(b[0], b[1], b[0], b[1] + 30, w=2, color=col)
+        s.line(gx - 30, gy, gx, gy, w=2, color=col)
+        s.text(gx - 36, gy, "G", size=14, anchor="end", weight="bold")
+        top, bot = ("D", "S") if ch == "N" else ("S", "D")
+        s.text(a[0] + 10, a[1] - 26, top, size=14, anchor="start", weight="bold")
+        s.text(b[0] + 10, b[1] + 26, bot, size=14, anchor="start", weight="bold")
+        s.text(x0 + 155, 230, cond, size=13, weight="bold", color=col)
+        # スイッチで考える
+        for k, (txt, closed) in enumerate(((on, True), (off, False))):
+            yy = 262 + k * 32
+            sx = x0 + 40
+            s.circle(sx, yy, 3, fill="#fff", stroke=INK, sw=1.5); s.circle(sx + 34, yy, 3, fill="#fff", stroke=INK, sw=1.5)
+            if closed:
+                s.line(sx + 3, yy, sx + 31, yy, w=2.5, color=col)
+            else:
+                s.line(sx + 3, yy, sx + 28, yy - 12, w=2.5)
+            s.text(sx + 46, yy, txt, size=12, anchor="start")
+    # ③ 電源・GND・接続点
+    x0 = 690
+    s.rect(x0, 50, 280, 280, fill="#f8fafc", stroke="#cbd5e1", rx=10)
+    s.text(x0 + 140, 76, "電源・GND・線の記号", size=14, weight="bold")
+    s.line(x0 + 30, 115, x0 + 70, 115, w=3); s.line(x0 + 50, 115, x0 + 50, 135, w=2)
+    s.text(x0 + 50, 104, "VDD", size=11, color=RED)
+    s.text(x0 + 90, 120, "電源（＋5 V）", size=12, anchor="start")
+    s.line(x0 + 50, 160, x0 + 50, 175, w=2); s.gnd(x0 + 50, 175)
+    s.text(x0 + 90, 180, "GND（0 V）", size=12, anchor="start")
+    s.line(x0 + 30, 235, x0 + 70, 235, w=2); s.line(x0 + 50, 215, x0 + 50, 255, w=2); _dot(s, x0 + 50, 235)
+    s.text(x0 + 90, 235, "● あり：つながっている", size=12, anchor="start")
+    s.line(x0 + 30, 290, x0 + 70, 290, w=2); s.line(x0 + 50, 270, x0 + 50, 310, w=2)
+    s.text(x0 + 90, 290, "● なし：交差だけ", size=12, anchor="start")
+    # ④ 略語の表
+    rows = [("略・記号", "読み方", "意味"),
+            ("CMOS", "シーモス", "Complementary MOS。P-ch と N-ch を組（相補）にして使う回路"),
+            ("MOSFET", "モスフェット", "電圧（ゲート）で ON／OFF するトランジスタ。金属・酸化膜・半導体の構造"),
+            ("P-ch／N-ch", "ピーチャネル／エヌチャネル", "電流の通り道（チャネル）の種類。P-ch は L で、N-ch は H で ON"),
+            ("G・D・S", "ゲート・ドレイン・ソース", "G：制御する端子。S：電流の出発側。D：電流の到着側"),
+            ("VDD", "ブイディーディー", "CMOS の電源（＋側）。TTL の VCC と同じ"),
+            ("In／Out", "イン／アウト", "入力／出力"),
+            ("×2", "2 個", "同じ MOSFET を 2 個使う（並列：横に並べる、直列：縦につなぐ）")]
+    for r, row in enumerate(rows):
+        y = 360 + r * 28
+        for c, (v, w) in enumerate(zip(row, (130, 210, 600))):
+            x = 30 + (0, 130, 340)[c]
+            s.rect(x, y - 14, w, 28, fill="#e2e8f0" if r == 0 else "#fff", stroke="#94a3b8", sw=1)
+            s.text(x + (w / 2 if c < 2 else 10), y + 1, v, size=12, anchor="middle" if c < 2 else "start",
+                   weight="bold" if r == 0 or c == 0 else "normal")
+    save(s, "dc66_cmos_symbols.svg")
+
+
+def dc67_cmos_nand_nor():
+    s = SVG(1060, 470, "CMOS の NAND・NOR（トランジスタの中身）")
+    s.text(530, 30, "5-2 の NAND・NOR を MOSFET 4 個で描く（A・B はそれぞれのゲートにつながる）", size=16, weight="bold")
+    for i, name in enumerate(("NAND", "NOR")):
+        x0 = 40 + i * 520
+        s.text(x0 + 210, 62, name, size=15, weight="bold", color=BLUE)
+        s.text(x0 + 210, 84, "VDD", size=11, color=RED)
+        s.line(x0 + 100, 92, x0 + 320, 92, w=3)
+        out_y = 235
+        if name == "NAND":
+            # P 並列
+            for k, (gx, lab) in enumerate(((x0 + 80, "A"), (x0 + 220, "B"))):
+                a, b = _mos(s, gx, 150, "P", BLUE)
+                s.line(a[0], 92, a[0], a[1], w=2); s.line(b[0], b[1], b[0], out_y, w=2)
+                s.text(gx - 6, 150, lab, size=13, anchor="end", weight="bold")
+            s.line(x0 + 126, out_y, x0 + 266, out_y, w=2)
+            # N 直列
+            nx = x0 + 150
+            a, b = _mos(s, nx, 280, "N", GREEN); s.line(a[0], out_y, a[0], a[1], w=2)
+            s.text(nx - 6, 280, "A", size=13, anchor="end", weight="bold")
+            c, d = _mos(s, nx, 350, "N", GREEN); s.line(b[0], b[1], c[0], c[1], w=2)
+            s.text(nx - 6, 350, "B", size=13, anchor="end", weight="bold")
+            s.line(d[0], d[1], d[0], 395, w=2); s.gnd(d[0], 395)
+            outx = a[0]
+            _dot(s, outx, out_y)
+            memo = ["上：並列（どちらかが L なら H へ）", "下：直列（両方 H のときだけ L へ）"]
+        else:
+            # P 直列
+            px = x0 + 150
+            a, b = _mos(s, px, 130, "P", BLUE); s.line(a[0], 92, a[0], a[1], w=2)
+            s.text(px - 6, 130, "A", size=13, anchor="end", weight="bold")
+            c, d = _mos(s, px, 195, "P", BLUE); s.line(b[0], b[1], c[0], c[1], w=2)
+            s.text(px - 6, 195, "B", size=13, anchor="end", weight="bold")
+            s.line(d[0], d[1], d[0], out_y, w=2)
+            # N 並列
+            for k, (gx, lab) in enumerate(((x0 + 80, "A"), (x0 + 220, "B"))):
+                e, f = _mos(s, gx, 300, "N", GREEN)
+                s.line(e[0], out_y, e[0], e[1], w=2); s.line(f[0], f[1], f[0], 360, w=2)
+                s.text(gx - 6, 300, lab, size=13, anchor="end", weight="bold")
+            s.line(x0 + 126, out_y, x0 + 266, out_y, w=2)
+            s.line(x0 + 126, 360, x0 + 266, 360, w=2)
+            s.line(x0 + 196, 360, x0 + 196, 395, w=2); s.gnd(x0 + 196, 395); _dot(s, x0 + 196, 360)
+            outx = d[0]
+            _dot(s, outx, out_y)
+            memo = ["上：直列（両方 L のときだけ H へ）", "下：並列（どちらかが H なら L へ）"]
+        s.line(x0 + 266, out_y, x0 + 330, out_y, w=2)
+        s.text(x0 + 336, out_y, "Out", size=13, anchor="start", weight="bold")
+        s.box(x0 + 290, 280, 210, 90, memo, fill="#f8fafc", stroke="#94a3b8", size=11)
+    s.text(530, 455, "P-ch（青）は ○ 付きで L で ON、N-ch（緑）は H で ON。上と下が同時に ON にならないのが CMOS のしくみ", size=12, color=MUTED)
+    save(s, "dc67_cmos_nand_nor.svg")
+
+
 if __name__ == "__main__":
     dc59_output_states()
     dc60_pullup()
@@ -359,3 +481,5 @@ if __name__ == "__main__":
     dc63_buffer()
     dc64_universal_xnor()
     dc65_universal_rest()
+    dc66_cmos_symbols()
+    dc67_cmos_nand_nor()
