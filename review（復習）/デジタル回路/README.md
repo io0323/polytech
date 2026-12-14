@@ -96,7 +96,7 @@
 ├── 11_sync_counters.md
 ├── 12_shift_registers.md
 ├── 13_datasheets.md
-├── images/          ← 図解（SVG、76点）
+├── images/          ← 図解（SVG、83点）
 └── tools/
     ├── svglib.py
     ├── figs_dc.py   ← 図解の生成スクリプト（第1〜3章前半）
@@ -105,7 +105,8 @@
     ├── figs_dc4.py  ← 問題文の図と予想波形
     ├── figs_dc5.py  ← 測定結果（期待値）の図
     ├── figs_dc6.py  ← 出力の H・L・開放、論理代数の年表、上線の範囲、バッファ、汎用論理ゲート（XNOR・NOR・NAND・XOR・バッファ）、CMOS の記号の図
-    └── figs_dc7.py  ← 第6章 IC トレーナー（CT-311S）での配線例
+    ├── figs_dc7.py  ← 第6章 IC トレーナー（CT-311S）での配線例
+    └── figs_dc8.py  ← 第7章 IC トレーナー（CT-311S）での配線例
 ```
 
 図解を作り直すとき：
@@ -118,4 +119,5 @@ python3 tools/figs_dc4.py
 python3 tools/figs_dc5.py
 python3 tools/figs_dc6.py
 python3 tools/figs_dc7.py
+python3 tools/figs_dc8.py
 ```
