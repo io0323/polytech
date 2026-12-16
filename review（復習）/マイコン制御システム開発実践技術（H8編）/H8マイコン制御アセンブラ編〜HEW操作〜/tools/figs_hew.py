@@ -677,10 +677,75 @@ def hw22_scene_table():
     save(s, "hw22_scene_table.svg")
 
 
+# ---------------------------------------------------------------- 第3章 詳解
+def hw23_memory_image():
+    s = SVG(1060, 430, "asm01 のメモリの中身（機械語）")
+    s.text(530, 26, "ビルド・ダウンロード後のメモリの中身（1 マス ＝ 1 バイト）", size=17, weight="bold")
+    def row(y, start, items, title):
+        s.text(40, y - 14, title, size=13, anchor="start", weight="bold")
+        x = 120
+        addr = start
+        for txt, nbytes, fill, stroke in items:
+            mono(s, x - 2, y + 44, f"{addr:04X}", size=11, anchor="start", color=MUTED)
+            for k in range(nbytes):
+                cell(s, x + k * 44, y, 44, 30, txt[k], fill=fill, stroke=stroke, size=13, mono_=True)
+            x += nbytes * 44 + 10
+            addr += nbytes
+        return x
+    row(56, 0x0000, [(["04", "00"], 2, LYEL, ORANGE)], "H'0000〜　$vect0（データ）")
+    s.text(232, 72, "← リセットベクタ ＝ H'0400（番地のデータ）", size=12.5, anchor="start", color=ORANGE)
+    items = [(["7A", "07", "00", "00", "FF", "80"], 6, LBLUE, BLUE), (["07", "80"], 2, LGREEN, GREEN),
+             (["5E", "00", "08", "00"], 4, LPURPLE, PURPLE), (["40", "FE"], 2, LORANGE, ORANGE)]
+    row(156, 0x0400, items, "H'0400〜　PResetPRG（コード）")
+    labels = [(120, 6, "MOV.L #H'FF80,ER7", BLUE), (120 + 6 * 44 + 10, 2, "LDC.B #H'80,CCR", GREEN),
+              (120 + 8 * 44 + 20, 4, "JSR @_main", PURPLE), (120 + 12 * 44 + 30, 2, "BRA _loop", ORANGE)]
+    for x, n, t, c in labels:
+        s.text(x + n * 44 / 2, 228, t, size=12, color=c, weight="bold")
+    row(286, 0x0800, [(["54", "70"], 2, LBLUE, BLUE)], "H'0800〜　P（コード）")
+    s.text(232, 302, "← RTS（_main）", size=12.5, anchor="start", color=BLUE)
+    s.rect(40, 350, 980, 64, fill=LGRAY, stroke=MUTED, sw=1, rx=8)
+    s.text(60, 370, "命令の長さはまちまち（2・4・6 バイト）。次の命令の番地 ＝ 今の番地 ＋ 今の命令のバイト数", size=13, anchor="start")
+    s.text(60, 394, "0400 ＋ 6 ＝ 0406、0406 ＋ 2 ＝ 0408、0408 ＋ 4 ＝ 040C、040C ＋ 2 ＝ 040E", size=13, anchor="start", color=MUTED)
+    save(s, "hw23_memory_image.svg")
+
+
+def hw24_jsr_rts():
+    s = SVG(1060, 420, "JSR と RTS でのスタック")
+    s.text(530, 26, "JSR で戻り番地を積み、RTS で取り出して戻る", size=17, weight="bold")
+    cols = [("JSR 実行前", "0408", "FF80", None), ("JSR 実行後（_main の中）", "0800", "FF7E", ("04", "0C")),
+            ("RTS 実行後", "040C", "FF80", ("04", "0C"))]
+    for i, (t, pc, sp, data) in enumerate(cols):
+        x = 40 + i * 340
+        s.text(x + 140, 64, t, size=14, weight="bold")
+        mono(s, x + 140, 90, f"PC ＝ H'{pc}　SP ＝ H'{sp}", size=13, color=RED, weight="bold")
+        for k, a in enumerate(["FF7C", "FF7D", "FF7E", "FF7F", "FF80"]):
+            y = 112 + k * 42
+            mono(s, x + 60, y + 19, "H'" + a, size=12, anchor="end", color=MUTED)
+            if a in ("FF7E", "FF7F") and data:
+                v = data[0] if a == "FF7E" else data[1]
+                f = LPURPLE if i == 1 else "#f3f4f6"
+                cell(s, x + 70, y, 120, 38, "H'" + v, fill=f, size=13, color=INK if i == 1 else MUTED)
+            elif a == "FF80":
+                cell(s, x + 70, y, 120, 38, "（I/O 領域）", fill=LGRAY, size=10.5, mono_=False)
+            else:
+                cell(s, x + 70, y, 120, 38, "", fill="#fff")
+            if a == sp:
+                s.rect(x + 200, y + 5, 70, 28, fill=LRED, stroke=RED, sw=1.5, rx=4)
+                s.text(x + 235, y + 19, "◀ SP", size=12.5, color=RED, weight="bold")
+    arrow(s, 330, 240, 372, 240, color=PURPLE, w=2.2)
+    s.text(351, 226, "JSR", size=12, color=PURPLE, weight="bold")
+    arrow(s, 670, 240, 712, 240, color=BLUE, w=2.2)
+    s.text(691, 226, "RTS", size=12, color=BLUE, weight="bold")
+    s.text(530, 352, "JSR：① SP を 2 減らす → ② 戻り番地 H'040C を FF7E・FF7F に書く → ③ PC ＝ H'0800", size=13)
+    s.text(530, 376, "RTS：① FF7E・FF7F から H'040C を読む → ② SP を 2 増やす → ③ PC ＝ H'040C", size=13)
+    s.text(530, 400, "RTS のあともメモリの 04 0C は残っているが、SP より上なので「空き」として扱われる（灰色）", size=12, color=MUTED)
+    save(s, "hw24_jsr_rts.svg")
+
+
 ALL = [hw01_overview, hw02_wizard, hw03_targets, hw04_workspace, hw05_window, hw06_source, hw07_add,
        hw08_build_error, hw09_session, hw10_exec_order, hw11_step_trace, hw12_debug_windows,
        hw13_connection, hw14_power, hw15_e8a_area, hw16_stop_levels, hw17_change_flow, hw18_breakpoint,
-       hw19_cn1, hw20_srec, hw21_led_sw, hw22_scene_table]
+       hw19_cn1, hw20_srec, hw21_led_sw, hw22_scene_table, hw23_memory_image, hw24_jsr_rts]
 
 if __name__ == "__main__":
     for f in ALL:
