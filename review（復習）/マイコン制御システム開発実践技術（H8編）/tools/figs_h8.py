@@ -544,9 +544,234 @@ def h22_steprun():
     save(s, "h22_steprun.svg")
 
 
+# ================================================================ テキスト②
+def led_sym(s, x, y, down=True, color=INK, light=True):
+    """縦向きの LED（アノード上・カソード下）。x,y は三角形の上辺中央"""
+    s.poly([(x - 16, y), (x + 16, y), (x, y + 26)], color=color, w=2, fill=LYEL, close=True)
+    s.line(x - 16, y + 26, x + 16, y + 26, color=color, w=2.5)
+    if light:
+        arrow(s, x + 18, y + 10, x + 34, y - 4, color=ORANGE, w=1.5)
+        arrow(s, x + 22, y + 20, x + 38, y + 6, color=ORANGE, w=1.5)
+
+
+def h23_io_port():
+    s = SVG(1000, 380, "I/O ポートと周辺回路")
+    s.text(500, 26, "CPU は必ず I/O ポートを通して周辺回路（SW・LED）とやり取りする", size=16, weight="bold")
+    s.rect(30, 56, 560, 290, fill=LTEAL, stroke=TEAL, sw=2, rx=12)
+    s.text(60, 78, "マイコン", size=14, anchor="start", weight="bold", color=TEAL)
+    s.box(60, 100, 140, 80, ["CPU"], fill=LGREEN, stroke=GREEN, size=16, weight="bold")
+    s.box(60, 230, 140, 80, ["メモリ"], fill=LGREEN, stroke=GREEN, size=16, weight="bold")
+    s.rect(270, 90, 40, 240, fill=LYEL, stroke=ORANGE, sw=2, rx=6)
+    s.text(290, 210, "バス", size=13, weight="bold")
+    s.box(400, 140, 150, 120, ["I/O ポート", "（PCR・PDR）"], fill=LGREEN, stroke=GREEN, size=15, weight="bold")
+    arrow(s, 202, 140, 268, 140, color=ORANGE, w=2.5, both=True)
+    arrow(s, 202, 270, 268, 270, color=ORANGE, w=2.5, both=True)
+    arrow(s, 312, 200, 398, 200, color=ORANGE, w=2.5, both=True)
+    s.box(720, 150, 230, 100, ["周辺回路", "（SW・LED）"], fill=LBLUE, stroke=BLUE, size=15, weight="bold")
+    arrow(s, 552, 200, 718, 200, color=RED, w=3, both=True)
+    s.text(635, 186, "端子", size=12, color=RED, weight="bold")
+    s.text(635, 222, "電圧・電流", size=12, color=RED)
+    s.text(500, 368, "端子を通るのは電気信号 → マイコンの電気的特性（電圧・電流の定格）を守って回路をつなぐ", size=13, color=MUTED)
+    save(s, "h23_io_port.svg")
+
+
+def h24_out_spec():
+    s = SVG(1000, 380, "出力電圧・出力電流")
+    s.text(500, 26, "VOH・VOL（電圧）と IOH・IOL（電流）", size=17, weight="bold")
+    # left: H output (source)
+    s.rect(30, 56, 450, 300, fill=LGRAY, stroke=MUTED, sw=1, rx=10)
+    s.text(255, 80, "H を出力（ソース側）", size=14, weight="bold", color=RED)
+    s.rect(60, 120, 120, 160, fill=LTEAL, stroke=TEAL, sw=2, rx=6)
+    s.text(120, 200, "マイコン", size=13, weight="bold")
+    s.line(180, 160, 300, 160, w=2)
+    s.text(240, 146, "端子 ＝ H", size=12)
+    s.resistor(300, 200, vertical=True, length=50)
+    s.line(300, 160, 300, 175, w=2)
+    s.line(300, 225, 300, 240, w=2)
+    led_sym(s, 300, 240)
+    s.line(300, 266, 300, 290, w=2)
+    s.gnd(300, 290)
+    arrow(s, 220, 176, 270, 176, color=RED, w=2)
+    s.text(360, 186, "IOH：端子から流れ出す", size=12, anchor="start", color=RED)
+    s.text(360, 206, "（吐き出し）", size=12, anchor="start", color=RED)
+    s.text(255, 334, "VOH(min)：この電流でも H はこれ以上の電圧", size=12.5, color=RED)
+    # right: L output (sink)
+    s.rect(520, 56, 450, 300, fill=LGRAY, stroke=MUTED, sw=1, rx=10)
+    s.text(745, 80, "L を出力（シンク側）", size=14, weight="bold", color=BLUE)
+    s.rect(550, 120, 120, 160, fill=LTEAL, stroke=TEAL, sw=2, rx=6)
+    s.text(610, 200, "マイコン", size=13, weight="bold")
+    s.text(790, 108, "Vcc", size=12, weight="bold")
+    s.line(790, 116, 790, 130, w=2)
+    s.resistor(790, 155, vertical=True, length=50)
+    s.line(790, 180, 790, 194, w=2)
+    led_sym(s, 790, 194)
+    s.line(790, 220, 790, 250, w=2)
+    s.line(790, 250, 670, 250, w=2)
+    s.text(730, 266, "端子 ＝ L", size=12)
+    arrow(s, 760, 236, 700, 236, color=BLUE, w=2)
+    s.text(845, 206, "IOL：端子へ流れ込む", size=12, anchor="start", color=BLUE)
+    s.text(845, 226, "（吸い込み）", size=12, anchor="start", color=BLUE)
+    s.text(745, 334, "VOL(max)：この電流でも L はこれ以下の電圧", size=12.5, color=BLUE)
+    save(s, "h24_out_spec.svg")
+
+
+def h25_led_logic():
+    s = SVG(1000, 400, "ハイアクティブとローアクティブ")
+    s.text(500, 26, "LED のつなぎ方で「点灯させる値」が逆になる", size=17, weight="bold")
+    for i, (title, col, fill) in enumerate([("ハイアクティブ（正論理）：H で点灯", RED, LRED), ("ローアクティブ（負論理）：L で点灯", BLUE, LBLUE)]):
+        x0 = 30 + i * 490
+        s.rect(x0, 50, 450, 330, fill=fill, stroke=col, sw=1.5, rx=10)
+        s.text(x0 + 225, 74, title, size=14, weight="bold", color=col)
+        s.rect(x0 + 30, 110, 110, 220, fill=LTEAL, stroke=TEAL, sw=2, rx=6)
+        s.text(x0 + 85, 220, "マイコン", size=13, weight="bold")
+        if i == 0:
+            s.line(x0 + 140, 140, x0 + 260, 140, w=2)
+            s.text(x0 + 200, 126, "端子 ＝ H（3.3 V）", size=12, color=RED, weight="bold")
+            s.line(x0 + 260, 140, x0 + 260, 160, w=2)
+            s.resistor(x0 + 260, 185, vertical=True, length=50)
+            s.line(x0 + 260, 210, x0 + 260, 228, w=2)
+            led_sym(s, x0 + 260, 228)
+            s.line(x0 + 260, 254, x0 + 260, 290, w=2)
+            s.gnd(x0 + 260, 290)
+            s.path(f"M{x0+235},150 L{x0+235},270", color=RED, w=2, marker="ahR")
+            s.text(x0 + 300, 330, "PDR のビット ＝ 1 → 点灯", size=13, color=RED, weight="bold")
+        else:
+            s.text(x0 + 300, 100, "Vcc ＝ 3.3 V", size=12, weight="bold")
+            s.line(x0 + 300, 108, x0 + 300, 126, w=2)
+            s.resistor(x0 + 300, 151, vertical=True, length=50)
+            s.line(x0 + 300, 176, x0 + 300, 192, w=2)
+            led_sym(s, x0 + 300, 192)
+            s.line(x0 + 300, 218, x0 + 300, 260, w=2)
+            s.line(x0 + 300, 260, x0 + 140, 260, w=2)
+            s.text(x0 + 210, 292, "端子 ＝ L（0 V）", size=12, color=BLUE, weight="bold")
+            s.path(f"M{x0+330},130 L{x0+330},240 L{x0+300},270 L{x0+160},270", color=BLUE, w=2, marker="ahB")
+            s.text(x0 + 300, 330, "PDR のビット ＝ 0 → 点灯（基板内蔵 LED）", size=13, color=BLUE, weight="bold")
+        s.text(x0 + 225, 358, "電流制限抵抗は必ず入れる", size=12, color=MUTED)
+    save(s, "h25_led_logic.svg")
+
+
+def h26_mmio():
+    s = SVG(1000, 340, "メモリマップド I/O")
+    s.text(500, 26, "メモリマップド I/O：「番地に書く」と「端子から出る」が同じこと", size=16, weight="bold")
+    s.rect(30, 56, 440, 250, fill=LGRAY, stroke=MUTED, sw=1.5, rx=12)
+    s.text(250, 80, "プログラム（ソフトウェア）から見ると", size=14, weight="bold")
+    segs = [("H'0000〜", "ROM", LBLUE), ("H'F780〜", "RAM", LGREEN), ("H'FFD8", "PDR5", LORANGE), ("H'FFD9", "PDR6", LYEL), ("…", "I/O", LGRAY)]
+    for k, (a, n, f) in enumerate(segs):
+        y = 100 + k * 38
+        mono(s, 150, y + 17, a, size=12, anchor="end", color=MUTED)
+        cell(s, 160, y, 140, 34, n, fill=f, size=13, weight="bold" if "PDR" in n else "normal")
+    s.text(380, 230, "mov.b R0L,@PDR6", size=13, color=ORANGE, weight="bold")
+    s.text(380, 252, "＝ H'FFD9 番地へ書く", size=12, color=MUTED)
+    arrow(s, 320, 230, 304, 230, color=ORANGE, w=2)
+    s.rect(530, 56, 440, 250, fill=LTEAL, stroke=TEAL, sw=1.5, rx=12)
+    s.text(750, 80, "回路（ハードウェア）から見ると", size=14, weight="bold")
+    s.box(560, 110, 140, 130, ["CPU"], fill="#fff", stroke=TEAL, size=15, weight="bold")
+    s.box(700, 140, 90, 70, ["PDR6"], fill=LYEL, stroke=ORANGE, size=13, weight="bold")
+    arrow(s, 792, 175, 900, 175, color=ORANGE, w=4)
+    s.text(850, 160, "P60〜P67", size=12, weight="bold")
+    s.text(850, 196, "端子の H・L", size=12)
+    s.text(750, 280, "書いた値の各ビットが、そのまま端子の電圧になる", size=12.5, color=MUTED)
+    save(s, "h26_mmio.svg")
+
+
+def h27_pcr_pdr():
+    s = SVG(1000, 330, "PCR6・PDR6 と内蔵 LED")
+    s.text(500, 26, "PCR6 ＝ 向き（1：出力）→ PDR6 ＝ 値（負論理：0 で点灯）", size=16, weight="bold")
+    x0, w = 260, 70
+    for i in range(8):
+        b = 7 - i
+        s.text(x0 + i * w + w / 2, 58, f"bit{b}", size=12, color=MUTED)
+        s.text(x0 + i * w + w / 2, 76, f"P6{b}", size=11, color=MUTED)
+    def row(y, label, v, hl, note):
+        s.text(240, y + 18, label, size=14, anchor="end", weight="bold")
+        for i in range(8):
+            b = 7 - i
+            bit = (v >> b) & 1
+            cell(s, x0 + i * w, y, w, 36, str(bit), fill=LYEL if b in hl else "#fff", size=15, weight="bold" if b in hl else "normal")
+        s.text(x0 + 8 * w + 14, y + 18, note, size=12.5, anchor="start")
+    row(90, "PCR6 ← H'11", 0x11, (4, 0), "bit4・bit0 だけ出力")
+    row(150, "PDR6 ← B'11101110", 0xEE, (4, 0), "bit4・bit0 ＝ 0")
+    s.text(x0 + 3 * w + w / 2, 210, "▲ 緑（P64）", size=13, color=GREEN, weight="bold")
+    s.text(x0 + 7 * w + w / 2, 210, "▲ 橙（P60）", size=13, color=ORANGE, weight="bold")
+    s.rect(60, 232, 880, 80, fill=LGRAY, stroke=MUTED, sw=1, rx=8)
+    s.text(80, 254, "PDR6 ＝ H'EE（1110 1110）でも H'00 でも、bit4・bit0 が 0 なので両方点灯（他のビットは入力なので影響しない）", size=12.5, anchor="start")
+    s.text(80, 282, "順番：① PCR で出力に設定 → ② PDR に値を書く → ③ 端子の H・L に応じて LED の電流が変わる", size=12.5, anchor="start", color=BLUE)
+    save(s, "h27_pcr_pdr.svg")
+
+
+def h28_dec_loop():
+    s = SVG(1000, 420, "DEC と BNE による時間待ちループ")
+    s.text(500, 26, "DEC.L で 1 減らし、Z フラグが 0 のあいだ BNE で戻る", size=16, weight="bold")
+    s.box(60, 60, 260, 50, ["mov.l #d'150000,ER0"], fill=LBLUE, stroke=BLUE, size=13)
+    arrow(s, 190, 112, 190, 140, w=2)
+    s.box(60, 142, 260, 50, ["T1: dec.l #1,ER0"], fill=LORANGE, stroke=ORANGE, size=13)
+    arrow(s, 190, 194, 190, 220, w=2)
+    s.box(60, 222, 260, 50, ["nop（何もしない）"], fill=LGRAY, stroke=MUTED, size=13)
+    arrow(s, 190, 274, 190, 296, w=2)
+    s.path("M190,298 L280,334 L190,370 L100,334 Z", fill=LYEL, color=ORANGE, w=1.8)
+    s.text(190, 328, "bne T1", size=13, weight="bold")
+    s.text(190, 346, "Z ＝ 0？", size=12)
+    s.path("M282,334 L360,334 L360,167 L322,167", color=ORANGE, w=2, marker="ahO")
+    s.text(368, 250, "Z ＝ 0（まだ 0 でない）→ T1 へ", size=12, anchor="start", color=ORANGE)
+    arrow(s, 190, 372, 190, 404, color=GREEN, w=2)
+    s.text(200, 392, "Z ＝ 1（0 になった）→ 次へ", size=12, anchor="start", color=GREEN)
+    hdr = ["ER0（実行後）", "Z"]
+    x0 = 620
+    s.text(780, 66, "DEC.B R0L の例（初期値 H'03）", size=13, weight="bold")
+    rows = [("H'03 → H'02", "0"), ("H'02 → H'01", "0"), ("H'01 → H'00", "1")]
+    cell(s, x0, 80, 220, 32, "R0L", fill=LGRAY, weight="bold", mono_=False)
+    cell(s, x0 + 220, 80, 100, 32, "Z", fill=LGRAY, weight="bold", mono_=False)
+    for k, (a, z) in enumerate(rows):
+        cell(s, x0, 112 + k * 32, 220, 32, a, mono_=True)
+        cell(s, x0 + 220, 112 + k * 32, 100, 32, z, fill=LYEL if z == "1" else "#fff", mono_=True, weight="bold" if z == "1" else "normal")
+    s.text(780, 248, "BNE：Z ＝ 0 で分岐　BEQ：Z ＝ 1 で分岐", size=13, color=BLUE, weight="bold")
+    s.text(780, 276, "回数 150000 は 0 になるまで 150000 回くり返す", size=12.5)
+    s.text(780, 300, "1 周 ＝ dec.l 2 ＋ nop 2 ＋ bne 4 ＝ 8 ステート", size=12.5)
+    s.text(780, 324, "150000 × 8 × 83.3 ns ≒ 0.1 秒", size=12.5, color=RED, weight="bold")
+    save(s, "h28_dec_loop.svg")
+
+
+def h29_stack():
+    s = SVG(1000, 400, "PUSH と SP の動き")
+    s.text(500, 26, "SP（ER7）は保存するたびに小さい番地へ動く（初期値 H'FF80 は空のスタック）", size=15, weight="bold")
+    addrs = ["FF7A", "FF7B", "FF7C", "FF7D", "FF7E", "FF7F", "FF80"]
+    cases = [("初期状態", 6, []), ("PUSH.W 後", 4, [4, 5]), ("PUSH.L 後", 2, [2, 3, 4, 5])]
+    for c, (t, spk, filled) in enumerate(cases):
+        x = 60 + c * 310
+        s.text(x + 120, 62, t, size=14, weight="bold")
+        for k, a in enumerate(addrs):
+            y = 76 + k * 38
+            mono(s, x + 60, y + 17, "H'" + a, size=12, anchor="end", color=MUTED)
+            f = (LBLUE if c == 1 else LORANGE) if k in filled else ("#f3f4f6" if k == 6 else "#fff")
+            cell(s, x + 70, y, 110, 34, "（I/O）" if k == 6 else ("データ" if k in filled else ""), fill=f, size=11, mono_=False)
+        y = 76 + spk * 38
+        s.rect(x + 188, y + 4, 70, 26, fill=LRED, stroke=RED, sw=1.5, rx=4)
+        s.text(x + 223, y + 17, "◀ SP", size=12, color=RED, weight="bold")
+        mono(s, x + 120, 352, f"SP ＝ H'{addrs[spk]}", size=13, color=RED, weight="bold")
+    s.text(500, 388, "PUSH.W は 2 バイト、PUSH.L は 4 バイト減る（どちらも H'FF80 から始めた例）。POP で元に戻る", size=12, color=MUTED)
+    save(s, "h29_stack.svg")
+
+
+def h30_state_calc():
+    s = SVG(1000, 340, "時間待ちの計算")
+    s.text(500, 26, "12 MHz で 10 ms 待つ回数（cnt）を求める", size=17, weight="bold")
+    steps = [("① 1 ステートの時間", "T ＝ 1 ÷ (12 × 10⁶) ≒ 0.0833 µs", LBLUE, BLUE),
+             ("② 必要なステート数", "S ＝ 10 × 10⁻³ ÷ T ＝ 120000 ステート", LGREEN, GREEN),
+             ("③ 回数を逆算", "120000 ＝ 6 ＋ (2 ＋ 2 ＋ 4) × cnt ＋ 8 → cnt ≒ 14998", LORANGE, ORANGE)]
+    for k, (a, b, f, c) in enumerate(steps):
+        y = 56 + k * 74
+        s.box(40, y, 220, 56, [a], fill=f, stroke=c, size=13.5, weight="bold")
+        s.rect(270, y, 690, 56, fill="#fff", stroke=c, sw=1.5, rx=8)
+        s.text(290, y + 28, b, size=14, anchor="start")
+    s.text(500, 300, "mov.l（6）は最初に 1 回、rts（8）は最後に 1 回。くり返すのは dec.l（2）・nop（2）・bne（4）の 8 ステート", size=12.5, color=MUTED)
+    s.text(500, 324, "同じ考え方で：150000 回 → 0.1 秒、750000 回 → 約 0.5 秒", size=13, color=RED, weight="bold")
+    save(s, "h30_state_calc.svg")
+
+
 ALL = [h01_mcu, h02_io_flow, h03_bus, h04_hw_sw, h05_cycle, h06_cpu_detail, h07_languages, h08_sizes, h09_memtypes,
        h10_regs, h11_ccr, h12_sfr, h13_memmap, h14_endian, h15_mem_vs_reg, h16_build, h17_addressing, h18_reg_change,
-       h19_reset, h20_jmp_bra, h21_devflow, h22_steprun]
+       h19_reset, h20_jmp_bra, h21_devflow, h22_steprun,
+       h23_io_port, h24_out_spec, h25_led_logic, h26_mmio, h27_pcr_pdr, h28_dec_loop, h29_stack, h30_state_calc]
 
 if __name__ == "__main__":
     for f in ALL:
