@@ -17,6 +17,7 @@ H8/36064（H8/300H コア）を例に、マイコンの CPU・メモリ・I/O �
 | 6 | [プログラムの実際と実習](06_program.md) | リセットベクタ、無限ループと JMP・BRA、初期プログラムのステップ実行、シミュレーションとエミュレーション、実機接続前の確認 |
 | 7 | [マイコン周辺回路と I/O 制御](07_peripheral_io.md) | I/O ポート、電気的特性（VIH・VOH・VOL・IOH・IOL）、LED 出力回路と電流制限抵抗、正論理・負論理、メモリマップド I/O、PCR・PDR・PMR・PUCR、内蔵 LED と PDR6、WDT の停止、asm02_led01.asm |
 | 8 | [時間待ちとサブルーチン](08_timer_subroutine.md) | DEC と BNE の待ちループ、Z フラグ、分岐命令、JSR・BSR・RTS、スタックと SP、PUSH・POP（LIFO）、待ち時間の計算、スタックの確認、LED 点滅と実習問題 laba5・laba6 |
+| 9 | [LED 点滅プログラム](09_led_programs.md) | asm02_led02〜04.asm の想定ソース（asm02_led01.asm を踏襲した完全なソース）、1 行ずつの動き、スタックと SP の変化、laba5・laba6 の完成ソース |
 
 このフォルダの中のノート：
 
@@ -42,6 +43,7 @@ H8/36064（H8/300H コア）を例に、マイコンの CPU・メモリ・I/O �
 | 周辺回路と I/O | 出力の電圧・電流、抵抗の計算、正論理・負論理、PCR・PDR、PDR6 の値と点灯状態 | [第7章](07_peripheral_io.md#確認問題) |
 | 時間待ちとサブルーチン | ループの回数、BEQ と BNE、PUSH と SP、POP の順番、待ち時間の計算、ブレークポイント | [第8章](08_timer_subroutine.md#確認問題) |
 | 実習問題 | laba5（0.5 秒点滅）、laba6（0.1 秒ごとに交互点灯） | [第8章 8-11](08_timer_subroutine.md#8-11-任意実習問題プログラム実習-2) |
+| LED 点滅プログラム | 高速点滅の見え方、ラベルの重複、待ち時間の変更、timer と SP、負論理の値 | [第9章](09_led_programs.md#確認問題) |
 
 ---
 
@@ -89,9 +91,11 @@ H8/36064（H8/300H コア）を例に、マイコンの CPU・メモリ・I/O �
 ├── 06_program.md
 ├── 07_peripheral_io.md
 ├── 08_timer_subroutine.md
+├── 09_led_programs.md
+├── src/             ← 想定ソース（asm02_led02〜04、laba5・laba6）
 ├── H8マイコン制御アセンブラ編〜HEW操作〜/  ← HEW・E8a の操作手順
 ├── 練習問題集/       ← 練習問題 42 問の解答・過程・フォロー
-├── images/          ← 図解（SVG、30点）
+├── images/          ← 図解（SVG、31点）
 └── tools/
     ├── svglib.py
     └── figs_h8.py   ← 図解の生成スクリプト

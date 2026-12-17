@@ -768,10 +768,45 @@ def h30_state_calc():
     save(s, "h30_state_calc.svg")
 
 
+def h31_blink_compare():
+    s = SVG(1000, 440, "asm02_led02〜04 の点滅の違い")
+    s.text(500, 26, "LED の端子（P60）の電圧の変化：L ＝ 点灯（負論理）", size=16, weight="bold")
+    rows = [("asm02_led02", "待ちなし", "数マイクロ秒ごとに切り替わる → 目には点きっぱなし（少し暗い）", RED),
+            ("asm02_led03", "待ちループをその場に 2 つ", "約 0.1 秒ごと → 点滅（1 秒に約 5 回）", BLUE),
+            ("asm02_led04", "待ちをサブルーチン timer に", "約 0.1 秒ごと → led03 と同じ見え方", GREEN)]
+    for k, (name, how, note, c) in enumerate(rows):
+        y0 = 60 + k * 118
+        s.text(30, y0 + 10, name, size=14, anchor="start", weight="bold", color=c)
+        s.text(160, y0 + 10, how, size=12.5, anchor="start", color=MUTED)
+        yH, yL = y0 + 34, y0 + 70
+        s.text(60, yH, "H", size=12, color=MUTED)
+        s.text(60, yL, "L", size=12, color=MUTED)
+        x0, x1 = 80, 960
+        pts = []
+        if k == 0:
+            n = 88
+            w = (x1 - x0) / n
+            lvl = yL
+            for i in range(n):
+                pts += [(x0 + i * w, lvl), (x0 + (i + 1) * w, lvl)]
+                lvl = yH if lvl == yL else yL
+        else:
+            w = (x1 - x0) / 8
+            lvl = yL if k == 2 else yH
+            for i in range(8):
+                pts += [(x0 + i * w, lvl), (x0 + (i + 1) * w, lvl)]
+                lvl = yH if lvl == yL else yL
+        s.poly(pts, color=c, w=2 if k == 0 else 2.5)
+        s.text(520, y0 + 92, note, size=12.5, color=c)
+    s.line(80, 404, 960, 404, color=MUTED, w=1.2, marker="ahK")
+    s.text(520, 424, "時間 →（led03・led04 の 1 マス ≒ 0.1 秒）", size=11.5, color=MUTED)
+    save(s, "h31_blink_compare.svg")
+
+
 ALL = [h01_mcu, h02_io_flow, h03_bus, h04_hw_sw, h05_cycle, h06_cpu_detail, h07_languages, h08_sizes, h09_memtypes,
        h10_regs, h11_ccr, h12_sfr, h13_memmap, h14_endian, h15_mem_vs_reg, h16_build, h17_addressing, h18_reg_change,
        h19_reset, h20_jmp_bra, h21_devflow, h22_steprun,
-       h23_io_port, h24_out_spec, h25_led_logic, h26_mmio, h27_pcr_pdr, h28_dec_loop, h29_stack, h30_state_calc]
+       h23_io_port, h24_out_spec, h25_led_logic, h26_mmio, h27_pcr_pdr, h28_dec_loop, h29_stack, h30_state_calc, h31_blink_compare]
 
 if __name__ == "__main__":
     for f in ALL:
