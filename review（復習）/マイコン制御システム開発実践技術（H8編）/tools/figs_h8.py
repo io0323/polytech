@@ -1103,51 +1103,176 @@ def h37_bb_tactsw():
     save(s, "h37_bb_tactsw.svg")
 
 
+CN5_PINS = {26: "GND", 25: "+3V3", 24: "VBATT", 23: "+5V", 22: "NMI", 21: "RES", 20: "P34", 19: "P35",
+            18: "P36", 17: "P37", 16: "P50", 15: "P51", 14: "P52", 13: "P53", 12: "P54", 11: "P55",
+            10: "P63", 9: "P65", 8: "P66", 7: "P67", 6: "P85", 5: "P86", 4: "P87", 3: "PB4", 2: "PB5", 1: "PB6"}
+
+
+def header26(s, x, y, p=22, hl=None, names=True):
+    """26 ピンコネクタ（2 列 × 13 段）。左列 ＝ 奇数（25〜1）、右列 ＝ 偶数（26〜2）。返り値：ピン番号 → 座標"""
+    hl = hl or {}
+    s.rect(x - 16, y - 16, p + 32, 12 * p + 32, fill="#111827", stroke="#6b7280", sw=2, rx=4)
+    pos = {}
+    for k in range(13):
+        odd, even = 25 - 2 * k, 26 - 2 * k
+        for n, xx in ((odd, x), (even, x + p)):
+            yy = y + k * p
+            pos[n] = (xx, yy)
+            col = hl.get(n)
+            s.rect(xx - 6, yy - 6, 12, 12, fill=col or "#d1d5db", stroke="#fff" if col else "#9ca3af", sw=1.5)
+            if names == "left":
+                pass
+            elif names:
+                if n % 2:
+                    s.text(x - 24, yy, f"{n} {CN5_PINS[n]}", size=10.5, anchor="end",
+                           color=col if col else MUTED, weight="bold" if col else "normal")
+                else:
+                    s.text(x + p + 24, yy, f"{CN5_PINS[n]} {n}", size=10.5, anchor="start",
+                           color=col if col else MUTED, weight="bold" if col else "normal")
+        if names == "left":
+            yy = y + k * p
+            c1, c2 = hl.get(odd), hl.get(even)
+            s.text(x - 24, yy, f"{odd} {CN5_PINS[odd]}", size=10, anchor="end",
+                   color=c1 or "#9ca3af", weight="bold" if c1 else "normal")
+            s.text(x - 84, yy, f"{CN5_PINS[even]} {even} ／", size=10, anchor="end",
+                   color=c2 or "#9ca3af", weight="bold" if c2 else "normal")
+    return pos
+
+
 def h38_bb_sw_wiring():
-    s = SVG(1150, 560, "SW0・SW2 のブレッドボード配線例")
-    s.text(575, 26, "外付け SW0・SW2（プルアップ・負論理）のブレッドボード配線例", size=16, weight="bold")
-    # CN5（CPU ボード側）
-    s.rect(30, 60, 190, 300, fill="#1f2937", stroke=INK, sw=2, rx=8)
-    s.text(125, 84, "CPU ボード CN5", size=13, color="#fff", weight="bold")
-    pins = [("Vcc（3.3 V）", 130, RED), ("P50（16 番）", 190, "#eab308"), ("P52（14 番）", 250, GREEN), ("GND", 310, "#111827")]
-    for t, y, col in pins:
-        s.rect(196, y - 7, 14, 14, fill="#d1d5db", stroke="#fff", sw=1.5)
-        s.text(186, y, t, size=12, anchor="end", color="#fff")
-    s.text(125, 344, "Vcc・GND のピン番号は実機で確認", size=10.5, color="#fca5a5")
-    bb = BB(300, 70, p=17, cols=40)
+    s = SVG(1180, 600, "SW0・SW2 のブレッドボード配線例")
+    s.text(590, 26, "H8（CN5）とブレッドボードの配線例：外付け SW0・SW2（プルアップ・負論理）", size=16, weight="bold")
+    s.rect(20, 46, 250, 380, fill="#1f2937", stroke=INK, sw=2, rx=10)
+    s.text(145, 68, "CPU ボード CN5（26 ピン）", size=13, color="#fff", weight="bold")
+    YEL = "#eab308"
+    pos = header26(s, 206, 110, p=23, hl={25: RED, 26: "#e5e7eb", 16: YEL, 14: GREEN, 23: "#f87171"}, names="left")
+    s.text(145, 84, "（右列 ／ 左列 の順に表示）", size=9.5, color="#9ca3af")
+    s.text(145, 412, "＋5V（23 番）は使わない", size=11, color="#fca5a5", weight="bold")
+    bb = BB(330, 70, p=17, cols=40)
     bb.draw(s, numbers=(1, 5, 10, 15, 20, 25, 30, 35, 40))
-    # 電源
-    bb.wire(s, 2, "T+", 2, "T+", RED)
-    s.path(f"M210,130 C250,130 250,{bb.y('T+')} {bb.x(2)},{bb.y('T+')}", color=RED, w=4)
-    s.path(f"M210,310 C260,310 262,{bb.y('T-')} {bb.x(3)},{bb.y('T-')}", color="#111827", w=4)
-    s.circle(bb.x(3), bb.y("T-"), 3.5, fill="#111827", stroke="#111", sw=1)
-    # SW0：列 10・12、SW2：列 22・24
-    for c0, name, col, cy in ((10, "SW0", "#eab308", 190), (22, "SW2", GREEN, 250)):
+
+    def jw(n, c, r, col, dx):
+        x1, y1 = pos[n]
+        x2, y2 = bb.x(c), bb.y(r)
+        if n % 2:
+            y1 -= 12
+            s.line(pos[n][0], pos[n][1], x1, y1, color=col, w=4)
+        d = f"M{x1},{y1} L{x1 + dx},{y1} C{x1 + dx + 60},{y1} {x2 - 40},{y2} {x2},{y2}"
+        s.path(d, color="#fff", w=8)
+        s.path(d, color=col, w=4)
+        s.circle(x2, y2, 3.5, fill=col, stroke="#111", sw=1)
+
+    # 電源：25 番 → ＋レール、26 番 → −レール
+    jw(25, 2, "T+", RED, 60)
+    jw(26, 3, "T-", "#111827", 36)
+    for c0, name, col, n in ((10, "SW0", YEL, 16), (22, "SW2", GREEN, 14)):
         tact_sw(s, bb, c0, name)
-        # 左足の列 → GND レール
         bb.wire(s, c0, "a", c0, "T-", "#111827", w=3)
-        # 抵抗：＋レール → 右足の列 a
-        bb_resistor(s, bb.x(c0 + 2), bb.y("T+"), bb.x(c0 + 2), bb.y("b"), label="R")
-        # 信号線：右足の列 c → CN5
-        xs, ys_ = bb.x(c0 + 2), bb.y("c")
-        dd = f"M{xs},{ys_} L{xs + 34},{ys_} L{xs + 34},{bb.y('j') + 46} L250,{bb.y('j') + 46 + (0 if name=='SW0' else 16)} L250,{cy} L210,{cy}"
-        s.path(dd, color="#fff", w=8)
-        s.path(f"M{xs},{ys_} L{xs + 34},{ys_} L{xs + 34},{bb.y('j') + 46} L250,{bb.y('j') + 46 + (0 if name=='SW0' else 16)} L250,{cy} L210,{cy}",
-               color=col, w=4)
-        s.circle(xs, ys_, 3.5, fill=col, stroke="#111", sw=1)
-    s.text(bb.x(13), bb.y("B-") + 34, "", size=11)
+        bb_resistor(s, bb.x(c0 + 2), bb.y("T+"), bb.x(c0 + 2), bb.y("b"), label="10 kΩ")
+        jw(n, c0 + 2, "c", col, 40 if name == "SW0" else 52)
     # 凡例
-    ly = 420
-    leg = [(RED, "赤：Vcc（3.3 V）→ ＋レール"), ("#111827", "黒：GND → −レール、SW の片側 → −レール"),
-           ("#eab308", "黄：SW0 の信号 → P50"), (GREEN, "緑：SW2 の信号 → P52")]
+    ly = 450
+    leg = [(RED, "赤：25 番（+3V3）→ ＋レール"), ("#111827", "黒：26 番（GND）→ −レール ／ SW の GND 側 → −レール"),
+           (YEL, "黄：SW0 の信号側の列 → 16 番（P50）"), (GREEN, "緑：SW2 の信号側の列 → 14 番（P52）")]
     for k, (c, t) in enumerate(leg):
-        xx = 40 + (k % 2) * 540
-        yy = ly + 34 + (k // 2) * 28
+        xx = 40 + (k % 2) * 560
+        yy = ly + (k // 2) * 28
         s.line(xx, yy, xx + 34, yy, color=c, w=4)
         s.text(xx + 44, yy, t, size=12.5, anchor="start")
-    s.text(40, ly + 100, "R：プルアップ抵抗（＋レールと SW の信号側の列の間）。抵抗値は指定の値を使う", size=12.5, anchor="start")
-    s.text(40, ly + 126, "SW0：列 10（GND 側）・列 12（信号側）、SW2：列 22（GND 側）・列 24（信号側）。列の番号は一例", size=12.5, anchor="start", color=MUTED)
+    s.text(40, ly + 66, "抵抗：＋レール ↔ SW の信号側の列（プルアップ、例：10 kΩ ＝ 茶・黒・橙・金）。SW0：列 10（GND 側）・列 12（信号側）、SW2：列 22・列 24（列は一例）", size=12, anchor="start")
+    s.text(40, ly + 92, "CN5 の向き（1 番ピンの位置）は基板のシルク表示で確認。図は 25・26 番を上にして描いた一例", size=12, anchor="start", color=MUTED)
+    s.text(40, ly + 118, "配線は必ず給電を止めた状態で行い、テスターで確認してから給電する", size=12, anchor="start", color=RED, weight="bold")
     save(s, "h38_bb_sw_wiring.svg")
+
+
+def h42_cn5_map():
+    s = SVG(1000, 470, "CN5（26 ピン）で使う端子")
+    s.text(500, 26, "CN5（26 ピンコネクタ）の端子と、テキスト③で使うピン", size=16, weight="bold")
+    s.rect(330, 46, 340, 400, fill="#1f2937", stroke=INK, sw=2, rx=10)
+    YEL = "#eab308"
+    header26(s, 478, 84, p=26, hl={25: RED, 26: "#9ca3af", 16: YEL, 14: GREEN, 12: PURPLE, 23: "#f87171", 24: "#f87171"})
+    rows = [(RED, "25 番 +3V3", "外付け回路の電源（＋レール）"), ("#6b7280", "26 番 GND", "−レール（0 V の基準）"),
+            (YEL, "16 番 P50", "SW0（PDR5 の bit0）"), (GREEN, "14 番 P52", "SW2（PDR5 の bit2）"),
+            (PURPLE, "12 番 P54", "SW4（bit4）を使う場合")]
+    for k, (c, a, b) in enumerate(rows):
+        y = 90 + k * 58
+        s.rect(20, y - 18, 290, 46, fill="#fff", stroke=c, sw=2, rx=8)
+        s.text(34, y - 2, a, size=13, anchor="start", weight="bold", color=c)
+        s.text(34, y + 17, b, size=11.5, anchor="start")
+    warn = [("23 番 +5V", "マイコンの端子・ブレッドボードに使わない"), ("24 番 VBATT", "電池などの電源系。つながない"),
+            ("21・22 番 RES・NMI", "リセット・割込み。触らない"), ("4〜6 番 P85〜P87", "E8a の通信に使う。使わない")]
+    for k, (a, b) in enumerate(warn):
+        y = 90 + k * 70
+        s.rect(690, y - 18, 290, 56, fill=LRED, stroke=RED, sw=1.5, rx=8)
+        s.text(704, y, a, size=13, anchor="start", weight="bold", color=RED)
+        s.text(704, y + 22, b, size=11.5, anchor="start")
+    s.text(500, 460, "左列 ＝ 奇数番、右列 ＝ 偶数番。実物の向き・1 番ピンの位置はシルク表示で確認する", size=12, color=MUTED)
+    save(s, "h42_cn5_map.svg")
+
+
+def h43_led_wiring():
+    s = SVG(1180, 560, "外付け LED の配線例（参考）")
+    s.text(590, 26, "参考：外付け LED（負論理）の配線例　＋レール → 抵抗 → LED → 端子（CN10）", size=16, weight="bold")
+    # CN10（10 ピン）
+    s.rect(20, 60, 250, 230, fill="#1f2937", stroke=INK, sw=2, rx=10)
+    s.text(145, 82, "CPU ボード CN10（10 ピン）", size=13, color="#fff", weight="bold")
+    cn = {9: "空き", 10: "空き", 7: "P11", 8: "P10", 5: "P14", 6: "P12", 3: "P16", 4: "P15", 1: "P20 ※", 2: "P17"}
+    pos = {}
+    for k in range(5):
+        for n, xx in ((9 - 2 * k, 150), (10 - 2 * k, 174)):
+            yy = 112 + k * 30
+            pos[n] = (xx, yy)
+            hl = n in (8, 7)
+            s.rect(xx - 6, yy - 6, 12, 12, fill=ORANGE if hl else "#d1d5db", stroke="#fff", sw=1.5)
+        yy = 112 + k * 30
+        o, e = 9 - 2 * k, 10 - 2 * k
+        hl = o in (7,)
+        s.text(110, yy, f"{cn[e]} {e} ／ {o} {cn[o]}", size=10, anchor="end",
+               color="#fdba74" if hl else "#9ca3af", weight="bold" if hl else "normal")
+    s.text(145, 276, "電源は CN5 の 25・26 番から取る", size=10.5, color="#fca5a5")
+    bb = BB(330, 70, p=17, cols=40)
+    bb.draw(s, numbers=(1, 5, 10, 15, 20, 25, 30, 35, 40))
+    # 電源（CN5 から：簡略表示）
+    s.text(250, 330, "CN5 25 番（+3V3）", size=11, anchor="end", color=RED, weight="bold")
+    s.text(250, 352, "CN5 26 番（GND）", size=11, anchor="end", color=INK, weight="bold")
+    for yy, col, c, r in ((330, RED, 2, "T+"), (352, "#111827", 3, "T-")):
+        d = f"M256,{yy} C300,{yy} {bb.x(c) - 30},{bb.y(r)} {bb.x(c)},{bb.y(r)}"
+        s.path(d, color="#fff", w=8); s.path(d, color=col, w=4)
+        s.circle(bb.x(c), bb.y(r), 3.5, fill=col, stroke="#111", sw=1)
+    for c0, n, lab in ((12, 8, "LED0"), (24, 7, "LED1")):
+        # 抵抗：＋レール → 列 c0（縦）
+        bb_resistor330(s, bb.x(c0), bb.y("T+"), bb.x(c0), bb.y("b"))
+        # LED：アノード c0 列 d、カソード c0+2 列 d
+        xa, xk, yy = bb.x(c0), bb.x(c0 + 2), bb.y("d")
+        s.line(xa, yy, xa, yy + 16, color="#6b7280", w=2)
+        s.line(xk, yy, xk, yy + 16, color="#6b7280", w=2)
+        s.circle((xa + xk) / 2, yy + 26, 12, fill="#f87171", stroke="#991b1b", sw=2)
+        s.circle(xa, yy, 3, fill="#9ca3af", stroke="#111", sw=1); s.circle(xk, yy, 3, fill="#9ca3af", stroke="#111", sw=1)
+        s.text(xa - 6, yy - 12, "A", size=10, anchor="end", color=RED, weight="bold")
+        s.text(xk + 6, yy - 12, "K", size=10, anchor="start", color=BLUE, weight="bold")
+        s.text((xa + xk) / 2, yy + 52, lab, size=11, weight="bold")
+        x1, y1 = pos[n]
+        x2, y2 = bb.x(c0 + 2), bb.y("b")
+        d = f"M{x1},{y1} L{x1 + 50 + (12 if n == 7 else 0)},{y1} C{x1 + 140},{y1} {x2 - 60},{y2 - 60} {x2},{y2}"
+        s.path(d, color="#fff", w=8); s.path(d, color=ORANGE, w=4)
+        s.circle(x2, y2, 3.5, fill=ORANGE, stroke="#111", sw=1)
+    s.text(40, 400, "流れる向き：＋レール（3.3 V）→ 抵抗 → LED のアノード（A・長い足）→ カソード（K・短い足）→ CN10 の端子 → マイコンが L を出すと点灯", size=12.5, anchor="start")
+    s.text(40, 426, "LED の 2 本の足は別の列に挿す（同じ列だと短絡）。抵抗は LED 1 個に 1 本", size=12.5, anchor="start")
+    s.text(40, 452, "抵抗値の目安：(3.3 V − VF) ÷ 流したい電流。VF ＝ 2.0 V、5 mA なら 260 Ω → 近い市販値 270 Ω や 330 Ω（約 3.9 mA）を使う", size=12.5, anchor="start")
+    s.text(40, 478, "※ CN10 の 1 番ピンは資料により P20・P70 の表記がある。LED3 を使う前に基板の表記で確認", size=12, anchor="start", color=MUTED)
+    s.text(40, 504, "図の列番号・抵抗値は一例。実際の部品と値は指定に従う", size=12, anchor="start", color=MUTED)
+    save(s, "h43_led_wiring.svg")
+
+
+def bb_resistor330(s, xa, ya, xb, yb):
+    mx, my = (xa + xb) / 2, (ya + yb) / 2
+    s.line(xa, ya, xb, yb, color="#6b7280", w=2)
+    s.rect(mx - 6, my - 14, 12, 28, fill="#e9c98f", stroke="#92400e", sw=1.5, rx=5)
+    for k, col in enumerate(("#f97316", "#f97316", "#8b4513", "#d4a017")):
+        s.rect(mx - 6, my - 9 + k * 5, 12, 2.5, fill=col, stroke="none")
+    s.circle(xa, ya, 3, fill="#9ca3af", stroke="#111", sw=1)
+    s.circle(xb, yb, 3, fill="#9ca3af", stroke="#111", sw=1)
+    s.text(mx + 10, my, "330 Ω", size=10.5, anchor="start", weight="bold")
 
 
 def tester(s, x, y, mode, display, scale=1.0):
@@ -1259,7 +1384,8 @@ ALL = [h01_mcu, h02_io_flow, h03_bus, h04_hw_sw, h05_cycle, h06_cpu_detail, h07_
        h19_reset, h20_jmp_bra, h21_devflow, h22_steprun,
        h23_io_port, h24_out_spec, h25_led_logic, h26_mmio, h27_pcr_pdr, h28_dec_loop, h29_stack, h30_state_calc, h31_blink_compare,
        h32_pullup, h33_mask05, h34_bld_bst, h35_sw04_flow,
-       h36_bb_overview, h37_bb_tactsw, h38_bb_sw_wiring, h39_tester_continuity, h40_tester_resistance, h41_tester_voltage]
+       h36_bb_overview, h37_bb_tactsw, h38_bb_sw_wiring, h39_tester_continuity, h40_tester_resistance, h41_tester_voltage,
+       h42_cn5_map, h43_led_wiring]
 
 if __name__ == "__main__":
     for f in ALL:
