@@ -803,10 +803,133 @@ def h31_blink_compare():
     save(s, "h31_blink_compare.svg")
 
 
+# ================================================================ テキスト③
+def h32_pullup():
+    s = SVG(1000, 400, "スイッチ回路とプルアップ抵抗")
+    s.text(500, 26, "プルアップ抵抗つきのスイッチ回路（負論理：押すと L）", size=16, weight="bold")
+    for i, (title, on) in enumerate([("SW OFF（離している）", False), ("SW ON（押している）", True)]):
+        x0 = 30 + i * 490
+        col = BLUE if not on else RED
+        s.rect(x0, 50, 450, 330, fill=LGRAY, stroke=MUTED, sw=1, rx=10)
+        s.text(x0 + 225, 74, title, size=14, weight="bold", color=col)
+        s.text(x0 + 250, 102, "Vcc（3.3 V）", size=12, weight="bold")
+        s.line(x0 + 250, 110, x0 + 250, 128, w=2)
+        s.resistor(x0 + 250, 158, vertical=True, length=60)
+        s.text(x0 + 275, 158, "プルアップ抵抗", size=12, anchor="start")
+        s.line(x0 + 250, 188, x0 + 250, 220, w=2)
+        s.dot(x0 + 250, 220)
+        s.line(x0 + 250, 220, x0 + 150, 220, w=2)
+        s.rect(x0 + 40, 196, 110, 48, fill=LTEAL, stroke=TEAL, sw=2, rx=6)
+        s.text(x0 + 95, 220, "入力端子", size=12, weight="bold")
+        s.line(x0 + 250, 220, x0 + 250, 256, w=2)
+        if on:
+            s.line(x0 + 250, 256, x0 + 250, 292, w=2.5)
+        else:
+            s.line(x0 + 250, 256, x0 + 272, 288, w=2.5)
+        s.circle(x0 + 250, 256, 3, fill=INK)
+        s.circle(x0 + 250, 292, 3, fill=INK)
+        s.text(x0 + 285, 276, "SW", size=12, anchor="start")
+        s.line(x0 + 250, 292, x0 + 250, 312, w=2)
+        s.gnd(x0 + 250, 312)
+        if on:
+            s.path(f"M{x0+228},130 L{x0+228},300", color=RED, w=2, marker="ahR")
+            s.text(x0 + 95, 270, "入力 ＝ L（0）", size=14, color=RED, weight="bold")
+            s.text(x0 + 225, 362, "GND とつながり L。抵抗が電流を制限する", size=12, color=MUTED)
+        else:
+            s.text(x0 + 95, 270, "入力 ＝ H（1）", size=14, color=BLUE, weight="bold")
+            s.text(x0 + 225, 362, "電流は流れず、抵抗を通して Vcc の電圧が見える", size=12, color=MUTED)
+    save(s, "h32_pullup.svg")
+
+
+def h33_mask05():
+    s = SVG(1000, 380, "AND #H'05 で SW0・SW2 を取り出す")
+    s.text(500, 26, "PDR5 を読み、AND #H'05 で bit2（SW2）と bit0（SW0）だけ残す", size=16, weight="bold")
+    x0, w = 330, 46
+    for i in range(8):
+        s.text(x0 + i * w + w / 2, 58, f"b{7-i}", size=11, color=MUTED)
+    rows = [("両方 OFF", 0xFF), ("SW0 のみ ON", 0xFE), ("SW2 のみ ON", 0xFB), ("両方 ON", 0xFA)]
+    for k, (t, v) in enumerate(rows):
+        y = 70 + k * 56
+        s.text(150, y + 18, t, size=13.5, anchor="end", weight="bold")
+        mono(s, 230, y + 18, f"PDR5＝H'{v:02X}", size=12, anchor="middle", color=MUTED)
+        for i in range(8):
+            b = 7 - i
+            bit = (v >> b) & 1
+            keep = b in (2, 0)
+            cell(s, x0 + i * w, y, w, 36, str(bit) if keep else "×", fill=LYEL if keep else "#f3f4f6", size=14,
+                 weight="bold" if keep else "normal", color=INK if keep else MUTED)
+        r = v & 0x05
+        mono(s, x0 + 8 * w + 20, y + 18, f"→ H'{r:02X}", size=15, anchor="start", weight="bold", color=RED)
+    s.text(500, 312, "× ＝ AND で 0 に消されるビット（つながっていない端子などで値が決まらなくても影響しない）", size=12.5, color=MUTED)
+    s.text(500, 340, "SW は負論理：離している ＝ 1、押している ＝ 0", size=13, weight="bold")
+    save(s, "h33_mask05.svg")
+
+
+def h34_bld_bst():
+    s = SVG(1000, 330, "BLD・BST で bit2 を bit4 へ写す")
+    s.text(500, 26, "asm02_sw01：BLD #2 → C フラグ → BST #4（SW2 の状態を緑 LED のビットへ）", size=15, weight="bold")
+    x0, w = 260, 64
+    for i in range(8):
+        s.text(x0 + i * w + w / 2, 58, f"b{7-i}", size=12, color=MUTED)
+    def row(y, label, vals, hl):
+        s.text(240, y + 18, label, size=13, anchor="end", weight="bold")
+        for i, v in enumerate(vals):
+            b = 7 - i
+            cell(s, x0 + i * w, y, w, 36, v, fill=hl.get(b, "#fff"), size=14)
+    row(70, "R0L ← PDR5（SW2 のみ ON）", list("11111011"), {2: LYEL, 0: LBLUE})
+    s.circle(x0 + 5 * w + w / 2, 164, 22, fill=LORANGE, stroke=ORANGE, sw=2)
+    s.text(x0 + 5 * w + w / 2, 164, "C＝0", size=12, weight="bold")
+    arrow(s, x0 + 5 * w + w / 2, 108, x0 + 5 * w + w / 2, 140, color=ORANGE, w=2)
+    s.text(x0 + 5 * w + w / 2 + 30, 124, "BLD #2,R0L（読む）", size=12, anchor="start", color=ORANGE)
+    row(220, "BST #4,R0L のあと", list("11101011"), {4: LYEL, 0: LBLUE})
+    s.path(f"M{x0+5*w+w/2-22},164 C{x0+3*w+w/2},164 {x0+3*w+w/2},190 {x0+3*w+w/2},216", color=ORANGE, w=2, marker="ahO")
+    s.text(x0 + 3 * w + w / 2 - 10, 190, "BST #4（書く）", size=12, anchor="end", color=ORANGE)
+    s.text(500, 288, "bit4 ＝ SW2、bit0 ＝ SW0 のまま PDR6 へ → 押した SW の LED が点く（緑 ＝ SW2、橙 ＝ SW0）", size=13)
+    s.text(500, 312, "PDR6 で出力にしているのは bit4・bit0 だけなので、ほかのビットの値は端子に出ない", size=12, color=MUTED)
+    save(s, "h34_bld_bst.svg")
+
+
+def h35_sw04_flow():
+    s = SVG(1000, 440, "asm02_sw04 の流れ")
+    s.text(500, 26, "asm02_sw04：SW0 で点滅開始、SW2 で停止（SW2 は 1 周に 1 回だけ読む）", size=15, weight="bold")
+    s.box(40, 60, 200, 50, ["両 LED 消灯"], fill=LGRAY, stroke=MUTED, size=13)
+    arrow(s, 140, 112, 140, 136, w=2)
+    s.path("M140,138 L230,178 L140,218 L50,178 Z", fill=LYEL, color=ORANGE, w=1.8)
+    s.text(140, 172, "loop：SW0 ON？", size=12.5, weight="bold")
+    s.text(140, 190, "AND 01・CMP 00", size=11, color=MUTED)
+    s.path("M50,178 L20,178 L20,160", color=INK, w=1.6)
+    s.path("M20,160 L20,124 L38,124", color=INK, w=1.6, marker="ahK")
+    s.text(16, 200, "いいえ", size=11, anchor="start")
+    arrow(s, 232, 178, 300, 178, color=GREEN, w=2)
+    s.text(266, 166, "はい", size=11, color=GREEN)
+    steps = [("tenmetu：両 LED 点灯", LORANGE), ("timer（約 0.1 秒）", LGRAY), ("両 LED 消灯", LGRAY), ("timer（約 0.1 秒）", LGRAY)]
+    for k, (t, f) in enumerate(steps):
+        y = 60 + k * 64
+        s.box(302, y + 0, 220, 48, [t], fill=f, stroke=ORANGE if k == 0 else MUTED, size=13)
+        if k < 3:
+            arrow(s, 412, y + 50, 412, y + 62, w=1.8)
+    arrow(s, 412, 302, 412, 324, w=1.8)
+    s.path("M412,326 L502,366 L412,406 L322,366 Z", fill=LYEL, color=ORANGE, w=1.8)
+    s.text(412, 360, "SW2 ON？", size=12.5, weight="bold")
+    s.text(412, 378, "AND 04・CMP 00", size=11, color=MUTED)
+    s.path("M322,366 L282,366 L282,84 L298,84", color=ORANGE, w=1.8, marker="ahO")
+    s.text(276, 300, "いいえ（点滅を続ける）", size=11, anchor="end", color=ORANGE)
+    arrow(s, 504, 366, 600, 366, color=RED, w=2)
+    s.text(552, 354, "はい", size=11, color=RED)
+    s.box(602, 342, 200, 48, ["syoutou：両 LED 消灯"], fill=LRED, stroke=RED, size=13)
+    s.path("M802,366 L840,366 L840,40 L140,40 L140,58", color=RED, w=1.8, marker="ahR")
+    s.text(850, 200, "loop へ", size=12, anchor="start", color=RED)
+    s.rect(600, 80, 220, 160, fill=LRED, stroke=RED, sw=1, rx=8)
+    for i, t in enumerate(["注意", "SW2 を読むのは timer 2 回", "（約 0.2 秒）ごとに 1 回だけ", "→ 短い押下は見逃すことがある"]):
+        s.text(612, 104 + i * 26, t, size=12.5, anchor="start", weight="bold" if i == 0 else "normal")
+    save(s, "h35_sw04_flow.svg")
+
+
 ALL = [h01_mcu, h02_io_flow, h03_bus, h04_hw_sw, h05_cycle, h06_cpu_detail, h07_languages, h08_sizes, h09_memtypes,
        h10_regs, h11_ccr, h12_sfr, h13_memmap, h14_endian, h15_mem_vs_reg, h16_build, h17_addressing, h18_reg_change,
        h19_reset, h20_jmp_bra, h21_devflow, h22_steprun,
-       h23_io_port, h24_out_spec, h25_led_logic, h26_mmio, h27_pcr_pdr, h28_dec_loop, h29_stack, h30_state_calc, h31_blink_compare]
+       h23_io_port, h24_out_spec, h25_led_logic, h26_mmio, h27_pcr_pdr, h28_dec_loop, h29_stack, h30_state_calc, h31_blink_compare,
+       h32_pullup, h33_mask05, h34_bld_bst, h35_sw04_flow]
 
 if __name__ == "__main__":
     for f in ALL:

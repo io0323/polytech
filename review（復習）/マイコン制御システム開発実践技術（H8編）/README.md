@@ -18,6 +18,8 @@ H8/36064（H8/300H コア）を例に、マイコンの CPU・メモリ・I/O �
 | 7 | [マイコン周辺回路と I/O 制御](07_peripheral_io.md) | I/O ポート、電気的特性（VIH・VOH・VOL・IOH・IOL）、LED 出力回路と電流制限抵抗、正論理・負論理、メモリマップド I/O、PCR・PDR・PMR・PUCR、内蔵 LED と PDR6、WDT の停止、asm02_led01.asm |
 | 8 | [時間待ちとサブルーチン](08_timer_subroutine.md) | DEC と BNE の待ちループ、Z フラグ、分岐命令、JSR・BSR・RTS、スタックと SP、PUSH・POP（LIFO）、待ち時間の計算、スタックの確認、LED 点滅と実習問題 laba5・laba6 |
 | 9 | [LED 点滅プログラム](09_led_programs.md) | asm02_led02〜04.asm の想定ソース（asm02_led01.asm を踏襲した完全なソース）、1 行ずつの動き、スタックと SP の変化、laba5・laba6 の完成ソース |
+| 10 | [スイッチ入力と論理演算](10_switch_input.md) | 入力電圧（VIL・VIH）、プルアップ抵抗と負論理 SW、SW0・SW2 の割当て、PCR5、AND・OR・NOT とビットマスク、asm02_sw01.asm（BLD・BST） |
+| 11 | [条件分岐でスイッチを判定する](11_switch_branch.md) | CMP と Z フラグ、BEQ・BNE、asm02_sw02（押すと点灯）、asm02_sw03（2 個の SW で点灯・消灯）、asm02_sw04（点滅の開始・停止）と実習の解答 |
 
 このフォルダの中のノート：
 
@@ -44,6 +46,8 @@ H8/36064（H8/300H コア）を例に、マイコンの CPU・メモリ・I/O �
 | 時間待ちとサブルーチン | ループの回数、BEQ と BNE、PUSH と SP、POP の順番、待ち時間の計算、ブレークポイント | [第8章](08_timer_subroutine.md#確認問題) |
 | 実習問題 | laba5（0.5 秒点滅）、laba6（0.1 秒ごとに交互点灯） | [第8章 8-11](08_timer_subroutine.md#8-11-任意実習問題プログラム実習-2) |
 | LED 点滅プログラム | 高速点滅の見え方、ラベルの重複、待ち時間の変更、timer と SP、負論理の値 | [第9章](09_led_programs.md#確認問題) |
+| スイッチ入力と論理演算 | VIL・VIH、プルアップ、PCR5 の方向、AND・OR・NOT、マスク後の値、BLD・BST | [第10章](10_switch_input.md#確認問題) |
+| 条件分岐でスイッチを判定 | CMP と Z、BNE の分岐、状態の保持、比較値の入れ替え、timer の時間、押下の見逃し | [第11章](11_switch_branch.md#確認問題) |
 
 ---
 
@@ -75,6 +79,12 @@ H8/36064（H8/300H コア）を例に、マイコンの CPU・メモリ・I/O �
 | スタック | SP ＝ ER7、初期値 H'FF80。PUSH.W −2、PUSH.L −4。POP は逆順（LIFO） |
 | 待ち時間 | 12 MHz：1 ステート ≒ 0.0833 µs。dec.l＋nop＋bne ＝ 8 ステート。150000 回 ≒ 0.1 秒 |
 | サブルーチン | JSR：戻り番地を積む（SP −2）、RTS：取り出して戻る（SP ＋2） |
+| 入力の仕様 | VIL（L の最大電圧）・VIH（H の最小電圧）・IIL／IIH（漏れ電流）。入力を浮かせない |
+| 外付け SW | SW0 ＝ P50（bit0）、SW2 ＝ P52（bit2）、プルアップで負論理（押す ＝ 0）。PCR5 ＝ H'C0 で bit5〜0 入力 |
+| マスク | AND H'01：SW0、AND H'04：SW2、AND H'05：両方 → 05（OFF）・04（SW0）・01（SW2）・00（両方） |
+| 論理演算 | AND：ビットを残す、OR：ビットを 1 に、NOT：反転 |
+| CMP | レジスタ − 値でフラグだけ変える（値は変わらない）→ BEQ（等しい）・BNE（等しくない） |
+| BLD・BST | BLD #n：bit n → C、BST #n：C → bit n |
 
 ---
 
@@ -92,10 +102,12 @@ H8/36064（H8/300H コア）を例に、マイコンの CPU・メモリ・I/O �
 ├── 07_peripheral_io.md
 ├── 08_timer_subroutine.md
 ├── 09_led_programs.md
-├── src/             ← 想定ソース（asm02_led02〜04、laba5・laba6）
+├── 10_switch_input.md
+├── 11_switch_branch.md
+├── src/             ← ソース（asm02_led02〜04・laba5・laba6 の想定ソース、asm02_sw01〜04）
 ├── H8マイコン制御アセンブラ編〜HEW操作〜/  ← HEW・E8a の操作手順
 ├── 練習問題集/       ← 練習問題 42 問の解答・過程・フォロー
-├── images/          ← 図解（SVG、31点）
+├── images/          ← 図解（SVG、35点）
 └── tools/
     ├── svglib.py
     └── figs_h8.py   ← 図解の生成スクリプト

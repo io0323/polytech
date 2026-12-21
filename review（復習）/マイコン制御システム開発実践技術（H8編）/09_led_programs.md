@@ -1,6 +1,6 @@
 # 第9章　LED 点滅プログラム（asm02_led02〜04 の想定ソース）
 
-[← 前の章：時間待ちとサブルーチン](08_timer_subroutine.md) ｜ [目次](README.md)
+[← 前の章：時間待ちとサブルーチン](08_timer_subroutine.md) ｜ [目次](README.md) ｜ [次の章：スイッチ入力と論理演算 →](10_switch_input.md)
 
 〜 asm02_led01.asm を土台に、待ちなし → 待ちループ → サブルーチンと段階的に作る 〜
 
@@ -442,4 +442,4 @@ H'01 は bit4 ＝ 0（緑が点灯）、bit0 ＝ 1（橙が消灯）なので、
 
 ---
 
-[← 前の章：時間待ちとサブルーチン](08_timer_subroutine.md) ｜ [目次](README.md)
+[← 前の章：時間待ちとサブルーチン](08_timer_subroutine.md) ｜ [目次](README.md) ｜ [次の章：スイッチ入力と論理演算 →](10_switch_input.md)
