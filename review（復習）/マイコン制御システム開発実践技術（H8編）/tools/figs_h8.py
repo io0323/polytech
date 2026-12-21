@@ -1020,11 +1020,11 @@ def bb_resistor(s, xa, ya, xb, yb, label=None):
     s.line(xa, ya, xb, yb, color="#6b7280", w=2)
     if abs(xb - xa) > abs(yb - ya):
         s.rect(mx - 14, my - 6, 28, 12, fill="#e9c98f", stroke="#92400e", sw=1.5, rx=5)
-        for k, col in enumerate(("#8b4513", "#111", "#f97316", "#d4a017")):
+        for k, col in enumerate(("#facc15", "#7c3aed", "#dc2626", "#d4a017")):
             s.rect(mx - 9 + k * 5, my - 6, 2.5, 12, fill=col, stroke="none")
     else:
         s.rect(mx - 6, my - 14, 12, 28, fill="#e9c98f", stroke="#92400e", sw=1.5, rx=5)
-        for k, col in enumerate(("#8b4513", "#111", "#f97316", "#d4a017")):
+        for k, col in enumerate(("#facc15", "#7c3aed", "#dc2626", "#d4a017")):
             s.rect(mx - 6, my - 9 + k * 5, 12, 2.5, fill=col, stroke="none")
     s.circle(xa, ya, 3, fill="#9ca3af", stroke="#111", sw=1)
     s.circle(xb, yb, 3, fill="#9ca3af", stroke="#111", sw=1)
@@ -1168,7 +1168,7 @@ def h38_bb_sw_wiring():
     for c0, name, col, n in ((10, "SW0", YEL, 16), (22, "SW2", GREEN, 14)):
         tact_sw(s, bb, c0, name)
         bb.wire(s, c0, "a", c0, "T-", "#111827", w=3)
-        bb_resistor(s, bb.x(c0 + 2), bb.y("T+"), bb.x(c0 + 2), bb.y("b"), label="10 kΩ")
+        bb_resistor(s, bb.x(c0 + 2), bb.y("T+"), bb.x(c0 + 2), bb.y("b"), label="4.7 kΩ")
         jw(n, c0 + 2, "c", col, 40 if name == "SW0" else 52)
     # 凡例
     ly = 450
@@ -1179,7 +1179,7 @@ def h38_bb_sw_wiring():
         yy = ly + (k // 2) * 28
         s.line(xx, yy, xx + 34, yy, color=c, w=4)
         s.text(xx + 44, yy, t, size=12.5, anchor="start")
-    s.text(40, ly + 66, "抵抗：＋レール ↔ SW の信号側の列（プルアップ、例：10 kΩ ＝ 茶・黒・橙・金）。SW0：列 10（GND 側）・列 12（信号側）、SW2：列 22・列 24（列は一例）", size=12, anchor="start")
+    s.text(40, ly + 66, "抵抗：＋レール ↔ SW の信号側の列（プルアップ、4.7 kΩ ＝ 黄・紫・赤・金）。SW0：列 10（GND 側）・列 12（信号側）、SW2：列 22・列 24（列は一例）", size=12, anchor="start")
     s.text(40, ly + 92, "CN5 の向き（1 番ピンの位置）は基板のシルク表示で確認。図は 25・26 番を上にして描いた一例", size=12, anchor="start", color=MUTED)
     s.text(40, ly + 118, "配線は必ず給電を止めた状態で行い、テスターで確認してから給電する", size=12, anchor="start", color=RED, weight="bold")
     save(s, "h38_bb_sw_wiring.svg")
@@ -1336,7 +1336,7 @@ def h39_tester_continuity():
 def h40_tester_resistance():
     s = SVG(1000, 420, "テスター：抵抗の測定")
     s.text(500, 26, "テスターの使い方②　抵抗の測定（電源 OFF・回路から外して測る）", size=16, weight="bold")
-    com, vo = tester(s, 40, 70, "Ω", "10.0 kΩ")
+    com, vo = tester(s, 40, 70, "Ω", "4.70 kΩ")
     # 抵抗単体
     bb_resistor(s, 420, 160, 620, 160, label=None)
     s.text(520, 130, "プルアップ抵抗（単体）", size=13, weight="bold")
@@ -1344,7 +1344,7 @@ def h40_tester_resistance():
     probe(s, vo, (620, 160), RED, "赤", ctrl=(420, 400))
     s.rect(680, 70, 300, 290, fill=LGRAY, stroke=MUTED, sw=1, rx=10)
     rows = ["つまみを「Ω」へ", "抵抗の両足に赤・黒を当てる", "向き（赤・黒）は関係ない",
-            "表示が指定の値に近いか確認", "（例：10 kΩ なら 9.5〜10.5 kΩ 程度）", "指で両足を同時につままない",
+            "表示が指定の値に近いか確認", "（4.7 kΩ ±5 % なら 4.47〜4.94 kΩ）", "指で両足を同時につままない",
             "回路に挿したままだと別の経路の", "抵抗も一緒に測ってしまう"]
     for k, t in enumerate(rows):
         s.text(696, 100 + k * 32, t, size=12.5, anchor="start", color=MUTED if k in (4, 6, 7) else INK)
@@ -1379,13 +1379,70 @@ def h41_tester_voltage():
     save(s, "h41_tester_voltage.svg")
 
 
+def h44_color_code():
+    s = SVG(1100, 560, "抵抗のカラーコード（4.7 kΩ）")
+    s.text(550, 26, "抵抗のカラーコード：プルアップ抵抗 4.7 kΩ の読み方", size=16, weight="bold")
+    COL = [("黒", "#111111", 0), ("茶", "#8b4513", 1), ("赤", "#dc2626", 2), ("橙", "#f97316", 3), ("黄", "#facc15", 4),
+           ("緑", "#16a34a", 5), ("青", "#2563eb", 6), ("紫", "#7c3aed", 7), ("灰", "#9ca3af", 8), ("白", "#ffffff", 9)]
+    cmap = {n: c for n, c, _ in COL}
+    cmap["金"] = "#d4a017"
+
+    def body(x, y, bands, w=360, h=64):
+        s.line(x - 60, y, x + w + 30, y, color="#9ca3af", w=4)
+        s.rect(x, y - h / 2, w, h, fill="#e9c98f", stroke="#92400e", sw=2, rx=26)
+        xs = []
+        n = len(bands)
+        for k, b in enumerate(bands):
+            bx = x + 44 + k * 54 if k < n - 1 else x + w - 58
+            s.rect(bx, y - h / 2, 18, h, fill=cmap[b], stroke="#555" if b in ("白", "黄") else "none", sw=1)
+            xs.append(bx + 9)
+        return xs
+
+    # 4 本帯
+    s.text(40, 70, "4 本帯（炭素皮膜抵抗、誤差 ±5 %）", size=14, anchor="start", weight="bold")
+    xs = body(110, 130, ["黄", "紫", "赤", "金"])
+    labs = [("黄", "4", "1 桁目"), ("紫", "7", "2 桁目"), ("赤", "× 10²", "倍率"), ("金", "±5 %", "誤差")]
+    for x, (c, v, t) in zip(xs, labs):
+        s.line(x, 164, x, 184, color=MUTED, w=1.5)
+        s.text(x, 198, c, size=13, weight="bold")
+        s.text(x, 218, v, size=13, color=BLUE, weight="bold")
+        s.text(x, 238, t, size=10.5, color=MUTED)
+    s.text(560, 120, "4・7 × 100 ＝ 4700 Ω ＝ 4.7 kΩ", size=17, anchor="start", weight="bold", color=BLUE)
+    s.text(560, 148, "誤差 ±5 % → 4.47〜4.94 kΩ ならよい", size=13, anchor="start")
+    # 5 本帯
+    s.text(40, 290, "5 本帯（金属皮膜抵抗、誤差 ±1 %）", size=14, anchor="start", weight="bold")
+    xs = body(110, 350, ["黄", "紫", "黒", "茶", "茶"])
+    labs = [("黄", "4", "1 桁目"), ("紫", "7", "2 桁目"), ("黒", "0", "3 桁目"), ("茶", "× 10¹", "倍率"), ("茶", "±1 %", "誤差")]
+    for x, (c, v, t) in zip(xs, labs):
+        s.line(x, 384, x, 404, color=MUTED, w=1.5)
+        s.text(x, 418, c, size=13, weight="bold")
+        s.text(x, 438, v, size=13, color=BLUE, weight="bold")
+        s.text(x, 458, t, size=10.5, color=MUTED)
+    s.text(560, 340, "4・7・0 × 10 ＝ 4700 Ω ＝ 4.7 kΩ", size=17, anchor="start", weight="bold", color=BLUE)
+    s.text(560, 368, "誤差 ±1 % → 4.65〜4.75 kΩ ならよい", size=13, anchor="start")
+    # 色と数字の表
+    s.text(560, 205, "色と数字", size=13, anchor="start", weight="bold")
+    for k, (n, c, v) in enumerate(COL):
+        x = 560 + k * 52
+        s.rect(x, 218, 44, 26, fill=c, stroke="#555", sw=1, rx=3)
+        s.text(x + 22, 231, n, size=12, color="#fff" if v in (0, 1, 2, 5, 6, 7) else INK, weight="bold")
+        s.text(x + 22, 258, str(v), size=13, weight="bold")
+    s.rect(560, 270, 44, 0.1, fill="none", stroke="none")
+    s.text(560, 290 - 4, "", size=1)
+    # 注意
+    s.rect(40, 482, 1020, 64, fill=LYEL, stroke=ORANGE, sw=1.5, rx=8)
+    s.text(56, 502, "読む向き：誤差の帯（金・茶など）は片側に離れて付いている → その帯を右にして左から読む", size=12.5, anchor="start")
+    s.text(56, 526, "黄と橙、赤と茶は見分けにくい。迷ったらテスターの Ω で測る（4.7 kΩ と 47 kΩ・470 Ω の取り違えに注意：倍率の帯が赤か橙か茶か）", size=12.5, anchor="start")
+    save(s, "h44_color_code.svg")
+
+
 ALL = [h01_mcu, h02_io_flow, h03_bus, h04_hw_sw, h05_cycle, h06_cpu_detail, h07_languages, h08_sizes, h09_memtypes,
        h10_regs, h11_ccr, h12_sfr, h13_memmap, h14_endian, h15_mem_vs_reg, h16_build, h17_addressing, h18_reg_change,
        h19_reset, h20_jmp_bra, h21_devflow, h22_steprun,
        h23_io_port, h24_out_spec, h25_led_logic, h26_mmio, h27_pcr_pdr, h28_dec_loop, h29_stack, h30_state_calc, h31_blink_compare,
        h32_pullup, h33_mask05, h34_bld_bst, h35_sw04_flow,
        h36_bb_overview, h37_bb_tactsw, h38_bb_sw_wiring, h39_tester_continuity, h40_tester_resistance, h41_tester_voltage,
-       h42_cn5_map, h43_led_wiring]
+       h42_cn5_map, h43_led_wiring, h44_color_code]
 
 if __name__ == "__main__":
     for f in ALL:
