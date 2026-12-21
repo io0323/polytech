@@ -1436,13 +1436,231 @@ def h44_color_code():
     save(s, "h44_color_code.svg")
 
 
+def h45_system():
+    s = SVG(1200, 520, "H8 とブレッドボードの接続（全体）")
+    s.text(600, 26, "全体の接続：パソコン → E8a → H8 基板（CPU ボード＋拡張基板）→ CN5 → ブレッドボード", size=16, weight="bold")
+    # PC
+    s.rect(20, 80, 150, 100, fill=LGRAY, stroke=INK, sw=2, rx=8)
+    s.rect(34, 92, 122, 64, fill="#bfdbfe", stroke=BLUE, sw=1.5)
+    s.text(95, 124, "HEW", size=14, weight="bold", color=BLUE)
+    s.text(95, 196, "パソコン", size=13, weight="bold")
+    # E8a
+    s.rect(230, 96, 130, 70, fill="#e5e7eb", stroke=INK, sw=2, rx=8)
+    s.text(295, 124, "E8a", size=15, weight="bold")
+    s.circle(340, 108, 5, fill=GREEN, stroke="none")
+    s.text(295, 148, "エミュレータ", size=11, color=MUTED)
+    s.path("M170,130 L230,130", color=INK, w=4)
+    s.text(200, 118, "USB", size=11, weight="bold")
+    s.text(200, 152, "③ 最後", size=10.5, color=RED)
+    # 基板
+    s.rect(430, 60, 330, 330, fill="#065f46", stroke=INK, sw=2, rx=10)
+    s.text(595, 82, "CPU ボード VS-WRC003LV（下）", size=12.5, color="#fff", weight="bold")
+    s.rect(450, 96, 290, 120, fill="#166534", stroke="#bbf7d0", sw=1.5, rx=6, dash="6,4")
+    s.text(595, 116, "拡張基板 VS-WRC004LV（上に重ねる）", size=12, color="#dcfce7", weight="bold")
+    s.rect(470, 132, 80, 34, fill="#111827", stroke="#fff", sw=1.5, rx=3)
+    s.text(510, 149, "14 ピン", size=11, color="#fff")
+    s.path("M360,140 C400,140 420,149 470,149", color="#6b7280", w=6)
+    s.text(392, 190, "② 14 ピン", size=10.5, color=INK, weight="bold")
+    s.rect(580, 230, 70, 46, fill="#374151", stroke="#fff", sw=1.5, rx=4)
+    s.text(615, 246, "H8/", size=10, color="#fff")
+    s.text(615, 262, "36064", size=10, color="#fff")
+    # 内蔵 LED
+    for k, (c, t) in enumerate((("#f97316", "橙 P60"), ("#22c55e", "緑 P64"))):
+        s.circle(480 + k * 50, 300, 9, fill=c, stroke="#fff", sw=1.5)
+        s.text(480 + k * 50, 322, t, size=10, color="#fff")
+    s.text(505, 344, "内蔵 LED（負論理）", size=10.5, color="#dcfce7")
+    # CN5
+    s.rect(690, 220, 40, 150, fill="#111827", stroke="#fff", sw=1.5, rx=3)
+    for k in range(6):
+        s.rect(697, 230 + k * 23, 10, 10, fill="#d1d5db", stroke="none")
+        s.rect(713, 230 + k * 23, 10, 10, fill="#d1d5db", stroke="none")
+    s.text(710, 384, "CN5", size=12, color="#fff", weight="bold")
+    # ジャンパ線
+    YEL = "#eab308"
+    cols = [(RED, "25 +3V3"), ("#111827", "26 GND"), (YEL, "16 P50"), (GREEN, "14 P52")]
+    for k, (c, t) in enumerate(cols):
+        y1 = 240 + k * 30
+        y2 = 140 + k * 42
+        d = f"M723,{y1} C800,{y1} 800,{y2} 860,{y2}"
+        s.path(d, color="#fff", w=8); s.path(d, color=c, w=4)
+        s.text(852, y2 - 10, t, size=10.5, color=c if c != "#111827" else INK, weight="bold", anchor="end")
+    # ブレッドボード
+    bb = BB(860, 70, p=11, cols=28)
+    bb.draw(s, labels=False)
+    s.text(1020, 400, "ブレッドボード EIC-102B", size=12.5, weight="bold")
+    s.text(1020, 420, "SW0・SW2・4.7 kΩ × 2", size=11, color=MUTED)
+    # 電源の流れ
+    s.rect(20, 440, 1160, 64, fill=LYEL, stroke=ORANGE, sw=1.5, rx=8)
+    s.text(36, 462, "電源の流れ：パソコン（USB）→ E8a → 14 ピンケーブル → 基板（3.3 V、最大 300 mA）→ CN5 の 25 番 → ブレッドボードの＋レール", size=12.5, anchor="start")
+    s.text(36, 488, "つなぐ順：① 基板を組む・ブレッドボードを配線 → ② 14 ピンケーブル → ③ USB（最後）。外すときは USB が最初", size=12.5, anchor="start", weight="bold")
+    save(s, "h45_system.svg")
+
+
+def h46_schematic():
+    s = SVG(1200, 560, "回路図：H8 とブレッドボードの回路")
+    s.text(600, 26, "回路図：どこまでが基板で、どこからがブレッドボードか", size=16, weight="bold")
+    # 領域
+    s.rect(20, 50, 520, 460, fill="#f0fdf4", stroke=GREEN, sw=1.5, rx=10, dash="8,5")
+    s.text(280, 72, "H8 基板（CPU ボード）の中", size=13.5, weight="bold", color=GREEN)
+    s.rect(640, 50, 540, 460, fill="#fffbeb", stroke=ORANGE, sw=1.5, rx=10, dash="8,5")
+    s.text(910, 72, "ブレッドボードに組む回路", size=13.5, weight="bold", color=ORANGE)
+    # マイコン
+    s.rect(180, 120, 170, 300, fill="#374151", stroke=INK, sw=2, rx=6)
+    s.text(265, 140, "H8/36064", size=13, color="#fff", weight="bold")
+    pins_r = [("P50", 190), ("P52", 280)]
+    for t, y in pins_r:
+        s.line(350, y, 380, y, w=2.5)
+        s.text(340, y, t, size=12, anchor="end", color="#fff", weight="bold")
+        s.text(358, y - 10, "入力", size=9.5, anchor="start", color=MUTED)
+    pins_l = [("P60", 200, "#f97316", "橙"), ("P64", 330, "#22c55e", "緑")]
+    for t, y, c, n in pins_l:
+        s.line(150, y, 180, y, w=2.5)
+        s.text(190, y, t, size=12, anchor="start", color="#fff", weight="bold")
+        # LED（負論理）：+3V3 → R → LED → 端子
+        s.line(70, y - 60, 70, y - 48, w=2)
+        s.text(70, y - 68, "+3V3", size=10.5, weight="bold", color=RED)
+        s.resistor(70, y - 30, vertical=True, length=36)
+        s.line(70, y - 12, 70, y - 6, w=2)
+        s.poly([(58, y - 6), (82, y - 6), (70, y + 10)], fill=c, color=INK, w=1.5, close=True)
+        s.line(58, y + 10, 82, y + 10, w=2)
+        s.line(70, y + 10, 70, y + 26, w=2)
+        s.line(70, y + 26, 150, y + 26, w=2)
+        s.line(150, y + 26, 150, y, w=2)
+        s.text(100, y - 2, f"LED（{n}）", size=10.5, anchor="start")
+    s.text(100, 450, "内蔵 LED と抵抗は基板上にある（配線不要）", size=11, color=MUTED, anchor="start")
+    # CN5（境界）
+    s.rect(560, 100, 60, 360, fill="#111827", stroke=INK, sw=2, rx=4)
+    s.text(590, 92, "CN5", size=13, weight="bold")
+    cn = [(25, "+3V3", 130, RED), (16, "P50", 190, "#eab308"), (14, "P52", 280, GREEN), (26, "GND", 430, "#111827")]
+    for n, t, y, c in cn:
+        s.rect(582, y - 7, 16, 14, fill="#d1d5db", stroke="#fff", sw=1)
+        s.text(574, y - 14, f"{n}", size=10, color="#fff", anchor="end", weight="bold")
+    s.line(380, 190, 582, 190, w=2.5); s.line(380, 280, 582, 280, w=2.5)
+    s.line(450, 130, 582, 130, color=RED, w=2.5); s.text(450, 120, "基板の +3V3", size=10.5, anchor="start", color=RED)
+    s.line(470, 430, 582, 430, w=2.5); s.line(470, 430, 470, 446, w=2.5); s.gnd(470, 446)
+    # ブレッドボード側
+    YEL = "#eab308"
+    s.line(598, 130, 1100, 130, color=RED, w=3)
+    s.text(1110, 130, "＋レール", size=11.5, anchor="start", color=RED, weight="bold")
+    s.line(598, 430, 1100, 430, color="#111827", w=3)
+    s.text(1110, 430, "−レール", size=11.5, anchor="start", weight="bold")
+    for k, (name, y, c, xr) in enumerate((("SW0", 190, YEL, 760), ("SW2", 280, GREEN, 960))):
+        s.line(598, y, xr, y, color=c, w=3)
+        s.dot(xr, y, r=5, color=c)
+        # プルアップ
+        s.line(xr, 130, xr, 140, w=2)
+        s.resistor(xr, 162, vertical=True, length=44)
+        s.text(xr + 18, 158, "4.7 kΩ", size=11.5, anchor="start", weight="bold")
+        s.text(xr + 18, 174, "黄紫赤金", size=10, anchor="start", color=MUTED)
+        s.line(xr, 184, xr, y, w=2)
+        # SW
+        s.line(xr, y, xr, 340, w=2)
+        s.line(xr, 340, xr + 18, 372, w=2.5)
+        s.circle(xr, 340, 3, fill=INK); s.circle(xr, 376, 3, fill=INK)
+        s.text(xr + 24, 360, name, size=12, anchor="start", weight="bold")
+        s.line(xr, 376, xr, 430, w=2)
+        s.dot(xr, 430)
+        s.text(xr - 10, y + 16, "信号側の列", size=10, anchor="end", color=c)
+        s.text(xr - 10, 400, "GND 側の列", size=10, anchor="end", color=MUTED)
+    s.text(600, 540, "外付けするのはプルアップ抵抗とスイッチだけ。LED は基板内蔵のものを使う（asm02_sw01〜04）", size=12.5, weight="bold")
+    save(s, "h46_schematic.svg")
+
+
+def h47_steps():
+    s = SVG(1200, 800, "配線の手順（6 ステップ）")
+    s.text(600, 26, "ブレッドボードの配線手順（給電を止めた状態で ① → ⑥）", size=16, weight="bold")
+    YEL = "#eab308"
+    steps = ["① タクトスイッチを溝をまたいで挿す", "② SW の GND 側の列 → −レール",
+             "③ 4.7 kΩ：＋レール → 信号側の列", "④ テスターで確認（電源 OFF）",
+             "⑤ 電源線：25 番 → ＋、26 番 → −", "⑥ 信号線：16 番 → SW0、14 番 → SW2"]
+    notes = ["SW0：列 6・8、SW2：列 16・18（一例）", "黒の短いジャンパ線 2 本",
+             "色：黄・紫・赤・金。足は折り曲げて挿す", "導通：押したときだけ鳴る／Ω：4.47〜4.94 kΩ",
+             "赤 ＝ +3V3、黒 ＝ GND。23 番（+5V）は不可", "黄 ＝ P50、緑 ＝ P52 → 見直してから給電"]
+    for i in range(6):
+        ox, oy = 20 + (i % 3) * 395, 50 + (i // 3) * 375
+        s.rect(ox, oy, 380, 360, fill=LGRAY, stroke=MUTED, sw=1, rx=10)
+        s.text(ox + 14, oy + 22, steps[i], size=13, anchor="start", weight="bold")
+        bb = BB(ox + 30, oy + 40, p=11, cols=24)
+        bb.draw(s, numbers=(1, 5, 10, 15, 20))
+        if i >= 0:
+            tact_sw(s, bb, 6, "SW0"); tact_sw(s, bb, 16, "SW2")
+        if i >= 1:
+            bb.wire(s, 6, "a", 6, "T-", "#111827", w=2.5)
+            bb.wire(s, 16, "a", 16, "T-", "#111827", w=2.5)
+        if i >= 2:
+            bb_resistor(s, bb.x(8), bb.y("T+"), bb.x(8), bb.y("b"))
+            bb_resistor(s, bb.x(18), bb.y("T+"), bb.x(18), bb.y("b"))
+        if i == 3:
+            for (c, col) in ((6, "#111"), (8, RED)):
+                s.line(bb.x(c), bb.y("c"), bb.x(c) + (-30 if c == 6 else 30), bb.y("c") + 150, color=col, w=3)
+                s.rect(bb.x(c) - 3, bb.y("c"), 6, 16, fill=col, stroke="#111", sw=1)
+            s.text(ox + 190, oy + 300, "テスターの棒を SW0 の両側の列へ", size=11, color=MUTED)
+        if i >= 4:
+            ly = oy + 280
+            for k, (c, r, col, t) in enumerate(((2, "T+", RED, "CN5 25 番"), (3, "T-", "#111827", "CN5 26 番"))):
+                x2, y2 = bb.x(c), bb.y(r)
+                tx = ox + 40 + k * 90
+                d = f"M{x2},{y2} C{x2 - 30},{y2 + 80} {tx},{ly - 60} {tx},{ly}"
+                s.path(d, color="#fff", w=7); s.path(d, color=col, w=3.5)
+                s.circle(x2, y2, 3, fill=col, stroke="#111", sw=1)
+                s.text(tx, ly + 14, t, size=10.5, weight="bold", color=col)
+        if i >= 5:
+            ly = oy + 280
+            for k, (c, col, t) in enumerate(((8, YEL, "CN5 16 番"), (18, GREEN, "CN5 14 番"))):
+                x2, y2 = bb.x(c), bb.y("c")
+                tx = ox + 230 + k * 90
+                d = f"M{x2},{y2} C{x2 + 40},{y2 + 40} {tx},{ly - 80} {tx},{ly}"
+                s.path(d, color="#fff", w=7); s.path(d, color=col, w=3.5)
+                s.circle(x2, y2, 3, fill=col, stroke="#111", sw=1)
+                s.text(tx, ly + 14, t, size=10.5, weight="bold", color=col if col != YEL else "#a16207")
+        s.text(ox + 190, oy + 338, notes[i], size=11.5, color=RED if i in (4,) else INK)
+    save(s, "h47_steps.svg")
+
+
+def h48_vih_vil():
+    s = SVG(1100, 430, "入力電圧の判定：VIH と VIL")
+    s.text(550, 26, "Vcc ＝ 3.3 V の入力端子：H は 2.64 V 以上、L は 0.66 V 以下", size=16, weight="bold")
+    x0, x1, y0, h = 120, 960, 120, 70
+    def X(v):
+        return x0 + (x1 - x0) * v / 3.6
+    s.rect(X(0), y0, X(0.66) - X(0), h, fill=LBLUE, stroke=BLUE, sw=2)
+    s.rect(X(0.66), y0, X(2.64) - X(0.66), h, fill="#f3f4f6", stroke=MUTED, sw=2, dash="6,4")
+    s.rect(X(2.64), y0, X(3.6) - X(2.64), h, fill=LRED, stroke=RED, sw=2)
+    s.text((X(0) + X(0.66)) / 2, y0 + 28, "L（0）", size=16, weight="bold", color=BLUE)
+    s.text((X(0) + X(0.66)) / 2, y0 + 52, "0〜0.66 V", size=12, color=BLUE)
+    s.text((X(0.66) + X(2.64)) / 2, y0 + 28, "H とも L とも決まらない（不定）", size=15, weight="bold", color=MUTED)
+    s.text((X(0.66) + X(2.64)) / 2, y0 + 52, "0.66〜2.64 V：この範囲の電圧を入れない", size=12, color=MUTED)
+    s.text((X(2.64) + X(3.6)) / 2, y0 + 28, "H（1）", size=16, weight="bold", color=RED)
+    s.text((X(2.64) + X(3.6)) / 2, y0 + 52, "2.64〜3.6 V", size=12, color=RED)
+    for v, t, c in ((0, "0 V", INK), (0.66, "VIL（最大）＝ 3.3 × 0.2 ＝ 0.66 V", BLUE), (2.64, "VIH（最小）＝ 3.3 × 0.8 ＝ 2.64 V", RED),
+                    (3.3, "Vcc 3.3 V", INK), (3.6, "Vcc ＋ 0.3 ＝ 3.6 V（上限）", ORANGE)):
+        s.line(X(v), y0 - 8, X(v), y0 + h + 10, color=c, w=2)
+        if v in (0.66, 3.3):
+            s.text(X(v), y0 + h + 28, t, size=12, color=c, weight="bold")
+        elif v == 0:
+            s.text(X(v), y0 + h + 28, t, size=12, color=c)
+        else:
+            s.text(X(v), y0 - 18, t, size=12, color=c, weight="bold")
+    # SW 回路での実際の電圧
+    s.rect(60, 260, 980, 150, fill="#fff", stroke=MUTED, sw=1, rx=10)
+    s.text(80, 284, "プルアップ 4.7 kΩ の SW 回路では", size=14, anchor="start", weight="bold")
+    for k, (name, v, txt, c) in enumerate((("SW を押している", 0.0, "≒ 0 V（GND に直結）→ 0.66 V 以下なので確実に L", BLUE),
+                                          ("SW を離している", 3.3, "≒ 3.3 V（漏れ電流 × 4.7 kΩ の電圧降下はごくわずか）→ 2.64 V 以上なので確実に H", RED))):
+        y = 318 + k * 40
+        s.text(80, y, name, size=13, anchor="start", weight="bold", color=c)
+        s.text(240, y, txt, size=12.5, anchor="start")
+    s.text(80, 396, "抵抗がない（フローティング）と、電圧が不定の範囲をさまよい、H と L がでたらめに読める", size=12, anchor="start", color=MUTED)
+    save(s, "h48_vih_vil.svg")
+
+
 ALL = [h01_mcu, h02_io_flow, h03_bus, h04_hw_sw, h05_cycle, h06_cpu_detail, h07_languages, h08_sizes, h09_memtypes,
        h10_regs, h11_ccr, h12_sfr, h13_memmap, h14_endian, h15_mem_vs_reg, h16_build, h17_addressing, h18_reg_change,
        h19_reset, h20_jmp_bra, h21_devflow, h22_steprun,
        h23_io_port, h24_out_spec, h25_led_logic, h26_mmio, h27_pcr_pdr, h28_dec_loop, h29_stack, h30_state_calc, h31_blink_compare,
        h32_pullup, h33_mask05, h34_bld_bst, h35_sw04_flow,
        h36_bb_overview, h37_bb_tactsw, h38_bb_sw_wiring, h39_tester_continuity, h40_tester_resistance, h41_tester_voltage,
-       h42_cn5_map, h43_led_wiring, h44_color_code]
+       h42_cn5_map, h43_led_wiring, h44_color_code,
+       h45_system, h46_schematic, h47_steps, h48_vih_vil]
 
 if __name__ == "__main__":
     for f in ALL:
