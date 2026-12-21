@@ -1190,10 +1190,10 @@ def h42_cn5_map():
     s.text(500, 26, "CN5（26 ピンコネクタ）の端子と、テキスト③で使うピン", size=16, weight="bold")
     s.rect(330, 46, 340, 400, fill="#1f2937", stroke=INK, sw=2, rx=10)
     YEL = "#eab308"
-    header26(s, 478, 84, p=26, hl={25: RED, 26: "#9ca3af", 16: YEL, 14: GREEN, 12: PURPLE, 23: "#f87171", 24: "#f87171"})
+    header26(s, 478, 84, p=26, hl={25: RED, 26: "#9ca3af", 16: YEL, 14: GREEN, 23: "#f87171", 24: "#f87171"})
     rows = [(RED, "25 番 +3V3", "外付け回路の電源（＋レール）"), ("#6b7280", "26 番 GND", "−レール（0 V の基準）"),
             (YEL, "16 番 P50", "SW0（PDR5 の bit0）"), (GREEN, "14 番 P52", "SW2（PDR5 の bit2）"),
-            (PURPLE, "12 番 P54", "SW4（bit4）を使う場合")]
+            (INK, "信号は 16・14 番だけ", "左列の上から 6・7 段目")]
     for k, (c, a, b) in enumerate(rows):
         y = 90 + k * 58
         s.rect(20, y - 18, 290, 46, fill="#fff", stroke=c, sw=2, rx=8)
