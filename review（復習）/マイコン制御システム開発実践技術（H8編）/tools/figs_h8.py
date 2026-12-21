@@ -925,11 +925,341 @@ def h35_sw04_flow():
     save(s, "h35_sw04_flow.svg")
 
 
+# ================================================================ ブレッドボード（EIC-102B）・テスター
+class BB:
+    """EIC-102B（830 穴）の座標系。c ＝ 列 1〜63、r ＝ 'T+','T-','a'〜'j','B+','B-'"""
+    def __init__(self, x0, y0, p=15, cols=63):
+        self.x0, self.y0, self.p, self.cols = x0, y0, p, cols
+        ys, y = {}, y0 + 22
+        for r in ("T+", "T-"):
+            ys[r] = y; y += p
+        y += p * 0.9
+        for r in "abcde":
+            ys[r] = y; y += p
+        y += p * 1.1
+        for r in "fghij":
+            ys[r] = y; y += p
+        y += p * 0.9
+        for r in ("B+", "B-"):
+            ys[r] = y; y += p
+        self.ys, self.h = ys, y - y0 + 10
+        self.w = (cols - 1) * p + 70
+
+    def x(self, c):
+        return self.x0 + 40 + (c - 1) * self.p
+
+    def y(self, r):
+        return self.ys[r]
+
+    def rail_col(self, c):
+        return 2 <= c <= self.cols - 1 and (c - 2) % 6 != 5
+
+    def draw(self, s, labels=True, numbers=(1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60)):
+        p = self.p
+        s.rect(self.x0, self.y0, self.w, self.h, fill="#f8f7f2", stroke="#9ca3af", sw=1.5, rx=6)
+        # 中央の溝
+        gy = (self.y("e") + self.y("f")) / 2
+        s.rect(self.x0 + 6, gy - 4, self.w - 12, 8, fill="#e5e7eb", stroke="none")
+        # 電源レールの線
+        for r, col in (("T+", RED), ("T-", BLUE), ("B+", RED), ("B-", BLUE)):
+            yy = self.y(r) + (-p * 0.55 if r in ("T+", "B+") else p * 0.55)
+            s.line(self.x(2) - 4, yy, self.x(self.cols - 1) + 4, yy, color=col, w=1.5)
+            if labels:
+                s.text(self.x0 + 18, self.y(r), "+" if "+" in r else "−", size=13, color=col, weight="bold")
+                s.text(self.x0 + self.w - 18, self.y(r), "+" if "+" in r else "−", size=13, color=col, weight="bold")
+        for r in ("T+", "T-", "B+", "B-"):
+            for c in range(1, self.cols + 1):
+                if self.rail_col(c):
+                    s.rect(self.x(c) - 2.5, self.y(r) - 2.5, 5, 5, fill="#4b5563", stroke="none")
+        for r in "abcdefghij":
+            for c in range(1, self.cols + 1):
+                s.rect(self.x(c) - 2.5, self.y(r) - 2.5, 5, 5, fill="#4b5563", stroke="none")
+            if labels:
+                s.text(self.x0 + 18, self.y(r), r, size=10, color=MUTED)
+                s.text(self.x0 + self.w - 18, self.y(r), r, size=10, color=MUTED)
+        if labels:
+            for c in numbers:
+                if c <= self.cols:
+                    s.text(self.x(c), self.y("a") - p * 0.75, str(c), size=9, color=MUTED)
+                    s.text(self.x(c), self.y("j") + p * 0.75, str(c), size=9, color=MUTED)
+
+    def strip(self, s, c, half, color, op=0.28):
+        r1, r2 = ("a", "e") if half == "top" else ("f", "j")
+        s.rect(self.x(c) - 5, self.y(r1) - 6, 10, self.y(r2) - self.y(r1) + 12, fill=color, stroke=color, sw=1.5, rx=4)
+
+    def rail(self, s, r, color, c1=2, c2=None):
+        c2 = c2 or self.cols - 1
+        s.rect(self.x(c1) - 6, self.y(r) - 5, self.x(c2) - self.x(c1) + 12, 10, fill=color, stroke=color, sw=1.5, rx=4)
+
+    def wire(self, s, c1, r1, c2, r2, color, w=4, via=None):
+        x1, y1, x2, y2 = self.x(c1), self.y(r1), self.x(c2), self.y(r2)
+        if via:
+            d = f"M{x1},{y1} " + " ".join(f"L{a},{b}" for a, b in via) + f" L{x2},{y2}"
+        else:
+            d = f"M{x1},{y1} L{x2},{y2}"
+        s.path(d, color=color, w=w)
+        s.circle(x1, y1, 3.5, fill=color, stroke="#111", sw=1)
+        s.circle(x2, y2, 3.5, fill=color, stroke="#111", sw=1)
+
+
+def tact_sw(s, bb, c, label, color="#374151"):
+    """4 本足タクトスイッチを中央の溝にまたがせる（足：e c・e c+2・f c・f c+2）"""
+    x1, x2 = bb.x(c), bb.x(c + 2)
+    y1, y2 = bb.y("e"), bb.y("f")
+    s.rect(x1 - 7, y1 - 7, x2 - x1 + 14, y2 - y1 + 14, fill="#d1d5db", stroke=color, sw=2, rx=3)
+    s.circle((x1 + x2) / 2, (y1 + y2) / 2, 8, fill="#111827", stroke="#111827", sw=1)
+    for xx in (x1, x2):
+        for yy in (y1, y2):
+            s.circle(xx, yy, 3, fill="#9ca3af", stroke="#111", sw=1)
+    s.text((x1 + x2) / 2, y2 + 24, label, size=12, weight="bold")
+
+
+def bb_resistor(s, xa, ya, xb, yb, label=None):
+    """ブレッドボードに挿した抵抗（足 2 本＋本体）"""
+    mx, my = (xa + xb) / 2, (ya + yb) / 2
+    s.line(xa, ya, xb, yb, color="#6b7280", w=2)
+    if abs(xb - xa) > abs(yb - ya):
+        s.rect(mx - 14, my - 6, 28, 12, fill="#e9c98f", stroke="#92400e", sw=1.5, rx=5)
+        for k, col in enumerate(("#8b4513", "#111", "#f97316", "#d4a017")):
+            s.rect(mx - 9 + k * 5, my - 6, 2.5, 12, fill=col, stroke="none")
+    else:
+        s.rect(mx - 6, my - 14, 12, 28, fill="#e9c98f", stroke="#92400e", sw=1.5, rx=5)
+        for k, col in enumerate(("#8b4513", "#111", "#f97316", "#d4a017")):
+            s.rect(mx - 6, my - 9 + k * 5, 12, 2.5, fill=col, stroke="none")
+    s.circle(xa, ya, 3, fill="#9ca3af", stroke="#111", sw=1)
+    s.circle(xb, yb, 3, fill="#9ca3af", stroke="#111", sw=1)
+    if label:
+        s.text(mx + 12, my, label, size=11, anchor="start", weight="bold")
+
+
+def h36_bb_overview():
+    s = SVG(1100, 520, "ブレッドボード EIC-102B の構造")
+    s.text(550, 26, "ブレッドボード EIC-102B（830 穴）：穴の下でつながっている向き", size=16, weight="bold")
+    # 金属ベース板と端子
+    s.rect(40, 50, 1020, 390, fill="#374151", stroke="#111827", sw=2, rx=10)
+    for k, (col, t) in enumerate(((RED, "電源 ＋"), ("#111827", "GND"), ("#eab308", "予備"))):
+        cx = 110 + k * 70
+        s.circle(cx, 78, 13, fill=col, stroke="#e5e7eb", sw=2)
+        s.circle(cx, 78, 4, fill="#9ca3af", stroke="none")
+        s.text(cx, 104, t, size=11, color="#fff")
+    s.text(330, 80, "← 端子（バインディングポスト）3 個：外部電源をつなぐ", size=12, anchor="start", color="#fff")
+    bb = BB(60, 118, p=15)
+    bb.draw(s)
+    # 接続の例を色で示す
+    bb.rail(s, "T+", "rgba(220,38,38,0.25)")
+    bb.rail(s, "T-", "rgba(37,99,235,0.25)")
+    bb.strip(s, 8, "top", "rgba(22,163,74,0.30)")
+    bb.strip(s, 8, "bottom", "rgba(234,88,12,0.30)")
+    bb.strip(s, 40, "top", "rgba(22,163,74,0.30)")
+    # 説明（下）
+    y = 455
+    items = [("rgba(220,38,38,0.35)", "電源レール ＋：横 1 列が全部つながる（端から端まで）"),
+             ("rgba(37,99,235,0.35)", "電源レール −：同じく横 1 列が全部つながる"),
+             ("rgba(22,163,74,0.40)", "端子列：縦 5 穴（a〜e）が 1 組でつながる"),
+             ("rgba(234,88,12,0.40)", "f〜j も縦 5 穴で 1 組。中央の溝をまたいではつながらない")]
+    for k, (c, t) in enumerate(items):
+        xx = 60 + (k % 2) * 520
+        yy = y + (k // 2) * 28
+        s.rect(xx, yy - 8, 26, 16, fill=c, stroke="none", rx=3)
+        s.text(xx + 36, yy, t, size=12.5, anchor="start")
+    for c, t in ((8, "8 列の a〜e"), (40, "40 列の a〜e（8 列とは別）")):
+        s.rect(bb.x(c) + 10, bb.y("c") - 10, 11 * len(t) + 4, 20, fill="#fff", stroke=GREEN, sw=1, rx=4)
+        s.text(bb.x(c) + 16, bb.y("c"), t, size=11, anchor="start", color=GREEN, weight="bold")
+    s.rect(bb.x(8) + 10, bb.y("h") - 10, 100, 20, fill="#fff", stroke=ORANGE, sw=1, rx=4)
+    s.text(bb.x(8) + 16, bb.y("h"), "8 列の f〜j", size=11, anchor="start", color=ORANGE, weight="bold")
+    save(s, "h36_bb_overview.svg")
+
+
+def h37_bb_tactsw():
+    s = SVG(1000, 470, "タクトスイッチの足とブレッドボードへの挿し方")
+    s.text(500, 26, "4 本足タクトスイッチ：中央の溝をまたいで挿す", size=16, weight="bold")
+    # 左：内部のつながり
+    s.rect(30, 50, 400, 405, fill=LGRAY, stroke=MUTED, sw=1, rx=10)
+    s.text(230, 74, "スイッチの中のつながり", size=14, weight="bold")
+    x1, x2, y1, y2 = 140, 320, 120, 270
+    s.rect(x1 - 20, y1 - 20, x2 - x1 + 40, y2 - y1 + 40, fill="#d1d5db", stroke=INK, sw=2, rx=6)
+    s.circle((x1 + x2) / 2, (y1 + y2) / 2, 36, fill="#111827", stroke="#111827")
+    s.line(x1, y1, x1, y2, color=BLUE, w=5)
+    s.line(x2, y1, x2, y2, color=BLUE, w=5)
+    for xx in (x1, x2):
+        for yy in (y1, y2):
+            s.circle(xx, yy, 9, fill="#9ca3af", stroke=INK, sw=2)
+    s.text(x1 - 32, (y1 + y2) / 2, "A", size=15, weight="bold", color=BLUE)
+    s.text(x2 + 32, (y1 + y2) / 2, "B", size=15, weight="bold", color=BLUE)
+    s.line(x1 + 10, (y1 + y2) / 2, x2 - 10, (y1 + y2) / 2, color=RED, w=3, dash="6,4")
+    s.text(230, (y1 + y2) / 2 - 46, "押すと A ↔ B", size=12, color=RED, weight="bold")
+    s.text(230, 318, "青：いつもつながっている足の組", size=12, color=BLUE)
+    # 右：ブレッドボード上
+    s.rect(460, 50, 510, 405, fill=LGRAY, stroke=MUTED, sw=1, rx=10)
+    s.text(715, 74, "ブレッドボードに挿したところ", size=14, weight="bold")
+    bb = BB(478, 86, p=16, cols=25)
+    bb.draw(s, numbers=(1, 5, 10, 15, 20))
+    tact_sw(s, bb, 9, "SW")
+    bb.strip(s, 9, "top", "rgba(37,99,235,0.25)")
+    bb.strip(s, 11, "top", "rgba(220,38,38,0.25)")
+    s.text(bb.x(9) - 16, bb.y("c"), "A", size=13, anchor="end", color=BLUE, weight="bold")
+    s.text(bb.x(11) + 16, bb.y("c"), "B", size=13, anchor="start", color=RED, weight="bold")
+    s.text(715, 432, "上下（e と f）の足はつながっている組。押すと 9 列と 11 列がつながる", size=11.5, color=MUTED)
+    save(s, "h37_bb_tactsw.svg")
+
+
+def h38_bb_sw_wiring():
+    s = SVG(1150, 560, "SW0・SW2 のブレッドボード配線例")
+    s.text(575, 26, "外付け SW0・SW2（プルアップ・負論理）のブレッドボード配線例", size=16, weight="bold")
+    # CN5（CPU ボード側）
+    s.rect(30, 60, 190, 300, fill="#1f2937", stroke=INK, sw=2, rx=8)
+    s.text(125, 84, "CPU ボード CN5", size=13, color="#fff", weight="bold")
+    pins = [("Vcc（3.3 V）", 130, RED), ("P50（16 番）", 190, "#eab308"), ("P52（14 番）", 250, GREEN), ("GND", 310, "#111827")]
+    for t, y, col in pins:
+        s.rect(196, y - 7, 14, 14, fill="#d1d5db", stroke="#fff", sw=1.5)
+        s.text(186, y, t, size=12, anchor="end", color="#fff")
+    s.text(125, 344, "Vcc・GND のピン番号は実機で確認", size=10.5, color="#fca5a5")
+    bb = BB(300, 70, p=17, cols=40)
+    bb.draw(s, numbers=(1, 5, 10, 15, 20, 25, 30, 35, 40))
+    # 電源
+    bb.wire(s, 2, "T+", 2, "T+", RED)
+    s.path(f"M210,130 C250,130 250,{bb.y('T+')} {bb.x(2)},{bb.y('T+')}", color=RED, w=4)
+    s.path(f"M210,310 C260,310 262,{bb.y('T-')} {bb.x(3)},{bb.y('T-')}", color="#111827", w=4)
+    s.circle(bb.x(3), bb.y("T-"), 3.5, fill="#111827", stroke="#111", sw=1)
+    # SW0：列 10・12、SW2：列 22・24
+    for c0, name, col, cy in ((10, "SW0", "#eab308", 190), (22, "SW2", GREEN, 250)):
+        tact_sw(s, bb, c0, name)
+        # 左足の列 → GND レール
+        bb.wire(s, c0, "a", c0, "T-", "#111827", w=3)
+        # 抵抗：＋レール → 右足の列 a
+        bb_resistor(s, bb.x(c0 + 2), bb.y("T+"), bb.x(c0 + 2), bb.y("b"), label="R")
+        # 信号線：右足の列 c → CN5
+        xs, ys_ = bb.x(c0 + 2), bb.y("c")
+        dd = f"M{xs},{ys_} L{xs + 34},{ys_} L{xs + 34},{bb.y('j') + 46} L250,{bb.y('j') + 46 + (0 if name=='SW0' else 16)} L250,{cy} L210,{cy}"
+        s.path(dd, color="#fff", w=8)
+        s.path(f"M{xs},{ys_} L{xs + 34},{ys_} L{xs + 34},{bb.y('j') + 46} L250,{bb.y('j') + 46 + (0 if name=='SW0' else 16)} L250,{cy} L210,{cy}",
+               color=col, w=4)
+        s.circle(xs, ys_, 3.5, fill=col, stroke="#111", sw=1)
+    s.text(bb.x(13), bb.y("B-") + 34, "", size=11)
+    # 凡例
+    ly = 420
+    leg = [(RED, "赤：Vcc（3.3 V）→ ＋レール"), ("#111827", "黒：GND → −レール、SW の片側 → −レール"),
+           ("#eab308", "黄：SW0 の信号 → P50"), (GREEN, "緑：SW2 の信号 → P52")]
+    for k, (c, t) in enumerate(leg):
+        xx = 40 + (k % 2) * 540
+        yy = ly + 34 + (k // 2) * 28
+        s.line(xx, yy, xx + 34, yy, color=c, w=4)
+        s.text(xx + 44, yy, t, size=12.5, anchor="start")
+    s.text(40, ly + 100, "R：プルアップ抵抗（＋レールと SW の信号側の列の間）。抵抗値は指定の値を使う", size=12.5, anchor="start")
+    s.text(40, ly + 126, "SW0：列 10（GND 側）・列 12（信号側）、SW2：列 22（GND 側）・列 24（信号側）。列の番号は一例", size=12.5, anchor="start", color=MUTED)
+    save(s, "h38_bb_sw_wiring.svg")
+
+
+def tester(s, x, y, mode, display, scale=1.0):
+    """デジタルテスター（本体・表示・つまみ・端子）。返り値：COM・VΩ 端子の座標"""
+    w, h = 190, 300
+    s.rect(x, y, w, h, fill="#facc15", stroke="#a16207", sw=2.5, rx=16)
+    s.rect(x + 14, y + 14, w - 28, h - 28, fill="#374151", stroke="none", rx=10)
+    s.rect(x + 28, y + 28, w - 56, 56, fill="#d9f99d", stroke="#4d7c0f", sw=2, rx=4)
+    mono(s, x + w / 2, y + 58, display, size=22, weight="bold", color="#1a2e05")
+    cx, cy = x + w / 2, y + 160
+    s.circle(cx, cy, 40, fill="#111827", stroke="#9ca3af", sw=2)
+    pos = {"OFF": -90, "DCV": -40, "ACV": 0, "Ω": 40, "導通": 90, "A": 140}
+    import math
+    for t, a in pos.items():
+        r = math.radians(a - 90)
+        tx, ty = cx + 58 * math.cos(r), cy + 58 * math.sin(r)
+        s.text(tx, ty, t, size=10.5, color="#fde047" if t == mode else "#e5e7eb", weight="bold" if t == mode else "normal")
+    r = math.radians(pos[mode] - 90)
+    s.line(cx, cy, cx + 34 * math.cos(r), cy + 34 * math.sin(r), color="#fde047", w=5)
+    com = (x + 60, y + 258)
+    vo = (x + 130, y + 258)
+    for (px, py), t, c in ((com, "COM", "#111"), (vo, "VΩ", RED)):
+        s.circle(px, py, 11, fill=c, stroke="#e5e7eb", sw=2)
+        s.text(px, py - 22, t, size=10, color="#fff", weight="bold")
+    return com, vo
+
+
+def probe(s, start, end, color, label=None, ctrl=None):
+    (x1, y1), (x2, y2) = start, end
+    c = ctrl or ((x1 + x2) / 2, max(y1, y2) + 60)
+    s.path(f"M{x1},{y1} Q{c[0]},{c[1]} {x2},{y2 + 26}", color=color, w=3.5)
+    s.rect(x2 - 5, y2 + 6, 10, 26, fill=color, stroke="#111", sw=1, rx=3)
+    s.line(x2, y2 + 6, x2, y2, color="#9ca3af", w=2.5)
+    if label:
+        s.text(x2 + 10, y2 + 22, label, size=11, anchor="start", color=color, weight="bold")
+
+
+def h39_tester_continuity():
+    s = SVG(1100, 480, "テスター：導通チェック")
+    s.text(550, 26, "テスターの使い方①　導通チェック（電源 OFF）：配線とスイッチを確かめる", size=16, weight="bold")
+    com, vo = tester(s, 40, 70, "導通", "ピッ 0Ω")
+    bb = BB(300, 80, p=18, cols=26)
+    bb.draw(s, numbers=(1, 5, 10, 15, 20, 25))
+    tact_sw(s, bb, 10, "SW0")
+    bb.wire(s, 10, "a", 10, "T-", "#111827", w=3)
+    probe(s, com, (bb.x(10), bb.y("c")), "#111", "黒", ctrl=(260, 420))
+    probe(s, vo, (bb.x(12), bb.y("c")), RED, "赤", ctrl=(330, 440))
+    s.rect(820, 70, 260, 250, fill=LGRAY, stroke=MUTED, sw=1, rx=10)
+    rows = ["つまみを「導通」（ブザー記号）", "赤・黒の棒を SW の両側の列へ",
+            "押していない → 鳴らない", "押している → ピッと鳴る（≒ 0 Ω）",
+            "鳴りっぱなし → 向きが 90° 違う", "ジャンパ線も両端を当てて確認"]
+    for k, t in enumerate(rows):
+        s.text(836, 100 + k * 36, f"{k+1}. {t}", size=12.5, anchor="start", weight="bold" if k in (2, 3) else "normal",
+               color=RED if k == 4 else INK)
+    s.rect(300, 400, 780, 60, fill=LRED, stroke=RED, sw=1.5, rx=8)
+    s.text(690, 420, "導通・抵抗の測定は必ず電源を切った状態で行う", size=13.5, weight="bold", color=RED)
+    s.text(690, 444, "電圧がかかった回路で測ると、正しく測れないうえにテスターを傷めることがある", size=12, color=RED)
+    save(s, "h39_tester_continuity.svg")
+
+
+def h40_tester_resistance():
+    s = SVG(1000, 420, "テスター：抵抗の測定")
+    s.text(500, 26, "テスターの使い方②　抵抗の測定（電源 OFF・回路から外して測る）", size=16, weight="bold")
+    com, vo = tester(s, 40, 70, "Ω", "10.0 kΩ")
+    # 抵抗単体
+    bb_resistor(s, 420, 160, 620, 160, label=None)
+    s.text(520, 130, "プルアップ抵抗（単体）", size=13, weight="bold")
+    probe(s, com, (420, 160), "#111", "黒", ctrl=(300, 380))
+    probe(s, vo, (620, 160), RED, "赤", ctrl=(420, 400))
+    s.rect(680, 70, 300, 290, fill=LGRAY, stroke=MUTED, sw=1, rx=10)
+    rows = ["つまみを「Ω」へ", "抵抗の両足に赤・黒を当てる", "向き（赤・黒）は関係ない",
+            "表示が指定の値に近いか確認", "（例：10 kΩ なら 9.5〜10.5 kΩ 程度）", "指で両足を同時につままない",
+            "回路に挿したままだと別の経路の", "抵抗も一緒に測ってしまう"]
+    for k, t in enumerate(rows):
+        s.text(696, 100 + k * 32, t, size=12.5, anchor="start", color=MUTED if k in (4, 6, 7) else INK)
+    s.text(500, 400, "色帯（カラーコード）を読むのと合わせて確認すると、取り違えを防げる", size=12.5, color=MUTED)
+    save(s, "h40_tester_resistance.svg")
+
+
+def h41_tester_voltage():
+    s = SVG(1100, 520, "テスター：電圧の測定")
+    s.text(550, 26, "テスターの使い方③　直流電圧の測定（電源 ON）：入力端子の H・L を確かめる", size=16, weight="bold")
+    for k, (pressed, disp) in enumerate(((False, "3.30 V"), (True, "0.00 V"))):
+        ox = 20 + k * 545
+        s.rect(ox, 50, 525, 400, fill=LGRAY if not pressed else LRED, stroke=MUTED, sw=1, rx=10)
+        s.text(ox + 262, 74, "SW0 を離している" if not pressed else "SW0 を押している", size=14, weight="bold",
+               color=BLUE if not pressed else RED)
+        com, vo = tester(s, ox + 14, 96, "DCV", disp)
+        bb = BB(ox + 222, 108, p=14, cols=16)
+        s.text(ox + 232, 96, "黒：−レール（GND）", size=11, anchor="start", weight="bold")
+        s.text(ox + 372, 96, "赤：P50 の列（信号側）", size=11, anchor="start", color=RED, weight="bold")
+        bb.draw(s, labels=False)
+        tact_sw(s, bb, 6, "SW0")
+        bb.wire(s, 6, "a", 6, "T-", "#111827", w=3)
+        bb_resistor(s, bb.x(8), bb.y("T+"), bb.x(8), bb.y("b"))
+        if pressed:
+            s.circle((bb.x(6) + bb.x(8)) / 2, (bb.y("e") + bb.y("f")) / 2, 10, fill="none", stroke=RED, sw=3)
+        probe(s, com, (bb.x(13), bb.y("T-")), "#111", None, ctrl=(ox + 200, 470))
+        probe(s, vo, (bb.x(8), bb.y("c")), RED, None, ctrl=(ox + 260, 480))
+        s.text(ox + 262, 430, "H（1）と読める電圧" if not pressed else "L（0）と読める電圧", size=13, weight="bold",
+               color=BLUE if not pressed else RED)
+    s.text(550, 482, "つまみは直流電圧（DCV）。黒は GND（−レール）、赤は測りたい点。まず＋レールと −レールの間が 3.3 V（5 V ではない）かを確かめる", size=12, color=MUTED)
+    s.text(550, 504, "表示の値は一例。実機ではプログラムを動かしていなくても、SW を押す・離すで電圧が切り替わることを確認できる", size=12, color=MUTED)
+    save(s, "h41_tester_voltage.svg")
+
+
 ALL = [h01_mcu, h02_io_flow, h03_bus, h04_hw_sw, h05_cycle, h06_cpu_detail, h07_languages, h08_sizes, h09_memtypes,
        h10_regs, h11_ccr, h12_sfr, h13_memmap, h14_endian, h15_mem_vs_reg, h16_build, h17_addressing, h18_reg_change,
        h19_reset, h20_jmp_bra, h21_devflow, h22_steprun,
        h23_io_port, h24_out_spec, h25_led_logic, h26_mmio, h27_pcr_pdr, h28_dec_loop, h29_stack, h30_state_calc, h31_blink_compare,
-       h32_pullup, h33_mask05, h34_bld_bst, h35_sw04_flow]
+       h32_pullup, h33_mask05, h34_bld_bst, h35_sw04_flow,
+       h36_bb_overview, h37_bb_tactsw, h38_bb_sw_wiring, h39_tester_continuity, h40_tester_resistance, h41_tester_voltage]
 
 if __name__ == "__main__":
     for f in ALL:
