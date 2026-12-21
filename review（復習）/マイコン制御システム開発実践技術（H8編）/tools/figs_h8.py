@@ -1109,13 +1109,13 @@ CN5_PINS = {26: "GND", 25: "+3V3", 24: "VBATT", 23: "+5V", 22: "NMI", 21: "RES",
 
 
 def header26(s, x, y, p=22, hl=None, names=True):
-    """26 ピンコネクタ（2 列 × 13 段）。左列 ＝ 奇数（25〜1）、右列 ＝ 偶数（26〜2）。返り値：ピン番号 → 座標"""
+    """26 ピンコネクタ（2 列 × 13 段）。マイコン側から見て左列 ＝ 偶数（26〜2）、右列 ＝ 奇数（25〜1）。返り値：ピン番号 → 座標"""
     hl = hl or {}
     s.rect(x - 16, y - 16, p + 32, 12 * p + 32, fill="#111827", stroke="#6b7280", sw=2, rx=4)
     pos = {}
     for k in range(13):
         odd, even = 25 - 2 * k, 26 - 2 * k
-        for n, xx in ((odd, x), (even, x + p)):
+        for n, xx in ((even, x), (odd, x + p)):
             yy = y + k * p
             pos[n] = (xx, yy)
             col = hl.get(n)
@@ -1123,11 +1123,11 @@ def header26(s, x, y, p=22, hl=None, names=True):
             if names == "left":
                 pass
             elif names:
-                if n % 2:
-                    s.text(x - 24, yy, f"{n} {CN5_PINS[n]}", size=10.5, anchor="end",
+                if xx == x:
+                    s.text(x - 24, yy, f"{CN5_PINS[n]} {n}", size=10.5, anchor="end",
                            color=col if col else MUTED, weight="bold" if col else "normal")
                 else:
-                    s.text(x + p + 24, yy, f"{CN5_PINS[n]} {n}", size=10.5, anchor="start",
+                    s.text(x + p + 24, yy, f"{n} {CN5_PINS[n]}", size=10.5, anchor="start",
                            color=col if col else MUTED, weight="bold" if col else "normal")
         if names == "left":
             yy = y + k * p
@@ -1146,7 +1146,7 @@ def h38_bb_sw_wiring():
     s.text(145, 68, "CPU ボード CN5（26 ピン）", size=13, color="#fff", weight="bold")
     YEL = "#eab308"
     pos = header26(s, 206, 110, p=23, hl={25: RED, 26: "#e5e7eb", 16: YEL, 14: GREEN, 23: "#f87171"}, names="left")
-    s.text(145, 84, "（右列 ／ 左列 の順に表示）", size=9.5, color="#9ca3af")
+    s.text(145, 84, "（左列 ／ 右列 の順に表示）", size=9.5, color="#9ca3af")
     s.text(145, 412, "＋5V（23 番）は使わない", size=11, color="#fca5a5", weight="bold")
     bb = BB(330, 70, p=17, cols=40)
     bb.draw(s, numbers=(1, 5, 10, 15, 20, 25, 30, 35, 40))
@@ -1154,7 +1154,7 @@ def h38_bb_sw_wiring():
     def jw(n, c, r, col, dx):
         x1, y1 = pos[n]
         x2, y2 = bb.x(c), bb.y(r)
-        if n % 2:
+        if n % 2 == 0:
             y1 -= 12
             s.line(pos[n][0], pos[n][1], x1, y1, color=col, w=4)
         d = f"M{x1},{y1} L{x1 + dx},{y1} C{x1 + dx + 60},{y1} {x2 - 40},{y2} {x2},{y2}"
@@ -1180,7 +1180,7 @@ def h38_bb_sw_wiring():
         s.line(xx, yy, xx + 34, yy, color=c, w=4)
         s.text(xx + 44, yy, t, size=12.5, anchor="start")
     s.text(40, ly + 66, "抵抗：＋レール ↔ SW の信号側の列（プルアップ、4.7 kΩ ＝ 黄・紫・赤・金）。SW0：列 10（GND 側）・列 12（信号側）、SW2：列 22・列 24（列は一例）", size=12, anchor="start")
-    s.text(40, ly + 92, "CN5 の向き（1 番ピンの位置）は基板のシルク表示で確認。図は 25・26 番を上にして描いた一例", size=12, anchor="start", color=MUTED)
+    s.text(40, ly + 92, "CN5 の並び：マイコン側から見て左 ＝ 26 番（GND）、右 ＝ 25 番（+3V3）。以下、左列 ＝ 偶数番、右列 ＝ 奇数番", size=12, anchor="start", color=MUTED)
     s.text(40, ly + 118, "配線は必ず給電を止めた状態で行い、テスターで確認してから給電する", size=12, anchor="start", color=RED, weight="bold")
     save(s, "h38_bb_sw_wiring.svg")
 
@@ -1206,7 +1206,7 @@ def h42_cn5_map():
         s.rect(690, y - 18, 290, 56, fill=LRED, stroke=RED, sw=1.5, rx=8)
         s.text(704, y, a, size=13, anchor="start", weight="bold", color=RED)
         s.text(704, y + 22, b, size=11.5, anchor="start")
-    s.text(500, 460, "左列 ＝ 奇数番、右列 ＝ 偶数番。実物の向き・1 番ピンの位置はシルク表示で確認する", size=12, color=MUTED)
+    s.text(500, 460, "マイコン側から見て左列 ＝ 偶数番（いちばん上が 26 番 GND）、右列 ＝ 奇数番（いちばん上が 25 番 +3V3）", size=12, color=MUTED)
     save(s, "h42_cn5_map.svg")
 
 
@@ -1219,7 +1219,7 @@ def h43_led_wiring():
     cn = {9: "空き", 10: "空き", 7: "P11", 8: "P10", 5: "P14", 6: "P12", 3: "P16", 4: "P15", 1: "P20 ※", 2: "P17"}
     pos = {}
     for k in range(5):
-        for n, xx in ((9 - 2 * k, 150), (10 - 2 * k, 174)):
+        for n, xx in ((10 - 2 * k, 150), (9 - 2 * k, 174)):
             yy = 112 + k * 30
             pos[n] = (xx, yy)
             hl = n in (8, 7)
@@ -1471,17 +1471,19 @@ def h45_system():
     s.text(505, 344, "内蔵 LED（負論理）", size=10.5, color="#dcfce7")
     # CN5
     s.rect(690, 220, 40, 150, fill="#111827", stroke="#fff", sw=1.5, rx=3)
-    for k in range(6):
-        s.rect(697, 230 + k * 23, 10, 10, fill="#d1d5db", stroke="none")
-        s.rect(713, 230 + k * 23, 10, 10, fill="#d1d5db", stroke="none")
+    for k in range(7):
+        s.rect(697, 230 + k * 20, 10, 10, fill="#d1d5db", stroke="none")
+        s.rect(713, 230 + k * 20, 10, 10, fill="#d1d5db", stroke="none")
+    s.text(702, 214, "26", size=9, color="#fff"); s.text(718, 214, "25", size=9, color="#fff")
     s.text(710, 384, "CN5", size=12, color="#fff", weight="bold")
     # ジャンパ線
     YEL = "#eab308"
     cols = [(RED, "25 +3V3"), ("#111827", "26 GND"), (YEL, "16 P50"), (GREEN, "14 P52")]
+    starts = [(718, 235), (702, 235), (702, 335), (702, 355)]
     for k, (c, t) in enumerate(cols):
-        y1 = 240 + k * 30
+        sx, y1 = starts[k]
         y2 = 140 + k * 42
-        d = f"M723,{y1} C800,{y1} 800,{y2} 860,{y2}"
+        d = f"M{sx},{y1} C800,{y1} 800,{y2} 860,{y2}"
         s.path(d, color="#fff", w=8); s.path(d, color=c, w=4)
         s.text(852, y2 - 10, t, size=10.5, color=c if c != "#111827" else INK, weight="bold", anchor="end")
     # ブレッドボード
