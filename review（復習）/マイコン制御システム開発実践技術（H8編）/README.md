@@ -18,7 +18,7 @@ H8/36064（H8/300H コア）を例に、マイコンの CPU・メモリ・I/O �
 | 7 | [マイコン周辺回路と I/O 制御](07_peripheral_io.md) | I/O ポート、電気的特性（VIH・VOH・VOL・IOH・IOL）、LED 出力回路と電流制限抵抗、正論理・負論理、メモリマップド I/O、PCR・PDR・PMR・PUCR、内蔵 LED と PDR6、WDT の停止、asm02_led01.asm |
 | 8 | [時間待ちとサブルーチン](08_timer_subroutine.md) | DEC と BNE の待ちループ、Z フラグ、分岐命令、JSR・BSR・RTS、スタックと SP、PUSH・POP（LIFO）、待ち時間の計算、スタックの確認、LED 点滅と実習問題 laba5・laba6 |
 | 9 | [LED 点滅プログラム](09_led_programs.md) | asm02_led02〜04.asm の想定ソース（asm02_led01.asm を踏襲した完全なソース）、1 行ずつの動き、スタックと SP の変化、laba5・laba6 の完成ソース |
-| 10 | [スイッチ入力と論理演算](10_switch_input.md) | 入力電圧（VIL・VIH）、プルアップ抵抗と負論理 SW、SW0・SW2 の割当て、PCR5、AND・OR・NOT とビットマスク、asm02_sw01.asm（BLD・BST）、ブレッドボード EIC-102B での配線、テスター（導通・抵抗・電圧）での確認、H8（CN5）とブレッドボードの配線ケース・抵抗の指定 |
+| 10 | [スイッチ入力と論理演算](10_switch_input.md) | 入力電圧（VIL・VIH）、プルアップ抵抗と負論理 SW、SW0・SW2 の割当て、PCR5、AND・OR・NOT とビットマスク、asm02_sw01.asm（BLD・BST）、ブレッドボード EIC-102B での配線、テスター（導通・抵抗・電圧）での確認、H8（CN5）とブレッドボードの配線ケース・抵抗の指定（4.7 kΩ・カラーコード）、配線図（全体・回路図・6 ステップの手順） |
 | 11 | [条件分岐でスイッチを判定する](11_switch_branch.md) | CMP と Z フラグ、BEQ・BNE、asm02_sw02（押すと点灯）、asm02_sw03（2 個の SW で点灯・消灯）、asm02_sw04（点滅の開始・停止）と実習の解答 |
 
 このフォルダの中のノート：
@@ -111,7 +111,7 @@ H8/36064（H8/300H コア）を例に、マイコンの CPU・メモリ・I/O �
 ├── src/             ← ソース（asm02_led02〜04・laba5・laba6 の想定ソース、asm02_sw01〜04）
 ├── H8マイコン制御アセンブラ編〜HEW操作〜/  ← HEW・E8a の操作手順
 ├── 練習問題集/       ← 練習問題 42 問の解答・過程・フォロー
-├── images/          ← 図解（SVG、44点）
+├── images/          ← 図解（SVG、47点）
 └── tools/
     ├── svglib.py
     └── figs_h8.py   ← 図解の生成スクリプト
