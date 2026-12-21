@@ -1617,6 +1617,42 @@ def h47_steps():
     save(s, "h47_steps.svg")
 
 
+def h48_vih_vil():
+    s = SVG(1100, 430, "入力電圧の判定：VIH と VIL")
+    s.text(550, 26, "Vcc ＝ 3.3 V の入力端子：H は 2.64 V 以上、L は 0.66 V 以下", size=16, weight="bold")
+    x0, x1, y0, h = 120, 960, 120, 70
+    def X(v):
+        return x0 + (x1 - x0) * v / 3.6
+    s.rect(X(0), y0, X(0.66) - X(0), h, fill=LBLUE, stroke=BLUE, sw=2)
+    s.rect(X(0.66), y0, X(2.64) - X(0.66), h, fill="#f3f4f6", stroke=MUTED, sw=2, dash="6,4")
+    s.rect(X(2.64), y0, X(3.6) - X(2.64), h, fill=LRED, stroke=RED, sw=2)
+    s.text((X(0) + X(0.66)) / 2, y0 + 28, "L（0）", size=16, weight="bold", color=BLUE)
+    s.text((X(0) + X(0.66)) / 2, y0 + 52, "0〜0.66 V", size=12, color=BLUE)
+    s.text((X(0.66) + X(2.64)) / 2, y0 + 28, "H とも L とも決まらない（不定）", size=15, weight="bold", color=MUTED)
+    s.text((X(0.66) + X(2.64)) / 2, y0 + 52, "0.66〜2.64 V：この範囲の電圧を入れない", size=12, color=MUTED)
+    s.text((X(2.64) + X(3.6)) / 2, y0 + 28, "H（1）", size=16, weight="bold", color=RED)
+    s.text((X(2.64) + X(3.6)) / 2, y0 + 52, "2.64〜3.6 V", size=12, color=RED)
+    for v, t, c in ((0, "0 V", INK), (0.66, "VIL（最大）＝ 3.3 × 0.2 ＝ 0.66 V", BLUE), (2.64, "VIH（最小）＝ 3.3 × 0.8 ＝ 2.64 V", RED),
+                    (3.3, "Vcc 3.3 V", INK), (3.6, "Vcc ＋ 0.3 ＝ 3.6 V（上限）", ORANGE)):
+        s.line(X(v), y0 - 8, X(v), y0 + h + 10, color=c, w=2)
+        if v in (0.66, 3.3):
+            s.text(X(v), y0 + h + 28, t, size=12, color=c, weight="bold")
+        elif v == 0:
+            s.text(X(v), y0 + h + 28, t, size=12, color=c)
+        else:
+            s.text(X(v), y0 - 18, t, size=12, color=c, weight="bold")
+    # SW 回路での実際の電圧
+    s.rect(60, 260, 980, 150, fill="#fff", stroke=MUTED, sw=1, rx=10)
+    s.text(80, 284, "プルアップ 4.7 kΩ の SW 回路では", size=14, anchor="start", weight="bold")
+    for k, (name, v, txt, c) in enumerate((("SW を押している", 0.0, "≒ 0 V（GND に直結）→ 0.66 V 以下なので確実に L", BLUE),
+                                          ("SW を離している", 3.3, "≒ 3.3 V（漏れ電流 × 4.7 kΩ の電圧降下はごくわずか）→ 2.64 V 以上なので確実に H", RED))):
+        y = 318 + k * 40
+        s.text(80, y, name, size=13, anchor="start", weight="bold", color=c)
+        s.text(240, y, txt, size=12.5, anchor="start")
+    s.text(80, 396, "抵抗がない（フローティング）と、電圧が不定の範囲をさまよい、H と L がでたらめに読める", size=12, anchor="start", color=MUTED)
+    save(s, "h48_vih_vil.svg")
+
+
 ALL = [h01_mcu, h02_io_flow, h03_bus, h04_hw_sw, h05_cycle, h06_cpu_detail, h07_languages, h08_sizes, h09_memtypes,
        h10_regs, h11_ccr, h12_sfr, h13_memmap, h14_endian, h15_mem_vs_reg, h16_build, h17_addressing, h18_reg_change,
        h19_reset, h20_jmp_bra, h21_devflow, h22_steprun,
@@ -1624,7 +1660,7 @@ ALL = [h01_mcu, h02_io_flow, h03_bus, h04_hw_sw, h05_cycle, h06_cpu_detail, h07_
        h32_pullup, h33_mask05, h34_bld_bst, h35_sw04_flow,
        h36_bb_overview, h37_bb_tactsw, h38_bb_sw_wiring, h39_tester_continuity, h40_tester_resistance, h41_tester_voltage,
        h42_cn5_map, h43_led_wiring, h44_color_code,
-       h45_system, h46_schematic, h47_steps]
+       h45_system, h46_schematic, h47_steps, h48_vih_vil]
 
 if __name__ == "__main__":
     for f in ALL:
