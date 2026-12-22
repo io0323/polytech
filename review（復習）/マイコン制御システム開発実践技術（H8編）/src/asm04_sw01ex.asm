@@ -1,5 +1,7 @@
-; asm04_sw01ex.asm（想定ソース：asm04_sw01 に SW1 の消灯処理を追加。SW は SW0・SW1・SW2 の 3 個）
-; SW1 ＝ P51（bit1）を押すと全消灯して監視ループへ戻る……つもりのコード。
+; asm04_sw01ex.asm（想定ソース：SW0 で右方向、SW2 で左方向、SW1 で全消灯する）
+; SW0 ＝ P50（bit0）、SW1 ＝ P51（bit1）、SW2 ＝ P52（bit2）、負論理。SW は 3 個
+; 方向はマスク 05H で単独押下を比較する：SW0 のみ ON ＝ 04H、SW2 のみ ON ＝ 01H
+; SW1 は BTST #1 で判定し、押されていたら全消灯して監視ループ（loop）へ戻る……つもりのコード。
 ; 消灯処理の後の BEQ loop は「条件分岐」なので、Z フラグ次第では loop へ戻らない。
 ;
         .cpu     300hn
@@ -46,13 +48,13 @@ _main:
 
 loop:   mov.b    @PDR5,R0L
         and.b    #h'05,R0L
-        cmp.b    #h'04,R0L       ; SW0 のみ ON？
+        cmp.b    #h'04,R0L       ; SW0 のみ ON？（右方向）
         beq      right
-        cmp.b    #h'01,R0L       ; SW2 のみ ON？
+        cmp.b    #h'01,R0L       ; SW2 のみ ON？（左方向）
         beq      left
         bra      loop
 
-kesu:   mov.b    #h'00,R0H       ; ---- SW1：消灯処理 ----
+kesu:   mov.b    #h'00,R0H       ; ---- SW1：全消灯処理 ----
         mov.b    R0H,@LED8_DATA  ; 点灯パターンを 00（全消灯）に
         jsr      @LED8_ON        ; LED8_ON の最後の pop.l ER0 が Z フラグを決める
         beq      loop            ; Z ＝ 1 のときだけ loop へ（条件分岐）
@@ -69,7 +71,7 @@ r_save: mov.b    R0L,@LED8_DATA
         btst     #1,R0L          ; SW1（P51）が押されている？（0 なら Z ＝ 1）
         beq      kesu
         and.b    #h'05,R0L
-        cmp.b    #h'01,R0L       ; SW2 のみ ON？
+        cmp.b    #h'01,R0L       ; SW2 のみ ON？（左方向）
         beq      left
         bra      right
 
@@ -84,7 +86,7 @@ l_save: mov.b    R0L,@LED8_DATA
         btst     #1,R0L          ; SW1 が押されている？
         beq      kesu
         and.b    #h'05,R0L
-        cmp.b    #h'04,R0L       ; SW0 のみ ON？
+        cmp.b    #h'04,R0L       ; SW0 のみ ON？（右方向へ）
         beq      right
         bra      left
 
