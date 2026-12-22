@@ -23,6 +23,7 @@ H8/36064（H8/300H コア）を例に、マイコンの CPU・メモリ・I/O �
 | 12 | [外付け LED とシフト命令](12_led_shift.md) | 外付け LED 8 灯の割当て（CN10、LED3 ＝ P70）と配線、SHLL・SHLR、4 灯（OR 0FH）・8 灯（点灯マスクと NOT）の順次点灯、8 ビットデータを PDR1・PDR7 へ出力、LED8_ON、asm03_led01〜03・012・013・03ex（配布ソース）と実習の解答、配線実習ヒントの解答（DC 特性・抵抗 10 kΩ・端子の対応） |
 | 13 | [複数のスイッチで LED を制御する](13_multi_switch.md) | SW0〜SW7 の割当て（P50〜P55・P66・P67）と配線、SW 2 個 ＝ SW0・SW2／3 個 ＝ SW0〜SW2 の割当て、asm04_sw01（方向切替え・マスク 05H）、asm04_sw01ex（SW0 右・SW2 左・SW1 全消灯、BEQ が戻らない理由）、SW_SCAN、BTST、asm04_sw02〜04 と実習の解答 |
 | 14 | [割込み処理](14_interrupt.md) | ポーリングと割込み、割込みの流れ、ウェイクアップ割込みの設定（ベクタ 0024H・PMR5・IEGR2・IWPR・IENR1・CCR）、RTS と RTE、ER0 を保護しない割込み処理の問題、6 日間のまとめ |
+| 付録 | [プログラム別の配線図](15_wiring_by_program.md) | asm02_sw・asm03_led（4 灯・8 灯）・asm04_sw01／01ex／02〜04・asm05_wkp01 ごとのマイコン（CN5・CN10）〜ブレッドボードの配線図と接続表、部品の足し方 |
 
 このフォルダの中のノート：
 
@@ -125,10 +126,11 @@ H8/36064（H8/300H コア）を例に、マイコンの CPU・メモリ・I/O �
 ├── 12_led_shift.md
 ├── 13_multi_switch.md
 ├── 14_interrupt.md
+├── 15_wiring_by_program.md  ← 付録：プログラム別の配線図
 ├── src/             ← ソース（配布：asm02_sw01〜04・asm03_led シリーズ、想定：asm02_led02〜04・laba5・laba6・asm04・asm05）
 ├── H8マイコン制御アセンブラ編〜HEW操作〜/  ← HEW・E8a の操作手順
 ├── 練習問題集/       ← 練習問題 42 問の解答・過程・フォロー
-├── images/          ← 図解（SVG、57点）
+├── images/          ← 図解（SVG、64点）
 └── tools/
     ├── svglib.py
     └── figs_h8.py   ← 図解の生成スクリプト
