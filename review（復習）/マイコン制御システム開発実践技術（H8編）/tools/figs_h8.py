@@ -1164,15 +1164,15 @@ def h38_bb_sw_wiring():
 
     # 電源：25 番 → ＋レール、26 番 → −レール
     jw(25, 2, "T+", RED, 60)
-    jw(26, 3, "T-", "#111827", 36)
+    jw(26, 3, "B-", "#111827", 36)
     for c0, name, col, n in ((10, "SW0", YEL, 16), (22, "SW2", GREEN, 14)):
         tact_sw(s, bb, c0, name)
-        bb.wire(s, c0, "a", c0, "T-", "#111827", w=3)
+        bb.wire(s, c0, "j", c0, "B-", "#111827", w=3)
         bb_resistor(s, bb.x(c0 + 2), bb.y("T+"), bb.x(c0 + 2), bb.y("b"), label="4.7 kΩ")
         jw(n, c0 + 2, "c", col, 40 if name == "SW0" else 52)
     # 凡例
     ly = 450
-    leg = [(RED, "赤：25 番（+3V3）→ ＋レール"), ("#111827", "黒：26 番（GND）→ −レール ／ SW の GND 側 → −レール"),
+    leg = [(RED, "赤：25 番（+3V3）→ 上の＋レール"), ("#111827", "黒：26 番（GND）→ 下の −レール ／ SW の GND 側（j 段）→ 下の −レール"),
            (YEL, "黄：SW0 の信号側の列 → 16 番（P50）"), (GREEN, "緑：SW2 の信号側の列 → 14 番（P52）")]
     for k, (c, t) in enumerate(leg):
         xx = 40 + (k % 2) * 560
@@ -1235,7 +1235,7 @@ def h43_led_wiring():
     # 電源（CN5 から：簡略表示）
     s.text(250, 330, "CN5 25 番（+3V3）", size=11, anchor="end", color=RED, weight="bold")
     s.text(250, 352, "CN5 26 番（GND）", size=11, anchor="end", color=INK, weight="bold")
-    for yy, col, c, r in ((330, RED, 2, "T+"), (352, "#111827", 3, "T-")):
+    for yy, col, c, r in ((330, RED, 2, "T+"), (352, "#111827", 3, "B-")):
         d = f"M256,{yy} C300,{yy} {bb.x(c) - 30},{bb.y(r)} {bb.x(c)},{bb.y(r)}"
         s.path(d, color="#fff", w=8); s.path(d, color=col, w=4)
         s.circle(bb.x(c), bb.y(r), 3.5, fill=col, stroke="#111", sw=1)
@@ -1317,7 +1317,7 @@ def h39_tester_continuity():
     bb = BB(300, 80, p=18, cols=26)
     bb.draw(s, numbers=(1, 5, 10, 15, 20, 25))
     tact_sw(s, bb, 10, "SW0")
-    bb.wire(s, 10, "a", 10, "T-", "#111827", w=3)
+    bb.wire(s, 10, "j", 10, "B-", "#111827", w=3)
     probe(s, com, (bb.x(10), bb.y("c")), "#111", "黒", ctrl=(260, 420))
     probe(s, vo, (bb.x(12), bb.y("c")), RED, "赤", ctrl=(330, 440))
     s.rect(820, 70, 260, 250, fill=LGRAY, stroke=MUTED, sw=1, rx=10)
@@ -1362,19 +1362,19 @@ def h41_tester_voltage():
                color=BLUE if not pressed else RED)
         com, vo = tester(s, ox + 14, 96, "DCV", disp)
         bb = BB(ox + 222, 108, p=14, cols=16)
-        s.text(ox + 232, 96, "黒：−レール（GND）", size=11, anchor="start", weight="bold")
+        s.text(ox + 232, 96, "黒：下の −レール", size=11, anchor="start", weight="bold")
         s.text(ox + 372, 96, "赤：P50 の列（信号側）", size=11, anchor="start", color=RED, weight="bold")
         bb.draw(s, labels=False)
         tact_sw(s, bb, 6, "SW0")
-        bb.wire(s, 6, "a", 6, "T-", "#111827", w=3)
+        bb.wire(s, 6, "j", 6, "B-", "#111827", w=3)
         bb_resistor(s, bb.x(8), bb.y("T+"), bb.x(8), bb.y("b"))
         if pressed:
             s.circle((bb.x(6) + bb.x(8)) / 2, (bb.y("e") + bb.y("f")) / 2, 10, fill="none", stroke=RED, sw=3)
-        probe(s, com, (bb.x(13), bb.y("T-")), "#111", None, ctrl=(ox + 200, 470))
+        probe(s, com, (bb.x(13), bb.y("B-")), "#111", None, ctrl=(ox + 200, 470))
         probe(s, vo, (bb.x(8), bb.y("c")), RED, None, ctrl=(ox + 260, 480))
         s.text(ox + 262, 430, "H（1）と読める電圧" if not pressed else "L（0）と読める電圧", size=13, weight="bold",
                color=BLUE if not pressed else RED)
-    s.text(550, 482, "つまみは直流電圧（DCV）。黒は GND（−レール）、赤は測りたい点。まず＋レールと −レールの間が 3.3 V（5 V ではない）かを確かめる", size=12, color=MUTED)
+    s.text(550, 482, "つまみは直流電圧（DCV）。黒は GND（下の −レール）、赤は測りたい点。まず上の＋レールと下の −レールの間が 3.3 V（5 V ではない）かを確かめる", size=12, color=MUTED)
     s.text(550, 504, "表示の値は一例。実機ではプログラムを動かしていなくても、SW を押す・離すで電圧が切り替わることを確認できる", size=12, color=MUTED)
     save(s, "h41_tester_voltage.svg")
 
@@ -1572,12 +1572,12 @@ def h47_steps():
     s = SVG(1200, 800, "配線の手順（6 ステップ）")
     s.text(600, 26, "ブレッドボードの配線手順（給電を止めた状態で ① → ⑥）", size=16, weight="bold")
     YEL = "#eab308"
-    steps = ["① タクトスイッチを溝をまたいで挿す", "② SW の GND 側の列 → −レール",
+    steps = ["① タクトスイッチを溝をまたいで挿す", "② SW の GND 側の列（下半分）→ 下の −",
              "③ 4.7 kΩ：＋レール → 信号側の列", "④ テスターで確認（電源 OFF）",
-             "⑤ 電源線：25 番 → ＋、26 番 → −", "⑥ 信号線：16 番 → SW0、14 番 → SW2"]
-    notes = ["SW0：列 6・8、SW2：列 16・18（一例）", "黒の短いジャンパ線 2 本",
+             "⑤ 電源：25 番 → 上の＋、26 番 → 下の−", "⑥ 信号線：16 番 → SW0、14 番 → SW2"]
+    notes = ["SW0：列 6・8、SW2：列 16・18（一例）", "黒の短いジャンパ線 2 本（j 段 → 下の −レール）",
              "色：黄・紫・赤・金。足は折り曲げて挿す", "導通：押したときだけ鳴る／Ω：4.47〜4.94 kΩ",
-             "赤 ＝ +3V3、黒 ＝ GND。23 番（+5V）は不可", "黄 ＝ P50、緑 ＝ P52 → 見直してから給電"]
+             "赤 → 上の＋、黒 → 下の−。23 番（+5V）は不可", "黄 ＝ P50、緑 ＝ P52 → 見直してから給電"]
     for i in range(6):
         ox, oy = 20 + (i % 3) * 395, 50 + (i // 3) * 375
         s.rect(ox, oy, 380, 360, fill=LGRAY, stroke=MUTED, sw=1, rx=10)
@@ -1587,8 +1587,8 @@ def h47_steps():
         if i >= 0:
             tact_sw(s, bb, 6, "SW0"); tact_sw(s, bb, 16, "SW2")
         if i >= 1:
-            bb.wire(s, 6, "a", 6, "T-", "#111827", w=2.5)
-            bb.wire(s, 16, "a", 16, "T-", "#111827", w=2.5)
+            bb.wire(s, 6, "j", 6, "B-", "#111827", w=2.5)
+            bb.wire(s, 16, "j", 16, "B-", "#111827", w=2.5)
         if i >= 2:
             bb_resistor(s, bb.x(8), bb.y("T+"), bb.x(8), bb.y("b"))
             bb_resistor(s, bb.x(18), bb.y("T+"), bb.x(18), bb.y("b"))
@@ -1599,7 +1599,7 @@ def h47_steps():
             s.text(ox + 190, oy + 300, "テスターの棒を SW0 の両側の列へ", size=11, color=MUTED)
         if i >= 4:
             ly = oy + 280
-            for k, (c, r, col, t) in enumerate(((2, "T+", RED, "CN5 25 番"), (3, "T-", "#111827", "CN5 26 番"))):
+            for k, (c, r, col, t) in enumerate(((2, "T+", RED, "CN5 25 番"), (3, "B-", "#111827", "CN5 26 番"))):
                 x2, y2 = bb.x(c), bb.y(r)
                 tx = ox + 40 + k * 90
                 d = f"M{x2},{y2} C{x2 - 30},{y2 + 80} {tx},{ly - 60} {tx},{ly}"
