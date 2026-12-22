@@ -96,16 +96,30 @@ SW_SCAN:
         pop.l    ER0
         rts
 
-; ---- LED8_ON：LED8_DATA（1 ＝ 点灯）を負論理にして PDR1 と PDR7 へ出力 ----
+; ---- LED8_ON：asm03_led03.asm と同じ（全レジスタを退避・復帰） ----
 LED8_ON:
-        push.l   ER0             ; 呼び出し元の ER0 を保護
-        mov.b    @LED8_DATA,R0L  ; 点灯パターン（正論理）を読む
-        not.b    R0L             ; 負論理に変換（点灯させる bit を 0 に）
-        mov.b    R0L,@PDR1       ; LED0〜2・LED4〜7 へ（P13 はないので bit3 は端子に出ない）
-        shlr.b   R0L             ; 3 回右シフトして、
-        shlr.b   R0L             ;   元の bit3（LED3）を
-        shlr.b   R0L             ;   bit0 へ移す
-        mov.b    R0L,@PDR7       ; LED3（P70）へ
+        push.l   ER0             ; 本来、定型で全レジスタの値をスタックに退避させる。
+        push.l   ER1
+        push.l   ER2
+        push.l   ER3
+        push.l   ER4
+        push.l   ER5
+        push.l   ER6
+
+        mov.b    @LED8_DATA,R0L  ; 出力したい 8 ビットデータを LED8_DATA（FB80 番地）にセット
+        not.b    R0L             ; データを反転して、負論理用の点灯データにする。
+        mov.b    R0L,@PDR1       ; まず PDR1 に出力（PDR10,11,12,14,15,16,17）
+        shlr.b   R0L             ; PDR13 がないので、3 ビット目のデータを PDR70 に出力する。
+        shlr.b   R0L             ; PDR13 に出力したかった R0L のデータを右に 3 回シフト
+        shlr.b   R0L             ; 出力したい 3 ビット目のデータが 0 ビット目に移動したので、
+        mov.b    R0L,@PDR7       ; R0L のデータを PDR7 へ出力。0 ビット目だけが反映される。
+
+        pop.l    ER6             ; 退避させたデータの復帰。
+        pop.l    ER5             ; LIFO なので、処理順序に気を付ける。
+        pop.l    ER4             ; ER7 はスタックエリアなので触らない。
+        pop.l    ER3
+        pop.l    ER2
+        pop.l    ER1
         pop.l    ER0
         rts
 
