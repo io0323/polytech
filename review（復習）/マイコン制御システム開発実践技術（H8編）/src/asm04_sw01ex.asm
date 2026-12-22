@@ -1,4 +1,4 @@
-; asm04_sw01ex.asm（想定ソース：asm04_sw01 に SW1 の消灯処理を追加）
+; asm04_sw01ex.asm（想定ソース：asm04_sw01 に SW1 の消灯処理を追加。SW は SW0・SW1・SW2 の 3 個）
 ; SW1 ＝ P51（bit1）を押すと全消灯して監視ループへ戻る……つもりのコード。
 ; 消灯処理の後の BEQ loop は「条件分岐」なので、Z フラグ次第では loop へ戻らない。
 ;
@@ -45,10 +45,10 @@ _main:
         jsr      @LED8_ON
 
 loop:   mov.b    @PDR5,R0L
-        and.b    #h'11,R0L
-        cmp.b    #h'10,R0L       ; SW0 のみ ON？
+        and.b    #h'05,R0L
+        cmp.b    #h'04,R0L       ; SW0 のみ ON？
         beq      right
-        cmp.b    #h'01,R0L       ; SW4 のみ ON？
+        cmp.b    #h'01,R0L       ; SW2 のみ ON？
         beq      left
         bra      loop
 
@@ -68,8 +68,8 @@ r_save: mov.b    R0L,@LED8_DATA
         mov.b    @PDR5,R0L       ; 待ち処理の後に SW を確認
         btst     #1,R0L          ; SW1（P51）が押されている？（0 なら Z ＝ 1）
         beq      kesu
-        and.b    #h'11,R0L
-        cmp.b    #h'01,R0L       ; SW4 のみ ON？
+        and.b    #h'05,R0L
+        cmp.b    #h'01,R0L       ; SW2 のみ ON？
         beq      left
         bra      right
 
@@ -83,8 +83,8 @@ l_save: mov.b    R0L,@LED8_DATA
         mov.b    @PDR5,R0L
         btst     #1,R0L          ; SW1 が押されている？
         beq      kesu
-        and.b    #h'11,R0L
-        cmp.b    #h'10,R0L       ; SW0 のみ ON？
+        and.b    #h'05,R0L
+        cmp.b    #h'04,R0L       ; SW0 のみ ON？
         beq      right
         bra      left
 

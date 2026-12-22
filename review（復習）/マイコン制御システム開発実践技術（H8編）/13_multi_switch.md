@@ -23,6 +23,16 @@
 | SW7 | **P67** | **7 ピン** | **PDR6 の bit7** |
 
 - 負論理入力（押すと 0）を想定します。
+- **使う SW の数による割当て**：SW を **2 個**使う場合は **SW0・SW2**、**3 個**使う場合は **SW0・SW1・SW2** を使います。
+
+| 使う SW の数 | 使う SW | 信号 | CN5 のピン | 使う実習 |
+|---|---|---|---|---|
+| 2 個 | SW0・SW2 | P50・P52 | 16・14 | asm04_sw01（方向切替え）、第10・11章の asm02_sw01〜04 |
+| 3 個 | SW0・SW1・SW2 | P50・P51・P52 | 16・15・14 | asm04_sw01ex（SW1 で消灯） |
+| 8 個 | SW0〜SW7 | P50〜P55・P66・P67 | 16〜11・8・7 | asm04_sw02〜04 |
+
+> **フォロー：2 個・3 個のときに SW0〜SW2 を使う理由**
+> SW0〜SW2（P50〜P52）は CN5 の 16・15・14 番で隣り合っていて、第10章で配線した SW0・SW2 に SW1（15 番）を足すだけで 3 個になります。また、P54・P55 は拡張基板のモータ制御にも使われるので、少ない数で足りる実習では避けておくと安全です。
 - **P54・P55・P66・P67 は拡張基板のモータ制御にも使われます**。接続点、競合、プルアップを事前に確認します。
 
 ![8 個の SW の配線（CN5）](images/h53_sw8_wiring.svg)
@@ -40,24 +50,27 @@
 
 ## 13-2. 実習：SW で LED の移動方向を切り替える（asm04_sw01）
 
-- asm04_sw01：**SW0 で右方向、SW4 で左方向**へ順次点灯。待ち処理の後に反対側の SW を確認する。
-- **マスク 11H** で単独押下を比較するため、両方同時押しは通常の方向選択に一致しない。
+- asm04_sw01：**SW0 で右方向、SW2 で左方向**へ順次点灯。待ち処理の後に反対側の SW を確認する。
+- **マスク 05H**（bit0・bit2）で単独押下を比較するため、両方同時押しは通常の方向選択に一致しない。
 
-| 状態 | AND 11H の結果 | 動き |
+> **フォロー：配布資料からの変更点**
+> テキスト⑤のスライドでは「SW0 と SW4」「マスク 11H」となっていますが、SW を 2 個使う場合の割当て（SW0・SW2）に合わせて、ここでは **SW2（P52・bit2）** を使い、マスクを **05H**（0000 0101）にしています。考え方は同じで、残すビットの位置が bit4 から bit2 に変わるだけです（第10章 10-8 の AND 05H の表と同じ値になります）。
+
+| 状態 | AND 05H の結果 | 動き |
 |---|---|---|
-| SW0 のみ ON | **10H** | 右方向（LED7 → LED0 の向き） |
-| SW4 のみ ON | **01H** | 左方向（LED0 → LED7 の向き） |
+| SW0 のみ ON | **04H** | 右方向（LED7 → LED0 の向き） |
+| SW2 のみ ON | **01H** | 左方向（LED0 → LED7 の向き） |
 | 両方 ON | 00H | どちらにも一致しない |
-| 両方 OFF | 11H | どちらにも一致しない（今の動きを続ける） |
+| 両方 OFF | 05H | どちらにも一致しない（今の動きを続ける） |
 
 ### asm04_sw01.asm
 
 同じファイルが [src/asm04_sw01.asm](src/asm04_sw01.asm) にあります。
 
 ```asm
-; asm04_sw01.asm（想定ソース：SW0 で右方向、SW4 で左方向へ 8 灯を順次点灯）
-; SW0 ＝ P50（bit0）、SW4 ＝ P54（bit4）、負論理。マスク 11H で単独押下を比較する
-;   AND 11H の結果：SW0 のみ ON ＝ 10H、SW4 のみ ON ＝ 01H、両方 ON ＝ 00H、両方 OFF ＝ 11H
+; asm04_sw01.asm（想定ソース：SW0 で右方向、SW2 で左方向へ 8 灯を順次点灯）
+; SW0 ＝ P50（bit0）、SW2 ＝ P52（bit2）、負論理。マスク 05H で単独押下を比較する
+;   AND 05H の結果：SW0 のみ ON ＝ 04H、SW2 のみ ON ＝ 01H、両方 ON ＝ 00H、両方 OFF ＝ 05H
 ;
         .cpu     300hn
 
@@ -102,10 +115,10 @@ _main:
         jsr      @LED8_ON
 
 loop:   mov.b    @PDR5,R0L       ; SW の状態を読む
-        and.b    #h'11,R0L       ; SW0（bit0）と SW4（bit4）だけ残す
-        cmp.b    #h'10,R0L       ; SW0 のみ ON？
+        and.b    #h'05,R0L       ; SW0（bit0）と SW2（bit2）だけ残す
+        cmp.b    #h'04,R0L       ; SW0 のみ ON？
         beq      right
-        cmp.b    #h'01,R0L       ; SW4 のみ ON？
+        cmp.b    #h'01,R0L       ; SW2 のみ ON？
         beq      left
         bra      loop            ; どちらでもない（同時押しを含む）→ 待ち続ける
 
@@ -116,9 +129,9 @@ right:  jsr      @LED8_ON        ; ---- 右方向（LED7 → LED0 の向き） -
         bne      r_save
         mov.b    #h'80,R0L       ; 右端を越えたら LED7 から
 r_save: mov.b    R0L,@LED8_DATA
-        mov.b    @PDR5,R0L       ; 待ち処理の後に反対側（SW4）を確認
-        and.b    #h'11,R0L
-        cmp.b    #h'01,R0L       ; SW4 のみ ON？
+        mov.b    @PDR5,R0L       ; 待ち処理の後に反対側（SW2）を確認
+        and.b    #h'05,R0L
+        cmp.b    #h'01,R0L       ; SW2 のみ ON？
         beq      left            ; → 左方向へ切り替え
         bra      right
 
@@ -130,21 +143,35 @@ left:   jsr      @LED8_ON        ; ---- 左方向（LED0 → LED7 の向き） -
         mov.b    #h'01,R0L       ; 左端を越えたら LED0 から
 l_save: mov.b    R0L,@LED8_DATA
         mov.b    @PDR5,R0L       ; 待ち処理の後に反対側（SW0）を確認
-        and.b    #h'11,R0L
-        cmp.b    #h'10,R0L       ; SW0 のみ ON？
+        and.b    #h'05,R0L
+        cmp.b    #h'04,R0L       ; SW0 のみ ON？
         beq      right           ; → 右方向へ切り替え
         bra      left
 
-; ---- LED8_ON：LED8_DATA（1 ＝ 点灯）を負論理にして PDR1 と PDR7 へ出力 ----
+; ---- LED8_ON：asm03_led03.asm と同じ（全レジスタを退避・復帰） ----
 LED8_ON:
-        push.l   ER0             ; 呼び出し元の ER0 を保護
-        mov.b    @LED8_DATA,R0L  ; 点灯パターン（正論理）を読む
-        not.b    R0L             ; 負論理に変換（点灯させる bit を 0 に）
-        mov.b    R0L,@PDR1       ; LED0〜2・LED4〜7 へ（P13 はないので bit3 は端子に出ない）
-        shlr.b   R0L             ; 3 回右シフトして、
-        shlr.b   R0L             ;   元の bit3（LED3）を
-        shlr.b   R0L             ;   bit0 へ移す
-        mov.b    R0L,@PDR7       ; LED3（P70）へ
+        push.l   ER0             ; 本来、定型で全レジスタの値をスタックに退避させる。
+        push.l   ER1
+        push.l   ER2
+        push.l   ER3
+        push.l   ER4
+        push.l   ER5
+        push.l   ER6
+
+        mov.b    @LED8_DATA,R0L  ; 出力したい 8 ビットデータを LED8_DATA（FB80 番地）にセット
+        not.b    R0L             ; データを反転して、負論理用の点灯データにする。
+        mov.b    R0L,@PDR1       ; まず PDR1 に出力（PDR10,11,12,14,15,16,17）
+        shlr.b   R0L             ; PDR13 がないので、3 ビット目のデータを PDR70 に出力する。
+        shlr.b   R0L             ; PDR13 に出力したかった R0L のデータを右に 3 回シフト
+        shlr.b   R0L             ; 出力したい 3 ビット目のデータが 0 ビット目に移動したので、
+        mov.b    R0L,@PDR7       ; R0L のデータを PDR7 へ出力。0 ビット目だけが反映される。
+
+        pop.l    ER6             ; 退避させたデータの復帰。
+        pop.l    ER5             ; LIFO なので、処理順序に気を付ける。
+        pop.l    ER4             ; ER7 はスタックエリアなので触らない。
+        pop.l    ER3
+        pop.l    ER2
+        pop.l    ER1
         pop.l    ER0
         rts
 
@@ -162,10 +189,10 @@ T1:     dec.l    #1,ER0          ;  2 ステート
 
 ```mermaid
 flowchart TD
-    A["loop：PDR5 AND 11H"] -->|"10H（SW0）"| R["right：表示 → 0.1 秒 → SHLR"]
-    A -->|"01H（SW4）"| L["left：表示 → 0.1 秒 → SHLL"]
+    A["loop：PDR5 AND 05H"] -->|"04H（SW0）"| R["right：表示 → 0.1 秒 → SHLR"]
+    A -->|"01H（SW2）"| L["left：表示 → 0.1 秒 → SHLL"]
     A -->|"それ以外"| A
-    R --> RC待ちの後に SW4 のみ ON？
+    R --> RC待ちの後に SW2 のみ ON？
     RC -->|"はい"| L
     RC -->|"いいえ"| R
     L --> LC待ちの後に SW0 のみ ON？
@@ -179,14 +206,14 @@ flowchart TD
 |---|---|
 | 起動 | 01（LED0 点灯）のまま SW を待つ |
 | SW0 を押す | 80 → 40 → 20 → 10 → 08 → 04 → 02 → 01 → 80 …（右方向、離しても続く） |
-| 右方向の途中で SW4 を押す | その場から 80 → 01 → 02 → 04 …（左方向へ切り替わる） |
-| SW0 と SW4 を同時に押す | AND 11H ＝ 00H で一致せず、何も起きない |
+| 右方向の途中で SW2 を押す | その場から 80 → 01 → 02 → 04 …（左方向へ切り替わる） |
+| SW0 と SW2 を同時に押す | AND 05H ＝ 00H で一致せず、何も起きない |
 
 > **フォロー：「待ち処理の後に」確認する意味**
 > right・left の中で SW を見るのは、表示と約 0.1 秒の待ちが終わった後の 1 回だけです。待ちの最中に反対側の SW を押してすぐ離すと見逃します（第11章 asm02_sw04 と同じ）。方向を変えたいときは、少し長め（0.1 秒以上）押します。
 
 > **フォロー：右方向で SW0 を押し続けたら**
-> right の中で確認するのは「反対側（SW4）」だけなので、SW0 を押し続けても何も変わりません。同じ方向の SW は無視される作りです。
+> right の中で確認するのは「反対側（SW2）」だけなので、SW0 を押し続けても何も変わりません。同じ方向の SW は無視される作りです。
 
 ---
 
@@ -201,7 +228,7 @@ flowchart TD
 同じファイルが [src/asm04_sw01ex.asm](src/asm04_sw01ex.asm) にあります。
 
 ```asm
-; asm04_sw01ex.asm（想定ソース：asm04_sw01 に SW1 の消灯処理を追加）
+; asm04_sw01ex.asm（想定ソース：asm04_sw01 に SW1 の消灯処理を追加。SW は SW0・SW1・SW2 の 3 個）
 ; SW1 ＝ P51（bit1）を押すと全消灯して監視ループへ戻る……つもりのコード。
 ; 消灯処理の後の BEQ loop は「条件分岐」なので、Z フラグ次第では loop へ戻らない。
 ;
@@ -248,10 +275,10 @@ _main:
         jsr      @LED8_ON
 
 loop:   mov.b    @PDR5,R0L
-        and.b    #h'11,R0L
-        cmp.b    #h'10,R0L       ; SW0 のみ ON？
+        and.b    #h'05,R0L
+        cmp.b    #h'04,R0L       ; SW0 のみ ON？
         beq      right
-        cmp.b    #h'01,R0L       ; SW4 のみ ON？
+        cmp.b    #h'01,R0L       ; SW2 のみ ON？
         beq      left
         bra      loop
 
@@ -271,8 +298,8 @@ r_save: mov.b    R0L,@LED8_DATA
         mov.b    @PDR5,R0L       ; 待ち処理の後に SW を確認
         btst     #1,R0L          ; SW1（P51）が押されている？（0 なら Z ＝ 1）
         beq      kesu
-        and.b    #h'11,R0L
-        cmp.b    #h'01,R0L       ; SW4 のみ ON？
+        and.b    #h'05,R0L
+        cmp.b    #h'01,R0L       ; SW2 のみ ON？
         beq      left
         bra      right
 
@@ -286,21 +313,35 @@ l_save: mov.b    R0L,@LED8_DATA
         mov.b    @PDR5,R0L
         btst     #1,R0L          ; SW1 が押されている？
         beq      kesu
-        and.b    #h'11,R0L
-        cmp.b    #h'10,R0L       ; SW0 のみ ON？
+        and.b    #h'05,R0L
+        cmp.b    #h'04,R0L       ; SW0 のみ ON？
         beq      right
         bra      left
 
-; ---- LED8_ON：LED8_DATA（1 ＝ 点灯）を負論理にして PDR1 と PDR7 へ出力 ----
+; ---- LED8_ON：asm03_led03.asm と同じ（全レジスタを退避・復帰） ----
 LED8_ON:
-        push.l   ER0             ; 呼び出し元の ER0 を保護
-        mov.b    @LED8_DATA,R0L  ; 点灯パターン（正論理）を読む
-        not.b    R0L             ; 負論理に変換（点灯させる bit を 0 に）
-        mov.b    R0L,@PDR1       ; LED0〜2・LED4〜7 へ（P13 はないので bit3 は端子に出ない）
-        shlr.b   R0L             ; 3 回右シフトして、
-        shlr.b   R0L             ;   元の bit3（LED3）を
-        shlr.b   R0L             ;   bit0 へ移す
-        mov.b    R0L,@PDR7       ; LED3（P70）へ
+        push.l   ER0             ; 本来、定型で全レジスタの値をスタックに退避させる。
+        push.l   ER1
+        push.l   ER2
+        push.l   ER3
+        push.l   ER4
+        push.l   ER5
+        push.l   ER6
+
+        mov.b    @LED8_DATA,R0L  ; 出力したい 8 ビットデータを LED8_DATA（FB80 番地）にセット
+        not.b    R0L             ; データを反転して、負論理用の点灯データにする。
+        mov.b    R0L,@PDR1       ; まず PDR1 に出力（PDR10,11,12,14,15,16,17）
+        shlr.b   R0L             ; PDR13 がないので、3 ビット目のデータを PDR70 に出力する。
+        shlr.b   R0L             ; PDR13 に出力したかった R0L のデータを右に 3 回シフト
+        shlr.b   R0L             ; 出力したい 3 ビット目のデータが 0 ビット目に移動したので、
+        mov.b    R0L,@PDR7       ; R0L のデータを PDR7 へ出力。0 ビット目だけが反映される。
+
+        pop.l    ER6             ; 退避させたデータの復帰。
+        pop.l    ER5             ; LIFO なので、処理順序に気を付ける。
+        pop.l    ER4             ; ER7 はスタックエリアなので触らない。
+        pop.l    ER3
+        pop.l    ER2
+        pop.l    ER1
         pop.l    ER0
         rts
 
@@ -464,16 +505,30 @@ disp:   mov.b    R0L,@LED8_DATA
         jsr      @LED8_ON
         bra      loop
 
-; ---- LED8_ON：LED8_DATA（1 ＝ 点灯）を負論理にして PDR1 と PDR7 へ出力 ----
+; ---- LED8_ON：asm03_led03.asm と同じ（全レジスタを退避・復帰） ----
 LED8_ON:
-        push.l   ER0             ; 呼び出し元の ER0 を保護
-        mov.b    @LED8_DATA,R0L  ; 点灯パターン（正論理）を読む
-        not.b    R0L             ; 負論理に変換（点灯させる bit を 0 に）
-        mov.b    R0L,@PDR1       ; LED0〜2・LED4〜7 へ（P13 はないので bit3 は端子に出ない）
-        shlr.b   R0L             ; 3 回右シフトして、
-        shlr.b   R0L             ;   元の bit3（LED3）を
-        shlr.b   R0L             ;   bit0 へ移す
-        mov.b    R0L,@PDR7       ; LED3（P70）へ
+        push.l   ER0             ; 本来、定型で全レジスタの値をスタックに退避させる。
+        push.l   ER1
+        push.l   ER2
+        push.l   ER3
+        push.l   ER4
+        push.l   ER5
+        push.l   ER6
+
+        mov.b    @LED8_DATA,R0L  ; 出力したい 8 ビットデータを LED8_DATA（FB80 番地）にセット
+        not.b    R0L             ; データを反転して、負論理用の点灯データにする。
+        mov.b    R0L,@PDR1       ; まず PDR1 に出力（PDR10,11,12,14,15,16,17）
+        shlr.b   R0L             ; PDR13 がないので、3 ビット目のデータを PDR70 に出力する。
+        shlr.b   R0L             ; PDR13 に出力したかった R0L のデータを右に 3 回シフト
+        shlr.b   R0L             ; 出力したい 3 ビット目のデータが 0 ビット目に移動したので、
+        mov.b    R0L,@PDR7       ; R0L のデータを PDR7 へ出力。0 ビット目だけが反映される。
+
+        pop.l    ER6             ; 退避させたデータの復帰。
+        pop.l    ER5             ; LIFO なので、処理順序に気を付ける。
+        pop.l    ER4             ; ER7 はスタックエリアなので触らない。
+        pop.l    ER3
+        pop.l    ER2
+        pop.l    ER1
         pop.l    ER0
         rts
 
@@ -583,16 +638,30 @@ SW_SCAN:
         pop.l    ER0
         rts
 
-; ---- LED8_ON：LED8_DATA（1 ＝ 点灯）を負論理にして PDR1 と PDR7 へ出力 ----
+; ---- LED8_ON：asm03_led03.asm と同じ（全レジスタを退避・復帰） ----
 LED8_ON:
-        push.l   ER0             ; 呼び出し元の ER0 を保護
-        mov.b    @LED8_DATA,R0L  ; 点灯パターン（正論理）を読む
-        not.b    R0L             ; 負論理に変換（点灯させる bit を 0 に）
-        mov.b    R0L,@PDR1       ; LED0〜2・LED4〜7 へ（P13 はないので bit3 は端子に出ない）
-        shlr.b   R0L             ; 3 回右シフトして、
-        shlr.b   R0L             ;   元の bit3（LED3）を
-        shlr.b   R0L             ;   bit0 へ移す
-        mov.b    R0L,@PDR7       ; LED3（P70）へ
+        push.l   ER0             ; 本来、定型で全レジスタの値をスタックに退避させる。
+        push.l   ER1
+        push.l   ER2
+        push.l   ER3
+        push.l   ER4
+        push.l   ER5
+        push.l   ER6
+
+        mov.b    @LED8_DATA,R0L  ; 出力したい 8 ビットデータを LED8_DATA（FB80 番地）にセット
+        not.b    R0L             ; データを反転して、負論理用の点灯データにする。
+        mov.b    R0L,@PDR1       ; まず PDR1 に出力（PDR10,11,12,14,15,16,17）
+        shlr.b   R0L             ; PDR13 がないので、3 ビット目のデータを PDR70 に出力する。
+        shlr.b   R0L             ; PDR13 に出力したかった R0L のデータを右に 3 回シフト
+        shlr.b   R0L             ; 出力したい 3 ビット目のデータが 0 ビット目に移動したので、
+        mov.b    R0L,@PDR7       ; R0L のデータを PDR7 へ出力。0 ビット目だけが反映される。
+
+        pop.l    ER6             ; 退避させたデータの復帰。
+        pop.l    ER5             ; LIFO なので、処理順序に気を付ける。
+        pop.l    ER4             ; ER7 はスタックエリアなので触らない。
+        pop.l    ER3
+        pop.l    ER2
+        pop.l    ER1
         pop.l    ER0
         rts
 
@@ -828,16 +897,30 @@ SW_SCAN:
         pop.l    ER0
         rts
 
-; ---- LED8_ON：LED8_DATA（1 ＝ 点灯）を負論理にして PDR1 と PDR7 へ出力 ----
+; ---- LED8_ON：asm03_led03.asm と同じ（全レジスタを退避・復帰） ----
 LED8_ON:
-        push.l   ER0             ; 呼び出し元の ER0 を保護
-        mov.b    @LED8_DATA,R0L  ; 点灯パターン（正論理）を読む
-        not.b    R0L             ; 負論理に変換（点灯させる bit を 0 に）
-        mov.b    R0L,@PDR1       ; LED0〜2・LED4〜7 へ（P13 はないので bit3 は端子に出ない）
-        shlr.b   R0L             ; 3 回右シフトして、
-        shlr.b   R0L             ;   元の bit3（LED3）を
-        shlr.b   R0L             ;   bit0 へ移す
-        mov.b    R0L,@PDR7       ; LED3（P70）へ
+        push.l   ER0             ; 本来、定型で全レジスタの値をスタックに退避させる。
+        push.l   ER1
+        push.l   ER2
+        push.l   ER3
+        push.l   ER4
+        push.l   ER5
+        push.l   ER6
+
+        mov.b    @LED8_DATA,R0L  ; 出力したい 8 ビットデータを LED8_DATA（FB80 番地）にセット
+        not.b    R0L             ; データを反転して、負論理用の点灯データにする。
+        mov.b    R0L,@PDR1       ; まず PDR1 に出力（PDR10,11,12,14,15,16,17）
+        shlr.b   R0L             ; PDR13 がないので、3 ビット目のデータを PDR70 に出力する。
+        shlr.b   R0L             ; PDR13 に出力したかった R0L のデータを右に 3 回シフト
+        shlr.b   R0L             ; 出力したい 3 ビット目のデータが 0 ビット目に移動したので、
+        mov.b    R0L,@PDR7       ; R0L のデータを PDR7 へ出力。0 ビット目だけが反映される。
+
+        pop.l    ER6             ; 退避させたデータの復帰。
+        pop.l    ER5             ; LIFO なので、処理順序に気を付ける。
+        pop.l    ER4             ; ER7 はスタックエリアなので触らない。
+        pop.l    ER3
+        pop.l    ER2
+        pop.l    ER1
         pop.l    ER0
         rts
 
@@ -898,11 +981,11 @@ flowchart TD
 SW6 ＝ **P66・8 番**、SW7 ＝ **P67・7 番**（どちらもポート 6）。
 </details>
 
-**問2** asm04_sw01 で、PDR5 を AND 11H した結果が 01H でした。どの SW が押されていて、どう動きますか。
+**問2** asm04_sw01 で、PDR5 を AND 05H した結果が 01H でした。どの SW が押されていて、どう動きますか。
 
 <details><summary>解答</summary>
 
-bit0 ＝ 1（SW0 は OFF）、bit4 ＝ 0（**SW4 が ON**）。**左方向**へ順次点灯します。
+bit0 ＝ 1（SW0 は OFF）、bit2 ＝ 0（**SW2 が ON**）。**左方向**へ順次点灯します。
 </details>
 
 **問3** asm04_sw01ex で、消灯処理の後の `beq loop` が分岐しないことがあるのはなぜですか。

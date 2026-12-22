@@ -1,6 +1,6 @@
-; asm04_sw01.asm（想定ソース：SW0 で右方向、SW4 で左方向へ 8 灯を順次点灯）
-; SW0 ＝ P50（bit0）、SW4 ＝ P54（bit4）、負論理。マスク 11H で単独押下を比較する
-;   AND 11H の結果：SW0 のみ ON ＝ 10H、SW4 のみ ON ＝ 01H、両方 ON ＝ 00H、両方 OFF ＝ 11H
+; asm04_sw01.asm（想定ソース：SW0 で右方向、SW2 で左方向へ 8 灯を順次点灯）
+; SW0 ＝ P50（bit0）、SW2 ＝ P52（bit2）、負論理。マスク 05H で単独押下を比較する
+;   AND 05H の結果：SW0 のみ ON ＝ 04H、SW2 のみ ON ＝ 01H、両方 ON ＝ 00H、両方 OFF ＝ 05H
 ;
         .cpu     300hn
 
@@ -45,10 +45,10 @@ _main:
         jsr      @LED8_ON
 
 loop:   mov.b    @PDR5,R0L       ; SW の状態を読む
-        and.b    #h'11,R0L       ; SW0（bit0）と SW4（bit4）だけ残す
-        cmp.b    #h'10,R0L       ; SW0 のみ ON？
+        and.b    #h'05,R0L       ; SW0（bit0）と SW2（bit2）だけ残す
+        cmp.b    #h'04,R0L       ; SW0 のみ ON？
         beq      right
-        cmp.b    #h'01,R0L       ; SW4 のみ ON？
+        cmp.b    #h'01,R0L       ; SW2 のみ ON？
         beq      left
         bra      loop            ; どちらでもない（同時押しを含む）→ 待ち続ける
 
@@ -59,9 +59,9 @@ right:  jsr      @LED8_ON        ; ---- 右方向（LED7 → LED0 の向き） -
         bne      r_save
         mov.b    #h'80,R0L       ; 右端を越えたら LED7 から
 r_save: mov.b    R0L,@LED8_DATA
-        mov.b    @PDR5,R0L       ; 待ち処理の後に反対側（SW4）を確認
-        and.b    #h'11,R0L
-        cmp.b    #h'01,R0L       ; SW4 のみ ON？
+        mov.b    @PDR5,R0L       ; 待ち処理の後に反対側（SW2）を確認
+        and.b    #h'05,R0L
+        cmp.b    #h'01,R0L       ; SW2 のみ ON？
         beq      left            ; → 左方向へ切り替え
         bra      right
 
@@ -73,8 +73,8 @@ left:   jsr      @LED8_ON        ; ---- 左方向（LED0 → LED7 の向き） -
         mov.b    #h'01,R0L       ; 左端を越えたら LED0 から
 l_save: mov.b    R0L,@LED8_DATA
         mov.b    @PDR5,R0L       ; 待ち処理の後に反対側（SW0）を確認
-        and.b    #h'11,R0L
-        cmp.b    #h'10,R0L       ; SW0 のみ ON？
+        and.b    #h'05,R0L
+        cmp.b    #h'04,R0L       ; SW0 のみ ON？
         beq      right           ; → 右方向へ切り替え
         bra      left
 

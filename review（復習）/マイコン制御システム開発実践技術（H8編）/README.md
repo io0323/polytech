@@ -21,7 +21,7 @@ H8/36064（H8/300H コア）を例に、マイコンの CPU・メモリ・I/O �
 | 10 | [スイッチ入力と論理演算](10_switch_input.md) | 入力電圧（VIL・VIH）、プルアップ抵抗と負論理 SW、SW0・SW2 の割当て、PCR5、AND・OR・NOT とビットマスク、asm02_sw01.asm（BLD・BST）、P50〜P57 の DC 特性（ハードウェアマニュアル）、ブレッドボード EIC-102B での配線、テスター（導通・抵抗・電圧）での確認、H8（CN5）とブレッドボードの配線ケース・抵抗の指定（4.7 kΩ・カラーコード）、配線図（全体・回路図・6 ステップの手順） |
 | 11 | [条件分岐でスイッチを判定する](11_switch_branch.md) | CMP と Z フラグ、BEQ・BNE、asm02_sw02（押すと点灯）、asm02_sw03（2 個の SW で点灯・消灯）、asm02_sw04（点滅の開始・停止）と実習の解答 |
 | 12 | [外付け LED とシフト命令](12_led_shift.md) | 外付け LED 8 灯の割当て（CN10、LED3 ＝ P70）と配線、SHLL・SHLR、4 灯（OR 0FH）・8 灯（点灯マスクと NOT）の順次点灯、8 ビットデータを PDR1・PDR7 へ出力、LED8_ON、asm03_led01〜03・012・013・03ex（配布ソース）と実習の解答、配線実習ヒントの解答（DC 特性・抵抗 10 kΩ・端子の対応） |
-| 13 | [複数のスイッチで LED を制御する](13_multi_switch.md) | SW0〜SW7 の割当て（P50〜P55・P66・P67）と配線、asm04_sw01（方向切替え・マスク 11H）、asm04_sw01ex（BEQ が戻らない理由）、SW_SCAN、BTST、asm04_sw02〜04 と実習の解答 |
+| 13 | [複数のスイッチで LED を制御する](13_multi_switch.md) | SW0〜SW7 の割当て（P50〜P55・P66・P67）と配線、SW 2 個 ＝ SW0・SW2／3 個 ＝ SW0〜SW2 の割当て、asm04_sw01（方向切替え・マスク 05H）、asm04_sw01ex（BEQ が戻らない理由）、SW_SCAN、BTST、asm04_sw02〜04 と実習の解答 |
 | 14 | [割込み処理](14_interrupt.md) | ポーリングと割込み、割込みの流れ、ウェイクアップ割込みの設定（ベクタ 0024H・PMR5・IEGR2・IWPR・IENR1・CCR）、RTS と RTE、ER0 を保護しない割込み処理の問題、6 日間のまとめ |
 
 このフォルダの中のノート：
@@ -52,7 +52,7 @@ H8/36064（H8/300H コア）を例に、マイコンの CPU・メモリ・I/O �
 | スイッチ入力と論理演算 | VIL・VIH、プルアップ、PCR5 の方向、AND・OR・NOT、マスク後の値、BLD・BST、ブレッドボードの挿し方、テスターでの切り分け、CN5 の電源ピン、プルアップの電流、カラーコード | [第10章](10_switch_input.md#確認問題) |
 | 条件分岐でスイッチを判定 | CMP と Z、BNE の分岐、状態の保持、比較値の入れ替え、timer の時間、押下の見逃し | [第11章](11_switch_branch.md#確認問題) |
 | 外付け LED とシフト命令 | LED3 ＝ P70、SHLL と OR 0F、80 の SHLL、2 ポート出力の値、P74・P76 と NMI、NOT 方式と OR 方式、抵抗の下限と 10 kΩ、VOH と消灯、待ち時間 | [第12章](12_led_shift.md#確認問題) |
-| 複数のスイッチ | SW6・SW7 の割当て、マスク 11H、BEQ が戻らない理由、SW_SCAN の値、同時押し、BTST、入力の遅れ | [第13章](13_multi_switch.md#確認問題) |
+| 複数のスイッチ | SW の数と割当て、SW6・SW7、マスク 05H、BEQ が戻らない理由、SW_SCAN の値、同時押し、BTST、入力の遅れ | [第13章](13_multi_switch.md#確認問題) |
 | 割込み処理 | ポーリングと割込み、ベクタ、I ビット、立下り、RTS と RTE、ER0 の破壊と対策、要因フラグ | [第14章](14_interrupt.md#確認問題) |
 
 ---
@@ -98,7 +98,7 @@ H8/36064（H8/300H コア）を例に、マイコンの CPU・メモリ・I/O �
 | 外付け LED | LED0〜2 ＝ P10〜P12、LED3 ＝ **P70**、LED4〜7 ＝ P14〜P17（CN10 の 8・7・6・1・5・4・3・2 番）。PCR1 ＝ H'FF、PCR7 ＝ H'01（P74・P76 は NMI につながるので出力にしない） |
 | シフト | SHLL：左へ（bit0 に 0）、SHLR：右へ（bit7 に 0）。4 灯 EF → DF → BF → 7F（SHLL ＋ OR 0F）、8 灯 01 → … → 80（SHLL、出力前に NOT） |
 | 2 ポート出力 | NOT → PDR1、SHLR × 3 → PDR7（元の bit3 → P70） |
-| 複数 SW | SW0〜5 ＝ P50〜P55（CN5 16〜11 番）、SW6・7 ＝ P66・P67（CN5 8・7 番）。SW_SCAN：PDR5 AND 3F ＋ PDR6 AND C0 → OR → NOT |
+| 複数 SW | 2 個 ＝ SW0・SW2、3 個 ＝ SW0・SW1・SW2。SW0〜5 ＝ P50〜P55（CN5 16〜11 番）、SW6・7 ＝ P66・P67（CN5 8・7 番）。SW_SCAN：PDR5 AND 3F ＋ PDR6 AND C0 → OR → NOT |
 | BTST | btst #n：bit n が 0 なら Z ＝ 1（負論理 SW の判定に） |
 | 割込み | ベクタ 0024H ＝ WKP。PMR5 ＝ 01H（P50 ＝ WKP0）、IEGR2 ＝ 00H（立下り）、IWPR ＝ 00H（フラグクリア）、IENR1 ＝ 20H、CCR ＝ 00H（I ＝ 0） |
 | RTS・RTE | RTS：PC を戻す。RTE：PC と CCR を戻す（汎用レジスタは自分で PUSH・POP） |
