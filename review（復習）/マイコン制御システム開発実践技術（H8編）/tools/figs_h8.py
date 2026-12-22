@@ -1740,13 +1740,16 @@ def header10(s, x, y, p=24, hl=None, title="CN10（10 ピン）"):
     return pos
 
 
-def bb_led_v(s, bb, c, color, label):
+def bb_led_v(s, bb, c, color, label, small=False):
     """溝をまたいで縦に挿した LED（アノード ＝ e 段、カソード ＝ f 段）"""
     x, ya, yk = bb.x(c), bb.y("e"), bb.y("f")
     s.line(x, ya, x, yk, color="#6b7280", w=2)
     s.circle(x, (ya + yk) / 2, 9, fill=color, stroke="#111", sw=1.5)
     s.circle(x, ya, 3, fill="#9ca3af", stroke="#111", sw=1)
     s.circle(x, yk, 3, fill="#9ca3af", stroke="#111", sw=1)
+    if small:
+        s.text(x, (ya + yk) / 2, label.replace("LED", ""), size=10, weight="bold", color="#fff")
+        return
     s.rect(x + 12, (ya + yk) / 2 - 9, 40, 18, fill="#fff", stroke=color, sw=1, rx=3)
     s.text(x + 32, (ya + yk) / 2, label, size=10, weight="bold", color=color)
 
@@ -2043,6 +2046,129 @@ def h57_wkp_timeline():
     save(s, "h57_wkp_timeline.svg")
 
 
+# ================================================================ プログラム別の配線図
+SW_SIG = {0: ("P50", 16), 1: ("P51", 15), 2: ("P52", 14), 3: ("P53", 13), 4: ("P54", 12), 5: ("P55", 11), 6: ("P66", 8), 7: ("P67", 7)}
+
+
+def wiring_combo(fname, title, sws=(), leds=(), note=None):
+    W = 1600
+    s = SVG(W, 720, title)
+    s.text(W / 2, 26, title, size=16, weight="bold")
+    bb = BB(330, 62, p=14, cols=63)
+    bb.draw(s, numbers=(1, 10, 20, 30, 40, 50, 60))
+    top = 62
+    bottom = 62 + bb.h
+    # CN5
+    s.rect(20, 46, 260, 360, fill="#1f2937", stroke=INK, sw=2, rx=10)
+    s.text(150, 66, "CPU ボード CN5（26 ピン）", size=12.5, color="#fff", weight="bold")
+    hl = {25: RED, 26: "#e5e7eb"}
+    for k in sws:
+        hl[SW_SIG[k][1]] = LCOL[k]
+    pos5 = header26(s, 214, 100, p=22, hl=hl, names="left")
+    for n, c, r, col in ((25, 2, "T+", RED), (26, 3, "B-", "#111827")):
+        x1, y1 = pos5[n]; x2, y2 = bb.x(c), bb.y(r)
+        if n % 2 == 0:
+            y1 -= 11
+            s.line(pos5[n][0], pos5[n][1], x1, y1, color=col, w=4)
+        d = f"M{x1},{y1} C{x1 + 70},{y1} {x2 - 50},{y2} {x2},{y2}"
+        s.path(d, color="#fff", w=8); s.path(d, color=col, w=4)
+        s.circle(x2, y2, 3.5, fill=col, stroke="#111", sw=1)
+    # SW
+    for k_i, k in enumerate(sws):
+        c0 = 5 + k_i * 4
+        tact_sw(s, bb, c0, f"SW{k}")
+        bb.wire(s, c0, "j", c0, "B-", "#111827", w=2.5)
+        xr, yr1, yr2 = bb.x(c0 + 2), bb.y("T+"), bb.y("b")
+        s.line(xr, yr1, xr, yr2, color="#6b7280", w=2)
+        s.rect(xr - 5, (yr1 + yr2) / 2 - 12, 10, 24, fill="#e9c98f", stroke="#92400e", sw=1.2, rx=4)
+        for kk, col in enumerate(("#facc15", "#7c3aed", "#dc2626", "#d4a017")):
+            s.rect(xr - 5, (yr1 + yr2) / 2 - 8 + kk * 4.4, 10, 2.2, fill=col, stroke="none")
+        x1, y1 = bb.x(c0 + 2), bb.y("c")
+        px, py = pos5[SW_SIG[k][1]]
+        lane = 40 + k_i * 2.4
+        dd = f"M{x1},{y1} L{x1 + 9},{y1} L{x1 + 9},{lane} L{px + 40 + k_i * 5},{lane} L{px + 40 + k_i * 5},{py} L{px},{py}"
+        s.path(dd, color="#fff", w=6); s.path(dd, color=LCOL[k], w=2.6)
+        s.circle(x1, y1, 3, fill=LCOL[k], stroke="#111", sw=1)
+        s.text(bb.x(c0 + 1), bottom + 16, f"{SW_SIG[k][0]}・{SW_SIG[k][1]}", size=9.5, color=LCOL[k], weight="bold")
+    # LED
+    if leds:
+        pos10 = header10(s, 190, 470, p=22, hl={LED_PIN[i]: LCOL[i] for i in leds})
+        order = sorted(leds, reverse=True)
+        for j, i in enumerate(order):
+            c = 40 + j * 3
+            bb_res27(s, bb, c)
+            bb_led_v(s, bb, c, LCOL[i], f"LED{i}", small=True)
+            s.text(bb.x(c), top + 10, f"LED{i}", size=9, color=LCOL[i], weight="bold")
+            x1, y1 = bb.x(c), bb.y("j")
+            px, py = pos10[LED_PIN[i]]
+            lane = bottom + 30 + j * 8
+            off = 60 + j * 6
+            dd = f"M{x1},{y1} L{x1},{lane} L{px + off},{lane} L{px + off},{py} L{px},{py}"
+            s.path(dd, color="#fff", w=6); s.path(dd, color=LCOL[i], w=2.6)
+            s.circle(x1, y1, 3, fill=LCOL[i], stroke="#111", sw=1)
+    else:
+        s.rect(40, 440, 240, 70, fill=LGRAY, stroke=MUTED, sw=1, rx=8)
+        s.text(160, 466, "外付け LED なし", size=13, weight="bold")
+        s.text(160, 488, "（内蔵 LED を使う）" if sws else "", size=11.5, color=MUTED)
+    # 部品表
+    y0 = 600
+    s.rect(330, y0 - 18, 1250, 118, fill=LGRAY, stroke=MUTED, sw=1, rx=8)
+    parts = []
+    def names(pre, xs):
+        xs = sorted(xs)
+        if len(xs) > 2 and xs == list(range(xs[0], xs[-1] + 1)):
+            return f"{pre}{xs[0]}〜{pre}{xs[-1]}"
+        return "・".join(f"{pre}{v}" for v in xs)
+    if sws:
+        parts.append(f"タクト SW {len(sws)} 個（{names('SW', sws)}）＋ 4.7 kΩ（黄・紫・赤・金）{len(sws)} 本")
+    if leds:
+        parts.append(f"LED {len(leds)} 個（{names('LED', leds)}）＋ 10 kΩ（茶・黒・橙・金）{len(leds)} 本")
+    s.text(346, y0, "部品：" + " ／ ".join(parts), size=12.5, anchor="start", weight="bold")
+    s.text(346, y0 + 24, "電源：CN5 25 番（+3V3）→ 上の＋レール、26 番（GND）→ 下の −レール。23 番（+5V）・24 番（VBATT）にはつながない", size=12, anchor="start")
+    if sws:
+        s.text(346, y0 + 46, "SW：上半分の右の列 ＝ 信号側（4.7 kΩ で上の＋レールへ、c 段から CN5 へ）／ 下半分の左の列（j 段）→ 下の −レール", size=12, anchor="start")
+    if leds:
+        s.text(346, y0 + (68 if sws else 46), "LED：溝をまたいで縦に挿す（A ＝ 上半分・10 kΩ で上の＋レールへ、K ＝ 下半分・j 段から CN10 へ）", size=12, anchor="start")
+    if note:
+        s.text(346, y0 + 90, note, size=12, anchor="start", color=RED)
+    save(s, fname)
+
+
+def h58_w_sw2():
+    wiring_combo("h58_w_sw2.svg", "配線図：asm02_sw01〜04（第10・11章）── SW0・SW2 ＋ 内蔵 LED", sws=(0, 2),
+                 note="出力は基板の内蔵 LED（橙 P60・緑 P64）なので、外付け LED は不要")
+
+
+def h59_w_led4():
+    wiring_combo("h59_w_led4.svg", "配線図：asm03_led01・012・013（第12章）── 外付け LED 4 灯（LED4〜7）", leds=(4, 5, 6, 7),
+                 note="GND（26 番）は LED には使わないが、後の SW の実習に備えて下の −レールにつないでおいてよい")
+
+
+def h60_w_led8():
+    wiring_combo("h60_w_led8.svg", "配線図：asm03_led02・03・03ex（第12章）── 外付け LED 8 灯（LED0〜7）", leds=tuple(range(8)),
+                 note="LED3 だけ P70（CN10 の 1 番）。4 灯の配線に LED0〜3 を 4 組追加する")
+
+
+def h61_w_sw01():
+    wiring_combo("h61_w_sw01.svg", "配線図：asm04_sw01（第13章）── SW0・SW2 ＋ 外付け LED 8 灯", sws=(0, 2), leds=tuple(range(8)),
+                 note="SW0 ＝ 右方向、SW2 ＝ 左方向（マスク 05H）")
+
+
+def h62_w_sw01ex():
+    wiring_combo("h62_w_sw01ex.svg", "配線図：asm04_sw01ex（第13章）── SW0・SW1・SW2 ＋ 外付け LED 8 灯", sws=(0, 1, 2), leds=tuple(range(8)),
+                 note="SW0 ＝ 右方向、SW2 ＝ 左方向、SW1 ＝ 全消灯。SW1（P51・15 番）を 1 個追加する")
+
+
+def h63_w_sw8():
+    wiring_combo("h63_w_sw8.svg", "配線図：asm04_sw02・03・04（第13章）── SW0〜SW7 ＋ 外付け LED 8 灯", sws=tuple(range(8)), leds=tuple(range(8)),
+                 note="SW6・SW7 はポート 6（P66・P67、CN5 の 8・7 番）。P54・P55・P66・P67 はモータ制御との競合を確認")
+
+
+def h64_w_wkp():
+    wiring_combo("h64_w_wkp.svg", "配線図：asm05_wkp01（第14章）── SW0（WKP0）＋ 内蔵 LED", sws=(0,),
+                 note="SW0 を押した瞬間（立下り）に割込み。表示は内蔵 LED（PDR6）")
+
+
 ALL = [h01_mcu, h02_io_flow, h03_bus, h04_hw_sw, h05_cycle, h06_cpu_detail, h07_languages, h08_sizes, h09_memtypes,
        h10_regs, h11_ccr, h12_sfr, h13_memmap, h14_endian, h15_mem_vs_reg, h16_build, h17_addressing, h18_reg_change,
        h19_reset, h20_jmp_bra, h21_devflow, h22_steprun,
@@ -2051,7 +2177,8 @@ ALL = [h01_mcu, h02_io_flow, h03_bus, h04_hw_sw, h05_cycle, h06_cpu_detail, h07_
        h36_bb_overview, h37_bb_tactsw, h38_bb_sw_wiring, h39_tester_continuity, h40_tester_resistance, h41_tester_voltage,
        h42_cn5_map, h43_led_wiring, h44_color_code,
        h45_system, h46_schematic, h47_steps, h48_vih_vil, h49_p5_dc,
-       h50_led8_wiring, h51_shift, h52_two_ports, h53_sw8_wiring, h54_sw_scan, h55_polling_interrupt, h56_rts_rte, h57_wkp_timeline]
+       h50_led8_wiring, h51_shift, h52_two_ports, h53_sw8_wiring, h54_sw_scan, h55_polling_interrupt, h56_rts_rte, h57_wkp_timeline,
+       h58_w_sw2, h59_w_led4, h60_w_led8, h61_w_sw01, h62_w_sw01ex, h63_w_sw8, h64_w_wkp]
 
 if __name__ == "__main__":
     for f in ALL:
