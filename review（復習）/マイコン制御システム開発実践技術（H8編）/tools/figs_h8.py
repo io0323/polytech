@@ -1258,7 +1258,7 @@ def h43_led_wiring():
         s.circle(x2, y2, 3.5, fill=ORANGE, stroke="#111", sw=1)
     s.text(40, 400, "流れる向き：＋レール（3.3 V）→ 抵抗 → LED のアノード（A・長い足）→ カソード（K・短い足）→ CN10 の端子 → マイコンが L を出すと点灯", size=12.5, anchor="start")
     s.text(40, 426, "LED の 2 本の足は別の列に挿す（同じ列だと短絡）。抵抗は LED 1 個に 1 本", size=12.5, anchor="start")
-    s.text(40, 452, "抵抗値の目安：(3.3 V − VF) ÷ 流したい電流。VF ＝ 2.0 V、5 mA なら 260 Ω → 近い市販値 270 Ω や 330 Ω（約 3.9 mA）を使う", size=12.5, anchor="start")
+    s.text(40, 452, "抵抗値の目安：(3.3 V − VF) ÷ 電流。ポート 1 の許容電流は 3.3 V 時 1 端子 0.5 mA まで → (3.3 − 2.0) ÷ 0.5 mA ＝ 2.6 kΩ 以上 → 2.7 kΩ（赤・紫・赤・金、約 0.48 mA）", size=12.5, anchor="start")
     s.text(40, 478, "※ CN10 の 1 番ピンは資料により P20・P70 の表記がある。LED3 を使う前に基板の表記で確認", size=12, anchor="start", color=MUTED)
     s.text(40, 504, "図の列番号・抵抗値は一例。実際の部品と値は指定に従う", size=12, anchor="start", color=MUTED)
     save(s, "h43_led_wiring.svg")
@@ -1268,11 +1268,11 @@ def bb_resistor330(s, xa, ya, xb, yb):
     mx, my = (xa + xb) / 2, (ya + yb) / 2
     s.line(xa, ya, xb, yb, color="#6b7280", w=2)
     s.rect(mx - 6, my - 14, 12, 28, fill="#e9c98f", stroke="#92400e", sw=1.5, rx=5)
-    for k, col in enumerate(("#f97316", "#f97316", "#8b4513", "#d4a017")):
+    for k, col in enumerate(("#dc2626", "#7c3aed", "#dc2626", "#d4a017")):
         s.rect(mx - 6, my - 9 + k * 5, 12, 2.5, fill=col, stroke="none")
     s.circle(xa, ya, 3, fill="#9ca3af", stroke="#111", sw=1)
     s.circle(xb, yb, 3, fill="#9ca3af", stroke="#111", sw=1)
-    s.text(mx + 10, my, "330 Ω", size=10.5, anchor="start", weight="bold")
+    s.text(mx + 10, my, "2.7 kΩ", size=10.5, anchor="start", weight="bold")
 
 
 def tester(s, x, y, mode, display, scale=1.0):
@@ -1655,6 +1655,65 @@ def h48_vih_vil():
     save(s, "h48_vih_vil.svg")
 
 
+def h49_p5_dc():
+    s = SVG(1150, 600, "P50〜P57 の DC 特性（Vcc ＝ 3.3 V）")
+    s.text(575, 26, "P50〜P57 の DC 特性を電圧の目盛りで見る（Vcc ＝ 3.3 V）", size=16, weight="bold")
+    y0, y1 = 520, 80          # 0 V → y0、3.6 V → y1
+    def Y(v):
+        return y0 - (y0 - y1) * v / 3.6
+    # 目盛り
+    for v in (0, 0.4, 0.66, 1.3, 2.64, 2.8, 3.3, 3.6):
+        s.line(70, Y(v), 80, Y(v), w=1.5)
+        s.text(64, Y(v), f"{v:g} V", size=11, anchor="end", color=MUTED)
+    s.line(80, Y(0), 80, Y(3.6), w=1.5)
+    # 出力側（左の柱）
+    s.text(230, 60, "出力（この端子が出す電圧）", size=13, weight="bold")
+    s.rect(160, Y(3.3), 140, Y(2.8) - Y(3.3), fill=LRED, stroke=RED, sw=2)
+    s.text(230, (Y(3.3) + Y(2.8)) / 2, "H 出力 P50〜P55", size=11.5, weight="bold", color=RED)
+    s.text(230, (Y(3.3) + Y(2.8)) / 2 + 16, "VOH ≥ Vcc − 0.5 ＝ 2.8 V", size=10.5, color=RED)
+    s.rect(160, Y(3.3), 140, Y(1.3) - Y(3.3), fill="none", stroke=ORANGE, sw=2, dash="6,4")
+    s.text(230, (Y(2.8) + Y(1.3)) / 2, "H 出力 P56・P57", size=11.5, weight="bold", color=ORANGE)
+    s.text(230, (Y(2.8) + Y(1.3)) / 2 + 16, "VOH ≥ Vcc − 2.0 ＝ 1.3 V", size=10.5, color=ORANGE)
+    s.rect(160, Y(0.4), 140, Y(0) - Y(0.4), fill=LBLUE, stroke=BLUE, sw=2)
+    s.text(230, (Y(0.4) + Y(0)) / 2, "L 出力 VOL ≤ 0.4 V", size=11.5, weight="bold", color=BLUE)
+    s.text(230, Y(0) + 20, "（IOH・IOL ＝ 0.1・0.4 mA の条件）", size=10.5, color=MUTED)
+    # 入力側（右の柱）
+    s.text(560, 60, "入力（この端子がどう読むか）", size=13, weight="bold")
+    s.rect(490, Y(3.6), 140, Y(2.64) - Y(3.6), fill=LRED, stroke=RED, sw=2)
+    s.text(560, (Y(3.6) + Y(2.64)) / 2 - 8, "H と読む", size=12, weight="bold", color=RED)
+    s.text(560, (Y(3.6) + Y(2.64)) / 2 + 10, "VIH：2.64〜3.6 V", size=10.5, color=RED)
+    s.rect(490, Y(2.64), 140, Y(0.66) - Y(2.64), fill="#f3f4f6", stroke=MUTED, sw=1.5, dash="6,4")
+    s.text(560, (Y(2.64) + Y(0.66)) / 2, "不定", size=13, weight="bold", color=MUTED)
+    s.rect(490, Y(0.66), 140, Y(0) - Y(0.66), fill=LBLUE, stroke=BLUE, sw=2)
+    s.text(560, (Y(0.66) + Y(0)) / 2 - 8, "L と読む", size=12, weight="bold", color=BLUE)
+    s.text(560, (Y(0.66) + Y(0)) / 2 + 10, "VIL：−0.3〜0.66 V", size=10.5, color=BLUE)
+    # マージン
+    s.line(300, Y(2.8), 490, Y(2.8), color=RED, w=1, dash="3,3")
+    s.line(300, Y(0.4), 490, Y(0.4), color=BLUE, w=1, dash="3,3")
+    arrow(s, 395, Y(2.8), 395, Y(2.64), color=RED, w=1.6, both=True)
+    s.text(402, Y(2.72) - 14, "余裕 0.16 V", size=10.5, anchor="start", color=RED, weight="bold")
+    arrow(s, 395, Y(0.4), 395, Y(0.66), color=BLUE, w=1.6, both=True)
+    s.text(402, Y(0.53) - 2, "余裕 0.26 V", size=10.5, anchor="start", color=BLUE, weight="bold")
+    s.line(300, Y(1.3), 490, Y(1.3), color=ORANGE, w=1, dash="3,3")
+    s.text(395, Y(1.3) + 16, "1.3 V は H と読めない", size=10.5, color=ORANGE, weight="bold")
+    # 電流の表
+    s.rect(680, 70, 450, 450, fill=LGRAY, stroke=MUTED, sw=1, rx=10)
+    s.text(905, 94, "電流の規格（Vcc ＝ 3.3 V で使える値）", size=13, weight="bold")
+    rows = [("入力リーク電流 |IIL|", "1.0 µA 以下"), ("プルアップ MOS 電流（P50〜P55）", "約 60 µA（参考値）"),
+            ("P56・P57 のプルアップ MOS", "なし"), ("入力容量 CIN", "15 pF 以下"),
+            ("出力 L 許容電流 IOL（1 端子）", "0.5 mA まで"), ("出力 H 許容電流 −IOH（1 端子）", "0.2 mA まで"),
+            ("IOL 総和（ポート 6 等以外）", "20 mA まで"), ("−IOH 総和（全出力端子）", "8.0 mA まで"),
+            ("参考：ポート 6 の IOL（1 端子）", "10 mA まで")]
+    for k, (a, b) in enumerate(rows):
+        y = 128 + k * 40
+        s.rect(694, y - 15, 422, 32, fill="#fff", stroke="#e5e7eb", sw=1, rx=4)
+        s.text(704, y, a, size=11.5, anchor="start")
+        s.text(1106, y, b, size=12, anchor="end", weight="bold", color=PURPLE if k == 8 else INK)
+    s.text(905, 498, "Vcc ＝ 4.0〜5.5 V の条件の行は 3.3 V では使わない", size=11, color=MUTED)
+    s.text(575, 576, "出典：ハードウェアマニュアル 21.2.2 DC 特性（表 21.2）の P50〜P57 に当てはまる行を Vcc ＝ 3.3 V で計算", size=11.5, color=MUTED)
+    save(s, "h49_p5_dc.svg")
+
+
 ALL = [h01_mcu, h02_io_flow, h03_bus, h04_hw_sw, h05_cycle, h06_cpu_detail, h07_languages, h08_sizes, h09_memtypes,
        h10_regs, h11_ccr, h12_sfr, h13_memmap, h14_endian, h15_mem_vs_reg, h16_build, h17_addressing, h18_reg_change,
        h19_reset, h20_jmp_bra, h21_devflow, h22_steprun,
@@ -1662,7 +1721,7 @@ ALL = [h01_mcu, h02_io_flow, h03_bus, h04_hw_sw, h05_cycle, h06_cpu_detail, h07_
        h32_pullup, h33_mask05, h34_bld_bst, h35_sw04_flow,
        h36_bb_overview, h37_bb_tactsw, h38_bb_sw_wiring, h39_tester_continuity, h40_tester_resistance, h41_tester_voltage,
        h42_cn5_map, h43_led_wiring, h44_color_code,
-       h45_system, h46_schematic, h47_steps, h48_vih_vil]
+       h45_system, h46_schematic, h47_steps, h48_vih_vil, h49_p5_dc]
 
 if __name__ == "__main__":
     for f in ALL:
