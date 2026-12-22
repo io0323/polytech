@@ -1,4 +1,4 @@
-; asm03_led03.asm（想定ソース：LED8_ON サブルーチンを使って 8 灯を順次点灯）
+; asm03_led03.asm
 ;
         .cpu     300hn
 
@@ -8,61 +8,103 @@
         .section PResetPRG,code,locate=h'0400
 
 CCR_Init .equ    b'10000000
-TCSRWD   .equ    h'ffc0
-PCR1     .equ    h'ffe4          ; ポート 1 の入出力設定
-PDR1     .equ    h'ffd4          ; ポート 1 のデータ（LED0〜2・LED4〜7）
-PCR7     .equ    h'ffea          ; ポート 7 の入出力設定
-PDR7     .equ    h'ffda          ; ポート 7 のデータ（LED3 ＝ P70）
-LED8_DATA .equ   h'fb80          ; RAM：8 灯の点灯パターン（点灯させたい bit を 1）
+TCSRWD   .equ    h'FFC0
+PCR1     .equ    H'FFE4          ; PCR1 は PDR1 を設定するためのレジスタ
+PDR1     .equ    H'FFD4          ; GPIO_1
+PCR7     .equ    H'FFEA          ; PCR7 は PDR7 を設定するためのレジスタ
+PDR7     .equ    H'FFDA          ; GPIO_7
+
+LED8_DATA .equ   H'FB80
+; FB80〜FF7F 番地の 1kB 分はユーザ用の RAM エリア。
+; そこに LED8_DATA という 8bit の領域を確保した。
 
 _PowerON_Reset:
-        mov.l    #h'ff80,sp      ; スタックポインタの設定
-        ldc.b    #CCR_Init,ccr   ; CCR：割込みを禁止（I ビット ＝ 1）
-        mov.b    #h'92,R0L       ; ウォッチドッグタイマを停止
+        mov.l    #h'FF80, sp     ; スタックポインタの設定
+        ldc.b    #CCR_Init, ccr  ; CCR：コントロールコードレジスタの設定
+        mov.b    #h'92,R0L       ; ウオッチドッグタイマを停止
         mov.b    R0L,@TCSRWD     ;   TCSRWD への書込みは、
         mov.b    R0L,@TCSRWD     ;   仕様により 2 回行うことになっている。
 
         jmp      @_main
 
         .section P,code,locate=h'0800
-_main:
-        mov.b    #h'f7,R0L       ; h'f7 = b'11110111
-        mov.b    R0L,@PCR1       ; P10〜P12・P14〜P17 を出力（P13 は存在しない）
-        mov.b    #h'01,R0L
-        mov.b    R0L,@PCR7       ; P70 を出力
+_main:  mov.b    #h'ff,R0L       ; PDR1 を全て出力に設定
+        mov.b    R0L,@PCR1       ; PDR1-4567 に LED を負論理接続
+        mov.b    #b'00000001,R0L ; PDR7 の 0 ビット目のみ出力
+        mov.b    R0L,@PCR7       ; PDR70 に LED を負論理接続
 
-        mov.b    #h'01,R0L       ; 初期パターン：LED0
-        mov.b    R0L,@LED8_DATA
+rest:   mov.b    #b'00000001,R0L ; LED 点灯パターンの初期値を設定
+        mov.b    R0L,@LED8_DATA  ; 点灯データを LED8_DATA に格納して保全。
+loop:   jsr      @LED8_ON
+        jsr      @timer1s        ; 1s 時間待ち
+        shll.b   R0L             ; R0L のデータを左へ 1bit シフト
+        mov.b    R0L,@LED8_DATA  ; 加工したデータを再度 LED8_DATA で保全。
+        cmp.b    #h'00,R0L       ; h'00 と R0L を比較（左端にたどり着いたか?）
+        bne      loop            ;   等しくなければ loop へジャンプ
+        bra      rest            ; 再度 LED の点灯データをセット
 
-loop:   jsr      @LED8_ON        ; LED8_DATA を LED へ出力
-        jsr      @timer          ; 約 0.1 秒待つ
-        mov.b    @LED8_DATA,R0L
-        shll.b   R0L             ; 1 の位置を左へ移す
-        bne      next
-        mov.b    #h'01,R0L       ; 端を越えたら初期パターンへ
-next:   mov.b    R0L,@LED8_DATA
-        bra      loop
-
-; ---- LED8_ON：LED8_DATA（1 ＝ 点灯）を負論理にして PDR1 と PDR7 へ出力 ----
 LED8_ON:
-        push.l   ER0             ; 呼び出し元の ER0 を保護
-        mov.b    @LED8_DATA,R0L  ; 点灯パターン（正論理）を読む
-        not.b    R0L             ; 負論理に変換（点灯させる bit を 0 に）
-        mov.b    R0L,@PDR1       ; LED0〜2・LED4〜7 へ（P13 はないので bit3 は端子に出ない）
-        shlr.b   R0L             ; 3 回右シフトして、
-        shlr.b   R0L             ;   元の bit3（LED3）を
-        shlr.b   R0L             ;   bit0 へ移す
-        mov.b    R0L,@PDR7       ; LED3（P70）へ
+        push.l   ER0             ; 本来、定型で全レジスタの値をスタックに退避させる。
+        push.l   ER1
+        push.l   ER2
+        push.l   ER3
+        push.l   ER4
+        push.l   ER5
+        push.l   ER6
+
+        mov.b    @LED8_DATA,R0L  ; 出力したい 8 ビットデータを LED8_DATA（FB80 番地）にセット
+        not.b    R0L             ; データを反転して、負論理用の点灯データにする。
+        mov.b    R0L,@PDR1       ; まず PDR1 に出力（PDR10,11,12,14,15,16,17）
+        shlr.b   R0L             ; PDR13 がないので、3 ビット目のデータを PDR70 に出力する。
+        shlr.b   R0L             ; PDR13 に出力したかった R0L のデータを右に 3 回シフト
+        shlr.b   R0L             ; 出力したい 3 ビット目のデータが 0 ビット目に移動したので、
+        mov.b    R0L,@PDR7       ; R0L のデータを PDR7 へ出力。0 ビット目だけが反映される。
+
+        pop.l    ER6             ; 退避させたデータの復帰。
+        pop.l    ER5             ; LIFO なので、処理順序に気を付ける。
+        pop.l    ER4             ; ER7 はスタックエリアなので触らない。
+        pop.l    ER3
+        pop.l    ER2
+        pop.l    ER1
         pop.l    ER0
         rts
 
-; ---- timer：約 0.1 秒待つサブルーチン（ER0 は保存・復帰する） ----
-timer:  push.l   ER0             ; 10 ステート：ER0 を退避
-        mov.l    #d'150000,ER0   ;  6 ステート：繰返し回数
-T1:     dec.l    #1,ER0          ;  2 ステート
-        nop                      ;  2 ステート
-        bne      T1              ;  4 ステート（8 × 150000 ＝ 1,200,000 ステート ≒ 0.1 秒）
-        pop.l    ER0             ; 10 ステート：ER0 を復帰
+timer1s:
+        push.l   ER0             ; 0.1 秒のタイマーサブルーチンを 10 回繰返す。
+        mov.b    #d'10,R0L
+T1s:    jsr      @timer
+        dec.b    R0L
+        bne      T1s
+        pop.l    ER0
         rts
 
+timer:  push.l   ER0             ;10 ステート：1 回
+        mov.l    #d'150000,ER0   ; 6 ステート：1 回
+T1:     dec.l    #1,ER0          ; 2 ステート：繰返し
+        nop                      ; 2 ステート：繰返し
+        bne      T1              ; 4 ステート：繰返し
+        pop.l    ER0             ;10 ステート：1 回
+        rts
+
+        .section USER_DATA,data,locate=h'FB80   ; FB80 番地以降の領域を
+                                                ; データエリアとして確保。
+;       .data.b  h'55            ; .data 命令を用いて初期値を設定しなくても、
+                                 ; 領域としては確保されている。
         .end
+
+;ボード上で PDR74 が NMI に接続されているので、PDR74 を出力に設定すると、
+;その瞬間に PDR74 に出力が得られ、その信号で NMI がかかってしまう。
+;よって、PDR74 は入力に設定する必要がある。（設定値 1:出力／0:入力）
+;配線については、マイコンボードの配線図（回路図）を参照のこと。
+
+;PDR1 と PDR7 を使って 8 ビット出力をする
+;
+;レジスタ □□□□■□□□
+;          PPPPPPPP
+;          DDDDDDDD
+;          RRRRRRRR
+;          11117111
+;          76540210
+;
+;LED       ○○○○○○○○
+;          76543210

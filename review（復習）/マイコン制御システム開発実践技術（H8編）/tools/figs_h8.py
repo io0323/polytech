@@ -1258,7 +1258,7 @@ def h43_led_wiring():
         s.circle(x2, y2, 3.5, fill=ORANGE, stroke="#111", sw=1)
     s.text(40, 400, "流れる向き：＋レール（3.3 V）→ 抵抗 → LED のアノード（A・長い足）→ カソード（K・短い足）→ CN10 の端子 → マイコンが L を出すと点灯", size=12.5, anchor="start")
     s.text(40, 426, "LED の 2 本の足は別の列に挿す（同じ列だと短絡）。抵抗は LED 1 個に 1 本", size=12.5, anchor="start")
-    s.text(40, 452, "抵抗値の目安：(3.3 V − VF) ÷ 電流。ポート 1 の許容電流は 3.3 V 時 1 端子 0.5 mA まで → (3.3 − 2.0) ÷ 0.5 mA ＝ 2.6 kΩ 以上 → 2.7 kΩ（赤・紫・赤・金、約 0.48 mA）", size=12.5, anchor="start")
+    s.text(40, 452, "抵抗値：VOL の保証条件 IOL ＝ 0.4 mA を超えないよう R ≧ 3.3 V ÷ 0.4 mA ＝ 8.25 kΩ → 10 kΩ（茶・黒・橙・金、最大 0.33 mA）", size=12.5, anchor="start")
     s.text(40, 478, "CN10 の 1 番ピンは P70（LED3）。配布コードも LED3 を PDR7 の bit0 に出力している", size=12, anchor="start", color=MUTED)
     s.text(40, 504, "図の列番号・抵抗値は一例。実際の部品と値は指定に従う", size=12, anchor="start", color=MUTED)
     save(s, "h43_led_wiring.svg")
@@ -1268,11 +1268,11 @@ def bb_resistor330(s, xa, ya, xb, yb):
     mx, my = (xa + xb) / 2, (ya + yb) / 2
     s.line(xa, ya, xb, yb, color="#6b7280", w=2)
     s.rect(mx - 6, my - 14, 12, 28, fill="#e9c98f", stroke="#92400e", sw=1.5, rx=5)
-    for k, col in enumerate(("#dc2626", "#7c3aed", "#dc2626", "#d4a017")):
+    for k, col in enumerate(("#8b4513", "#111111", "#f97316", "#d4a017")):
         s.rect(mx - 6, my - 9 + k * 5, 12, 2.5, fill=col, stroke="none")
     s.circle(xa, ya, 3, fill="#9ca3af", stroke="#111", sw=1)
     s.circle(xb, yb, 3, fill="#9ca3af", stroke="#111", sw=1)
-    s.text(mx + 10, my, "2.7 kΩ", size=10.5, anchor="start", weight="bold")
+    s.text(mx + 10, my, "10 kΩ", size=10.5, anchor="start", weight="bold")
 
 
 def tester(s, x, y, mode, display, scale=1.0):
@@ -1756,7 +1756,7 @@ def bb_res27(s, bb, c):
     mx, my = xa, (ya + yb) / 2
     s.line(xa, ya, xb, yb, color="#6b7280", w=2)
     s.rect(mx - 5, my - 13, 10, 26, fill="#e9c98f", stroke="#92400e", sw=1.2, rx=4)
-    for k, col in enumerate(("#dc2626", "#7c3aed", "#dc2626", "#d4a017")):
+    for k, col in enumerate(("#8b4513", "#111111", "#f97316", "#d4a017")):
         s.rect(mx - 5, my - 8 + k * 4.6, 10, 2.2, fill=col, stroke="none")
     s.circle(xa, ya, 2.6, fill="#9ca3af", stroke="#111", sw=1)
     s.circle(xb, yb, 2.6, fill="#9ca3af", stroke="#111", sw=1)
@@ -1764,7 +1764,7 @@ def bb_res27(s, bb, c):
 
 def h50_led8_wiring():
     s = SVG(1250, 640, "外付け LED 8 灯の配線（CN10）")
-    s.text(625, 26, "外付け LED 8 灯の配線例：上の＋レール → 2.7 kΩ → LED（A → K）→ CN10（負論理：L で点灯）", size=15, weight="bold")
+    s.text(625, 26, "外付け LED 8 灯の配線例：上の＋レール → 10 kΩ → LED（A → K）→ CN10（負論理：L で点灯）", size=15, weight="bold")
     bb = BB(300, 60, p=14, cols=60)
     bb.draw(s, numbers=(1, 10, 20, 30, 40, 50, 60))
     pos = header10(s, 190, 430, hl={LED_PIN[i]: LCOL[i] for i in range(8)})
@@ -1785,8 +1785,8 @@ def h50_led8_wiring():
         s.circle(x1, y1, 3, fill=LCOL[i], stroke="#111", sw=1)
     s.rect(300, 560, 930, 70, fill=LGRAY, stroke=MUTED, sw=1, rx=8)
     s.text(316, 580, "LED は溝をまたいで縦に挿す：アノード（A・長い足）＝ 上半分（e 段）、カソード（K・短い足）＝ 下半分（f 段）", size=12, anchor="start")
-    s.text(316, 602, "抵抗 2.7 kΩ（赤・紫・赤・金）：上の＋レール ↔ アノードの列（上半分）。カソードの列（下半分の j 段）から CN10 へ", size=12, anchor="start")
-    s.text(316, 624, "4 灯演習は LED4〜7（CN10 の 5・4・3・2 番）だけ配線すればよい。LED の電流は 1 個 約 0.48 mA（ポート 1・7 は 3.3 V 時 0.5 mA まで）", size=12, anchor="start", color=MUTED)
+    s.text(316, 602, "抵抗 10 kΩ（茶・黒・橙・金）：上の＋レール ↔ アノードの列（上半分）。カソードの列（下半分の j 段）から CN10 へ", size=12, anchor="start")
+    s.text(316, 624, "4 灯演習は LED4〜7（CN10 の 5・4・3・2 番）だけ配線すればよい。LED の電流は 1 個 最大 0.33 mA（VF・VOL を 0 V とした上限。IOL ＝ 0.4 mA の保証条件以内）", size=12, anchor="start", color=MUTED)
     save(s, "h50_led8_wiring.svg")
 
 
