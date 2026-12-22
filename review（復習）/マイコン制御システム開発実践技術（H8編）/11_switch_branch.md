@@ -1,6 +1,6 @@
 # 第11章　条件分岐でスイッチを判定する
 
-[← 前の章：スイッチ入力と論理演算](10_switch_input.md) ｜ [目次](README.md)
+[← 前の章：スイッチ入力と論理演算](10_switch_input.md) ｜ [目次](README.md) ｜ [次の章：外付け LED とシフト命令 →](12_led_shift.md)
 
 〜 マスクした値を CMP で比べ、BEQ・BNE で処理を切り替える 〜
 
@@ -456,4 +456,4 @@ timer の `mov.l #d'150000,ER0` を **`#d'300000`** にします（待ち 1 回�
 
 ---
 
-[← 前の章：スイッチ入力と論理演算](10_switch_input.md) ｜ [目次](README.md)
+[← 前の章：スイッチ入力と論理演算](10_switch_input.md) ｜ [目次](README.md) ｜ [次の章：外付け LED とシフト命令 →](12_led_shift.md)

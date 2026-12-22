@@ -1216,7 +1216,7 @@ def h43_led_wiring():
     # CN10（10 ピン）
     s.rect(20, 60, 250, 230, fill="#1f2937", stroke=INK, sw=2, rx=10)
     s.text(145, 82, "CPU ボード CN10（10 ピン）", size=13, color="#fff", weight="bold")
-    cn = {9: "空き", 10: "空き", 7: "P11", 8: "P10", 5: "P14", 6: "P12", 3: "P16", 4: "P15", 1: "P20 ※", 2: "P17"}
+    cn = {9: "空き", 10: "空き", 7: "P11", 8: "P10", 5: "P14", 6: "P12", 3: "P16", 4: "P15", 1: "P70", 2: "P17"}
     pos = {}
     for k in range(5):
         for n, xx in ((10 - 2 * k, 150), (9 - 2 * k, 174)):
@@ -1259,7 +1259,7 @@ def h43_led_wiring():
     s.text(40, 400, "流れる向き：＋レール（3.3 V）→ 抵抗 → LED のアノード（A・長い足）→ カソード（K・短い足）→ CN10 の端子 → マイコンが L を出すと点灯", size=12.5, anchor="start")
     s.text(40, 426, "LED の 2 本の足は別の列に挿す（同じ列だと短絡）。抵抗は LED 1 個に 1 本", size=12.5, anchor="start")
     s.text(40, 452, "抵抗値の目安：(3.3 V − VF) ÷ 電流。ポート 1 の許容電流は 3.3 V 時 1 端子 0.5 mA まで → (3.3 − 2.0) ÷ 0.5 mA ＝ 2.6 kΩ 以上 → 2.7 kΩ（赤・紫・赤・金、約 0.48 mA）", size=12.5, anchor="start")
-    s.text(40, 478, "※ CN10 の 1 番ピンは資料により P20・P70 の表記がある。LED3 を使う前に基板の表記で確認", size=12, anchor="start", color=MUTED)
+    s.text(40, 478, "CN10 の 1 番ピンは P70（LED3）。配布コードも LED3 を PDR7 の bit0 に出力している", size=12, anchor="start", color=MUTED)
     s.text(40, 504, "図の列番号・抵抗値は一例。実際の部品と値は指定に従う", size=12, anchor="start", color=MUTED)
     save(s, "h43_led_wiring.svg")
 
@@ -1714,6 +1714,335 @@ def h49_p5_dc():
     save(s, "h49_p5_dc.svg")
 
 
+# ================================================================ テキスト④⑤⑥
+CN10_PINS = {10: "空き", 9: "空き", 8: "P10", 7: "P11", 6: "P12", 5: "P14", 4: "P15", 3: "P16", 2: "P17", 1: "P70"}
+LED_PIN = {0: 8, 1: 7, 2: 6, 3: 1, 4: 5, 5: 4, 6: 3, 7: 2}
+LED_SIG = {0: "P10", 1: "P11", 2: "P12", 3: "P70", 4: "P14", 5: "P15", 6: "P16", 7: "P17"}
+LCOL = ["#e11d48", "#ea580c", "#ca8a04", "#16a34a", "#0891b2", "#2563eb", "#7c3aed", "#db2777"]
+
+
+def header10(s, x, y, p=24, hl=None, title="CN10（10 ピン）"):
+    hl = hl or {}
+    s.rect(x - 150, y - 46, 200, 5 * p + 66, fill="#1f2937", stroke=INK, sw=2, rx=8)
+    s.text(x - 50, y - 26, title, size=12.5, color="#fff", weight="bold")
+    s.rect(x - 16, y - 16, p + 32, 4 * p + 32, fill="#111827", stroke="#6b7280", sw=1.5, rx=3)
+    pos = {}
+    for k in range(5):
+        ev, od = 10 - 2 * k, 9 - 2 * k
+        yy = y + k * p
+        for n, xx in ((ev, x), (od, x + p)):
+            pos[n] = (xx, yy)
+            c = hl.get(n)
+            s.rect(xx - 6, yy - 6, 12, 12, fill=c or "#d1d5db", stroke="#fff", sw=1.2)
+        c1, c2 = hl.get(ev), hl.get(od)
+        s.text(x - 84, yy, f"{CN10_PINS[ev]} {ev} ／", size=10, anchor="end", color=c1 or "#9ca3af", weight="bold" if c1 else "normal")
+        s.text(x - 24, yy, f"{od} {CN10_PINS[od]}", size=10, anchor="end", color=c2 or "#9ca3af", weight="bold" if c2 else "normal")
+    return pos
+
+
+def bb_led_v(s, bb, c, color, label):
+    """溝をまたいで縦に挿した LED（アノード ＝ e 段、カソード ＝ f 段）"""
+    x, ya, yk = bb.x(c), bb.y("e"), bb.y("f")
+    s.line(x, ya, x, yk, color="#6b7280", w=2)
+    s.circle(x, (ya + yk) / 2, 9, fill=color, stroke="#111", sw=1.5)
+    s.circle(x, ya, 3, fill="#9ca3af", stroke="#111", sw=1)
+    s.circle(x, yk, 3, fill="#9ca3af", stroke="#111", sw=1)
+    s.rect(x + 12, (ya + yk) / 2 - 9, 40, 18, fill="#fff", stroke=color, sw=1, rx=3)
+    s.text(x + 32, (ya + yk) / 2, label, size=10, weight="bold", color=color)
+
+
+def bb_res27(s, bb, c):
+    xa, ya, xb, yb = bb.x(c), bb.y("T+"), bb.x(c), bb.y("c")
+    mx, my = xa, (ya + yb) / 2
+    s.line(xa, ya, xb, yb, color="#6b7280", w=2)
+    s.rect(mx - 5, my - 13, 10, 26, fill="#e9c98f", stroke="#92400e", sw=1.2, rx=4)
+    for k, col in enumerate(("#dc2626", "#7c3aed", "#dc2626", "#d4a017")):
+        s.rect(mx - 5, my - 8 + k * 4.6, 10, 2.2, fill=col, stroke="none")
+    s.circle(xa, ya, 2.6, fill="#9ca3af", stroke="#111", sw=1)
+    s.circle(xb, yb, 2.6, fill="#9ca3af", stroke="#111", sw=1)
+
+
+def h50_led8_wiring():
+    s = SVG(1250, 640, "外付け LED 8 灯の配線（CN10）")
+    s.text(625, 26, "外付け LED 8 灯の配線例：上の＋レール → 2.7 kΩ → LED（A → K）→ CN10（負論理：L で点灯）", size=15, weight="bold")
+    bb = BB(300, 60, p=14, cols=60)
+    bb.draw(s, numbers=(1, 10, 20, 30, 40, 50, 60))
+    pos = header10(s, 190, 430, hl={LED_PIN[i]: LCOL[i] for i in range(8)})
+    # 電源
+    s.text(140, 112, "CN5 25 番（+3V3）", size=11.5, anchor="middle", color=RED, weight="bold")
+    d = f"M150,130 C150,{bb.y('T+')} {bb.x(2) - 40},{bb.y('T+')} {bb.x(2)},{bb.y('T+')}"
+    s.path(d, color="#fff", w=8); s.path(d, color=RED, w=4); s.circle(bb.x(2), bb.y("T+"), 3.5, fill=RED, stroke="#111", sw=1)
+    cols = {7: 12, 6: 18, 5: 24, 4: 30, 3: 36, 2: 42, 1: 48, 0: 54}
+    for i in range(8):
+        c = cols[i]
+        bb_res27(s, bb, c)
+        bb_led_v(s, bb, c, LCOL[i], f"LED{i}")
+        x1, y1 = bb.x(c), bb.y("j")
+        px, py = pos[LED_PIN[i]]
+        lane = bb.y("B-") + 70 + i * 9
+        dd = f"M{x1},{y1} L{x1},{lane} L{px + 70 + i * 6},{lane} L{px + 70 + i * 6},{py} L{px},{py}"
+        s.path(dd, color="#fff", w=6); s.path(dd, color=LCOL[i], w=2.8)
+        s.circle(x1, y1, 3, fill=LCOL[i], stroke="#111", sw=1)
+    s.rect(300, 560, 930, 70, fill=LGRAY, stroke=MUTED, sw=1, rx=8)
+    s.text(316, 580, "LED は溝をまたいで縦に挿す：アノード（A・長い足）＝ 上半分（e 段）、カソード（K・短い足）＝ 下半分（f 段）", size=12, anchor="start")
+    s.text(316, 602, "抵抗 2.7 kΩ（赤・紫・赤・金）：上の＋レール ↔ アノードの列（上半分）。カソードの列（下半分の j 段）から CN10 へ", size=12, anchor="start")
+    s.text(316, 624, "4 灯演習は LED4〜7（CN10 の 5・4・3・2 番）だけ配線すればよい。LED の電流は 1 個 約 0.48 mA（ポート 1・7 は 3.3 V 時 0.5 mA まで）", size=12, anchor="start", color=MUTED)
+    save(s, "h50_led8_wiring.svg")
+
+
+def h51_shift():
+    s = SVG(1150, 560, "シフト命令と順次点灯のデータ")
+    s.text(575, 26, "シフト命令（論理シフト）と、順次点灯のデータの作り方", size=16, weight="bold")
+    def row(x, y, bits, w=34, hl=None, label=None):
+        hl = hl or {}
+        for i, b in enumerate(bits):
+            cell(s, x + i * w, y, w, 30, b, fill=hl.get(i, "#fff"), size=14, mono_=True)
+        if label:
+            s.text(x - 12, y + 15, label, size=12.5, anchor="end", weight="bold")
+    s.text(220, 62, "SHLL.B R0L：左へ 1 ビット", size=13.5, weight="bold", color=BLUE)
+    row(100, 76, list("00000001"), label="前")
+    row(100, 130, list("00000010"), hl={7: LYEL}, label="後")
+    for i in range(1, 8):
+        arrow(s, 100 + i * 34 + 17, 107, 100 + (i - 1) * 34 + 17, 129, color=BLUE, w=1.3)
+    s.text(100 + 7 * 34 + 17, 176, "空いた bit0 に 0", size=11, color=ORANGE)
+    s.text(100, 176, "bit7 は C へ", size=11, color=MUTED, anchor="start")
+    s.text(760, 62, "SHLR.B R0L：右へ 1 ビット", size=13.5, weight="bold", color=BLUE)
+    row(640, 76, list("10000000"), label="前")
+    row(640, 130, list("01000000"), hl={0: LYEL}, label="後")
+    for i in range(0, 7):
+        arrow(s, 640 + i * 34 + 17, 107, 640 + (i + 1) * 34 + 17, 129, color=BLUE, w=1.3)
+    s.text(640 + 17, 176, "空いた bit7 に 0", size=11, color=ORANGE)
+    s.text(640 + 8 * 34, 176, "bit0 は C へ", size=11, color=MUTED, anchor="end")
+    # 4 灯
+    s.rect(20, 200, 540, 340, fill=LGRAY, stroke=MUTED, sw=1, rx=10)
+    s.text(290, 222, "4 灯（負論理データ）：SHLL のあと OR 0FH", size=13.5, weight="bold")
+    seq = ["EF", "DF", "BF", "7F", "EF"]
+    for k, v in enumerate(seq):
+        y = 244 + k * 56
+        b = format(int(v, 16), "08b")
+        row(150, y, list(b), w=30, hl={i: LRED for i in range(4) if b[i] == "0"}, label=f"H'{v}")
+        on = [7 - i for i in range(4) if b[i] == "0"]
+        s.text(420, y + 15, f"LED{on[0]} 点灯" if on else "", size=12, anchor="start", color=RED, weight="bold")
+        if k < 4:
+            s.text(470, y + 44, "SHLL → OR 0F" if k < 3 else "SHLL → OR 0F ＝ FF → EF へ", size=10.5, anchor="middle", color=MUTED)
+    # 8 灯
+    s.rect(580, 200, 550, 340, fill=LGRAY, stroke=MUTED, sw=1, rx=10)
+    s.text(855, 222, "8 灯（点灯マスク：点灯させたい bit ＝ 1）：SHLL", size=13.5, weight="bold")
+    for k in range(8):
+        v = 1 << k
+        y = 240 + k * 34
+        b = format(v, "08b")
+        for i, ch in enumerate(b):
+            cell(s, 700 + i * 26, y, 26, 26, ch, fill=LYEL if ch == "1" else "#fff", size=12, mono_=True)
+        mono(s, 680, y + 13, f"{v:02X}", size=13, anchor="end", weight="bold")
+        s.text(918, y + 13, f"LED{k}", size=11.5, anchor="start")
+    s.text(1000, 300, "80 の次は", size=12, anchor="start")
+    s.text(1000, 320, "SHLL で 00", size=12, anchor="start")
+    s.text(1000, 340, "→ 01 へ戻す", size=12, anchor="start", color=RED, weight="bold")
+    s.text(1000, 400, "出力の前に", size=12, anchor="start")
+    s.text(1000, 420, "NOT で反転", size=12, anchor="start", weight="bold", color=BLUE)
+    s.text(1000, 440, "（負論理へ）", size=12, anchor="start")
+    save(s, "h51_shift.svg")
+
+
+def h52_two_ports():
+    s = SVG(1150, 470, "8 ビットの点灯データを 2 ポートへ出力")
+    s.text(575, 26, "LED8_DATA（8 ビット）を PDR1 と PDR7 の 2 つのポートへ分けて出力する", size=16, weight="bold")
+    w, x0 = 56, 300
+    def bits(y, label, vals, colors, note=None):
+        s.text(x0 - 16, y + 18, label, size=13, anchor="end", weight="bold")
+        for i in range(8):
+            cell(s, x0 + i * w, y, w, 36, vals[i], fill=colors[i], size=12.5)
+        if note:
+            s.text(x0 + 8 * w + 16, y + 18, note, size=12, anchor="start", color=MUTED)
+    lab = [f"LED{7 - i}" for i in range(8)]
+    for i in range(8):
+        s.text(x0 + i * w + w / 2, 60, f"b{7 - i}", size=11, color=MUTED)
+    bits(72, "LED8_DATA（FB80H）", ["0", "0", "0", "0", "1", "0", "0", "0"], [LGRAY] * 4 + [LYEL] + [LGRAY] * 3, "例：08H（LED3 を点灯）")
+    for i in range(8):
+        s.text(x0 + i * w + w / 2, 124, lab[i], size=10.5, color=MUTED)
+    arrow(s, 560, 134, 560, 160, w=2)
+    s.text(580, 148, "not.b R0L", size=12, anchor="start", weight="bold", color=BLUE)
+    bits(164, "R0L", ["1", "1", "1", "1", "0", "1", "1", "1"], ["#fff"] * 4 + [LRED] + ["#fff"] * 3, "F7H（負論理）")
+    arrow(s, 430, 202, 430, 236, w=2)
+    s.text(410, 220, "mov.b R0L,@PDR1", size=11.5, anchor="end", color=BLUE)
+    sig1 = ["P17", "P16", "P15", "P14", "なし", "P12", "P11", "P10"]
+    bits(240, "PDR1", sig1, [LBLUE] * 4 + ["#f3f4f6"] + [LBLUE] * 3)
+    s.text(x0 + 4 * w + w / 2, 292, "bit3 は端子に出ない", size=11, color=RED)
+    arrow(s, 760, 202, 900, 300, w=2, color=ORANGE)
+    s.text(860, 236, "shlr.b × 3 回", size=12, anchor="start", weight="bold", color=ORANGE)
+    bits(320, "R0L（3 回右シフト後）", ["0", "0", "0", "1", "1", "1", "1", "0"], ["#fff"] * 7 + [LRED], "元の bit3 が bit0 へ")
+    arrow(s, x0 + 7 * w + w / 2, 358, x0 + 7 * w + w / 2, 388, w=2)
+    s.text(x0 + 7 * w + w / 2 - 12, 374, "mov.b R0L,@PDR7", size=11.5, anchor="end", color=BLUE)
+    bits(392, "PDR7", ["—", "—", "—", "—", "—", "—", "—", "P70"], ["#f3f4f6"] * 7 + [LBLUE], "PCR7 ＝ 01H：bit0 だけ出力")
+    s.text(575, 456, "P13 はマイコンに存在しないので、LED3 だけ別のポート（P70）を使う。LED8_ON は ER0 を PUSH・POP で保護する", size=12.5, color=MUTED)
+    save(s, "h52_two_ports.svg")
+
+
+def h53_sw8_wiring():
+    s = SVG(1250, 640, "8 個の SW の配線（CN5）")
+    s.text(625, 26, "8 個の SW（SW0〜SW7）の配線例：4.7 kΩ でプルアップ、負論理。SW6・SW7 はポート 6（P66・P67）", size=15, weight="bold")
+    bb = BB(300, 60, p=14, cols=60)
+    bb.draw(s, numbers=(1, 10, 20, 30, 40, 50, 60))
+    sigs = [(0, "P50", 16), (1, "P51", 15), (2, "P52", 14), (3, "P53", 13), (4, "P54", 12), (5, "P55", 11), (6, "P66", 8), (7, "P67", 7)]
+    hl = {n: LCOL[i] for i, _, n in sigs}
+    hl[25] = RED; hl[26] = "#e5e7eb"
+    s.rect(20, 46, 250, 420, fill="#1f2937", stroke=INK, sw=2, rx=10)
+    s.text(145, 68, "CPU ボード CN5（26 ピン）", size=12.5, color="#fff", weight="bold")
+    pos = header26(s, 206, 104, p=24, hl=hl, names="left")
+    # 電源
+    for n, c, r, col in ((25, 2, "T+", RED), (26, 3, "B-", "#111827")):
+        x1, y1 = pos[n]; x2, y2 = bb.x(c), bb.y(r)
+        if n % 2 == 0:
+            y1 -= 12
+        d = f"M{x1},{y1} C{x1 + 60},{y1} {x2 - 40},{y2} {x2},{y2}"
+        s.path(d, color="#fff", w=8); s.path(d, color=col, w=4); s.circle(x2, y2, 3.5, fill=col, stroke="#111", sw=1)
+    for i, sig, n in sigs:
+        c0 = 6 + i * 7
+        tact_sw(s, bb, c0, f"SW{i}")
+        bb.wire(s, c0, "j", c0, "B-", "#111827", w=2.5)
+        xr, yr1, yr2 = bb.x(c0 + 2), bb.y("T+"), bb.y("b")
+        s.line(xr, yr1, xr, yr2, color="#6b7280", w=2)
+        s.rect(xr - 5, (yr1 + yr2) / 2 - 12, 10, 24, fill="#e9c98f", stroke="#92400e", sw=1.2, rx=4)
+        for k, col in enumerate(("#facc15", "#7c3aed", "#dc2626", "#d4a017")):
+            s.rect(xr - 5, (yr1 + yr2) / 2 - 8 + k * 4.4, 10, 2.2, fill=col, stroke="none")
+        x1, y1 = bb.x(c0 + 2), bb.y("c")
+        px, py = pos[n]
+        lane = 44 + i * 2
+        dd = f"M{x1},{y1} L{x1 + 10},{y1} L{x1 + 10},{lane} L{px + 40 + i * 5},{lane} L{px + 40 + i * 5},{py} L{px},{py}"
+        s.path(dd, color="#fff", w=6); s.path(dd, color=LCOL[i], w=2.6)
+        s.circle(x1, y1, 3, fill=LCOL[i], stroke="#111", sw=1)
+        s.text(bb.x(c0 + 1), 60 + bb.h + 16, f"{sig}・{n} 番", size=10.5, color=LCOL[i], weight="bold")
+    s.rect(300, 500, 930, 128, fill=LGRAY, stroke=MUTED, sw=1, rx=8)
+    rows = ["各 SW：上半分の右の列 ＝ 信号側（4.7 kΩ で上の＋レールへプルアップ、c 段から CN5 へ）、下半分の左の列（j 段）→ 下の −レール",
+            "SW0〜SW5 ＝ P50〜P55（CN5 16〜11 番、PDR5 の bit0〜5）、SW6・SW7 ＝ P66・P67（CN5 8・7 番、PDR6 の bit6・7）",
+            "ポート 6 にはプルアップ MOS がないので SW6・SW7 も外付け 4.7 kΩ が必要。P56・P57 は使わない",
+            "P54・P55・P66・P67 は拡張基板のモータ制御にも使われる → 接続点・競合を事前に確認する"]
+    for k, t in enumerate(rows):
+        s.text(316, 522 + k * 28, t, size=12, anchor="start", color=RED if k == 3 else INK)
+    save(s, "h53_sw8_wiring.svg")
+
+
+def h54_sw_scan():
+    s = SVG(1150, 470, "SW_SCAN：2 つのポートを 1 バイトにまとめる")
+    s.text(575, 26, "SW_SCAN：PDR5 の bit0〜5 と PDR6 の bit6・7 を 1 バイトにまとめ、NOT で「押した ＝ 1」にする", size=15, weight="bold")
+    w, x0 = 60, 320
+    for i in range(8):
+        s.text(x0 + i * w + w / 2, 58, f"b{7 - i}", size=11, color=MUTED)
+    def bits(y, label, vals, fills, note=None, code=None):
+        s.text(x0 - 16, y + 17, label, size=12.5, anchor="end", weight="bold")
+        for i in range(8):
+            cell(s, x0 + i * w, y, w, 34, vals[i], fill=fills[i], size=12)
+        if note:
+            s.text(x0 + 8 * w + 16, y + 17, note, size=12, anchor="start", color=MUTED)
+        if code:
+            mono(s, x0 - 16, y + 34, code, size=11, anchor="end", color=BLUE)
+    W, G, Y = "#fff", "#f3f4f6", LYEL
+    bits(70, "PDR5", ["?", "?", "1", "1", "0", "1", "1", "1"], [G, G] + [LBLUE] * 6, "SW0〜5（例：SW3 を押している）")
+    bits(120, "AND 3FH", ["0", "0", "1", "1", "0", "1", "1", "1"], [W, W] + [Y] * 6, "bit0〜5 を残す", "and.b #h'3f,R0L")
+    bits(190, "PDR6", ["1", "1", "?", "?", "?", "?", "?", "?"], [LBLUE] * 2 + [G] * 6, "SW6・7（離している）")
+    bits(240, "AND C0H", ["1", "1", "0", "0", "0", "0", "0", "0"], [Y] * 2 + [W] * 6, "bit6・7 を残す", "and.b #h'c0,R0H")
+    bits(310, "OR", ["1", "1", "1", "1", "0", "1", "1", "1"], [Y] * 8, "1 バイトに結合（負論理）", "or.b R0H,R0L")
+    bits(370, "NOT → SW8_DATA", ["0", "0", "0", "0", "1", "0", "0", "0"], [W] * 4 + [LRED] + [W] * 3, "08H ＝ SW3 だけ ON", "not.b R0L")
+    for i in range(8):
+        s.text(x0 + i * w + w / 2, 420, f"SW{7 - i}", size=11, color=MUTED)
+    s.text(575, 452, "同時押し（例：SW0 と SW3 → 09H）は 01H・02H・… のどれとも一致しないので、asm04_sw03 では何もしない", size=12.5, color=MUTED)
+    save(s, "h54_sw_scan.svg")
+
+
+def h55_polling_interrupt():
+    s = SVG(1150, 430, "ポーリングと割込み")
+    s.text(575, 26, "ポーリング処理と割込み処理の違い", size=16, weight="bold")
+    for k, (title, col) in enumerate((("ポーリング：メインループで入力を繰り返し確認", BLUE), ("割込み：要求が受理されると所定の処理へ移る", RED))):
+        y0 = 60 + k * 180
+        s.text(40, y0 + 6, title, size=14, anchor="start", weight="bold", color=col)
+        x = 40
+        if k == 0:
+            for j in range(6):
+                for t, ww, f in (("SW を読む", 80, LYEL), ("LED 処理・時間待ち（SW は見ていない）", 90, LGRAY)):
+                    s.rect(x, y0 + 26, ww, 44, fill=f, stroke=MUTED, sw=1)
+                    if j < 2:
+                        s.text(x + ww / 2, y0 + 48, t if ww == 80 else "待ち", size=10.5)
+                    x += ww
+            s.line(470, y0 + 18, 470, y0 + 90, color=RED, w=3)
+            s.text(470, y0 + 104, "ここで SW を押して", size=11, color=RED)
+            s.text(470, y0 + 120, "すぐ離すと見逃す", size=11, color=RED, weight="bold")
+            s.text(640, y0 + 104, "→ 確認は「次に SW を読むとき」まで遅れる", size=12, anchor="start")
+        else:
+            s.rect(40, y0 + 26, 430, 44, fill=LGRAY, stroke=MUTED, sw=1)
+            s.text(255, y0 + 48, "通常処理（LED 点滅など）", size=12)
+            s.rect(470, y0 + 26, 220, 44, fill=LRED, stroke=RED, sw=1.5)
+            s.text(580, y0 + 48, "割込み処理（wkp）", size=12, weight="bold")
+            s.rect(690, y0 + 26, 400, 44, fill=LGRAY, stroke=MUTED, sw=1)
+            s.text(890, y0 + 48, "通常処理の続き（RTE で戻る）", size=12)
+            s.line(470, y0 + 18, 470, y0 + 90, color=RED, w=3)
+            s.text(470, y0 + 104, "SW0 の立下りで要求", size=11, color=RED, weight="bold")
+            s.text(470, y0 + 120, "→ すぐ割込み処理へ", size=11, color=RED)
+            s.text(760, y0 + 110, "通常処理は入力を見なくてよい", size=12, anchor="start")
+    s.rect(40, 390 - 6, 1070, 40, fill=LYEL, stroke=ORANGE, sw=1, rx=8)
+    s.text(575, 398 + 6, "ポーリングは処理の流れが追いやすい ／ 割込みは許可設定・優先順位・復帰処理（レジスタの保護）が必要", size=13)
+    save(s, "h55_polling_interrupt.svg")
+
+
+def h56_rts_rte():
+    s = SVG(1150, 470, "JSR・RTS と 割込み・RTE")
+    s.text(575, 26, "サブルーチン（JSR・RTS）と割込み（受理・RTE）でスタックに積まれるもの", size=16, weight="bold")
+    def stack(x, y, items, title, col):
+        s.text(x + 110, y - 14, title, size=13.5, weight="bold", color=col)
+        for i, (t, f) in enumerate(items):
+            cell(s, x, y + i * 40, 220, 40, t, fill=f, size=12.5)
+        s.text(x - 10, y + 20, "SP →", size=12, anchor="end", weight="bold")
+    stack(120, 90, [("戻り番地（PC）2 バイト", LYEL), ("（呼び出し前のスタック）", LGRAY)], "JSR で積まれる", BLUE)
+    s.text(230, 200, "RTS：PC だけを取り出して戻る", size=13, weight="bold", color=BLUE)
+    s.text(230, 224, "CCR（フラグ）は戻らない", size=12, color=MUTED)
+    stack(700, 90, [("CCR（＋未使用 1 バイト）", LORANGE), ("戻り番地（PC）2 バイト", LYEL), ("（割込み前のスタック）", LGRAY)], "割込み受理で CPU が積む", RED)
+    s.text(810, 240, "RTE：CCR と PC を取り出して戻る", size=13, weight="bold", color=RED)
+    s.text(810, 264, "I ビットも元に戻る（割込みが再び受け付けられる）", size=12, color=MUTED)
+    s.rect(40, 300, 1070, 150, fill=LGRAY, stroke=MUTED, sw=1, rx=10)
+    rows = [("割込み処理の流れ", True), ("① 初期設定：ベクタ（0024H）、端子機能（PMR5）、要因（IEGR2・IWPR）、許可（IENR1・CCR の I ＝ 0）", False),
+            ("② 要求：外部入力のエッジ（SW0 の立下り）で割込み要求が発生 ／ ③ 受理：CPU が PC・CCR を保存し、I ＝ 1 にして割込み処理へ", False),
+            ("④ 復帰：必要なレジスタを復帰し、要因フラグ（IWPR）をクリアして RTE で戻る", False),
+            ("RTE が戻すのは PC と CCR だけ。割込み処理で使う ER0 などは自分で PUSH・POP しないと、通常処理の値が壊れる", True)]
+    for k, (t, b) in enumerate(rows):
+        s.text(60, 324 + k * 28, t, size=12.5, anchor="start", weight="bold" if b else "normal", color=RED if k == 4 else INK)
+    save(s, "h56_rts_rte.svg")
+
+
+def h57_wkp_timeline():
+    s = SVG(1150, 440, "ウェイクアップ割込みの実習：ER0 を保護しないと")
+    s.text(575, 26, "asm05_wkp01：wkp で ER0 を退避・復帰していないと、通常処理の待ちカウンタが壊れる", size=15, weight="bold")
+    y = 80
+    segs = [(40, 200, "両方点灯（約 1 秒）", LORANGE), (240, 120, "消灯（数え途中）", LGRAY)]
+    for x, w, t, f in segs:
+        s.rect(x, y, w, 50, fill=f, stroke=MUTED, sw=1); s.text(x + w / 2, y + 25, t, size=11.5)
+    s.rect(360, y, 240, 50, fill=LGREEN if 'LGREEN' in globals() else "#dcfce7", stroke=GREEN, sw=2)
+    s.text(480, y + 18, "wkp：緑のみ点灯", size=12, weight="bold")
+    s.text(480, y + 36, "ER0 を約 2 秒分数えて 0 に", size=10.5)
+    s.rect(600, y, 510, 50, fill="#fee2e2", stroke=RED, sw=2)
+    s.text(855, y + 18, "RTE 後：ER0 ＝ 0 のまま L2 の dec.l へ → FFFFFFFFH", size=12, weight="bold", color=RED)
+    s.text(855, y + 36, "→ 約 4.3 × 10⁹ 回 × 8 ステート ≒ 48 分 待ち続ける（緑のみのまま）", size=11)
+    arrow(s, 360, y - 18, 360, y - 2, color=RED, w=2)
+    s.text(360, y - 26, "SW0 を押す（立下り）", size=11.5, color=RED, weight="bold")
+    s.text(600, y + 74, "RTE で戻るのは PC・CCR だけ", size=12, color=MUTED)
+    # 対策
+    s.rect(40, 190, 1070, 230, fill=LGRAY, stroke=MUTED, sw=1, rx=10)
+    s.text(60, 214, "対策：割込み処理で使うレジスタは、最初に PUSH、最後（RTE の前）に POP する", size=13.5, anchor="start", weight="bold")
+    code = ["wkp:    push.l   ER0             ; 通常処理の ER0 を退避",
+            "        mov.b    #h'01,R0L",
+            "        mov.b    R0L,@PDR6       ; 緑のみ点灯",
+            "        mov.l    #d'3000000,ER0  ; 約 2 秒",
+            "W1:     dec.l    #1,ER0 ／ nop ／ bne W1",
+            "        bclr     #0,@IWPR:8      ; 要因フラグをクリア",
+            "        pop.l    ER0             ; ER0 を復帰（通常処理の数え途中の値に戻る）",
+            "        rte"]
+    for k, t in enumerate(code):
+        lead = len(t) - len(t.lstrip(" "))
+        t = t.lstrip(" ").replace(" ", "\u00a0")
+        mono(s, 70 + lead * 7.2, 244 + k * 21, t, size=12, anchor="start", color=BLUE if k in (0, 6) else INK, weight="bold" if k in (0, 6) else "normal")
+    s.text(1090, 404, "LED の状態（PDR6）は通常処理が次に書くまで「緑のみ」のまま", size=11.5, anchor="end", color=MUTED)
+    save(s, "h57_wkp_timeline.svg")
+
+
 ALL = [h01_mcu, h02_io_flow, h03_bus, h04_hw_sw, h05_cycle, h06_cpu_detail, h07_languages, h08_sizes, h09_memtypes,
        h10_regs, h11_ccr, h12_sfr, h13_memmap, h14_endian, h15_mem_vs_reg, h16_build, h17_addressing, h18_reg_change,
        h19_reset, h20_jmp_bra, h21_devflow, h22_steprun,
@@ -1721,7 +2050,8 @@ ALL = [h01_mcu, h02_io_flow, h03_bus, h04_hw_sw, h05_cycle, h06_cpu_detail, h07_
        h32_pullup, h33_mask05, h34_bld_bst, h35_sw04_flow,
        h36_bb_overview, h37_bb_tactsw, h38_bb_sw_wiring, h39_tester_continuity, h40_tester_resistance, h41_tester_voltage,
        h42_cn5_map, h43_led_wiring, h44_color_code,
-       h45_system, h46_schematic, h47_steps, h48_vih_vil, h49_p5_dc]
+       h45_system, h46_schematic, h47_steps, h48_vih_vil, h49_p5_dc,
+       h50_led8_wiring, h51_shift, h52_two_ports, h53_sw8_wiring, h54_sw_scan, h55_polling_interrupt, h56_rts_rte, h57_wkp_timeline]
 
 if __name__ == "__main__":
     for f in ALL:
