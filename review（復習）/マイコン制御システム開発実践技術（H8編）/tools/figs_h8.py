@@ -2011,39 +2011,70 @@ def h56_rts_rte():
     save(s, "h56_rts_rte.svg")
 
 
-def h57_wkp_timeline():
-    s = SVG(1150, 440, "ウェイクアップ割込みの実習：ER0 を保護しないと")
-    s.text(575, 26, "asm05_wkp01：wkp で ER0 を退避・復帰していないと、通常処理の待ちカウンタが壊れる", size=15, weight="bold")
-    y = 80
-    segs = [(40, 200, "両方点灯（約 1 秒）", LORANGE), (240, 120, "消灯（数え途中）", LGRAY)]
-    for x, w, t, f in segs:
-        s.rect(x, y, w, 50, fill=f, stroke=MUTED, sw=1); s.text(x + w / 2, y + 25, t, size=11.5)
-    s.rect(360, y, 240, 50, fill=LGREEN if 'LGREEN' in globals() else "#dcfce7", stroke=GREEN, sw=2)
-    s.text(480, y + 18, "wkp：緑のみ点灯", size=12, weight="bold")
-    s.text(480, y + 36, "ER0 を約 2 秒分数えて 0 に", size=10.5)
-    s.rect(600, y, 510, 50, fill="#fee2e2", stroke=RED, sw=2)
-    s.text(855, y + 18, "RTE 後：ER0 ＝ 0 のまま L2 の dec.l へ → FFFFFFFFH", size=12, weight="bold", color=RED)
-    s.text(855, y + 36, "→ 約 4.3 × 10⁹ 回 × 8 ステート ≒ 48 分 待ち続ける（緑のみのまま）", size=11)
-    arrow(s, 360, y - 18, 360, y - 2, color=RED, w=2)
-    s.text(360, y - 26, "SW0 を押す（立下り）", size=11.5, color=RED, weight="bold")
-    s.text(600, y + 74, "RTE で戻るのは PC・CCR だけ", size=12, color=MUTED)
-    # 対策
-    s.rect(40, 190, 1070, 230, fill=LGRAY, stroke=MUTED, sw=1, rx=10)
-    s.text(60, 214, "対策：割込み処理で使うレジスタは、最初に PUSH、最後（RTE の前）に POP する", size=13.5, anchor="start", weight="bold")
-    code = ["wkp:    push.l   ER0             ; 通常処理の ER0 を退避",
-            "        mov.b    #h'01,R0L",
-            "        mov.b    R0L,@PDR6       ; 緑のみ点灯",
-            "        mov.l    #d'3000000,ER0  ; 約 2 秒",
-            "W1:     dec.l    #1,ER0 ／ nop ／ bne W1",
-            "        bclr     #0,@IWPR:8      ; 要因フラグをクリア",
-            "        pop.l    ER0             ; ER0 を復帰（通常処理の数え途中の値に戻る）",
-            "        rte"]
-    for k, t in enumerate(code):
-        lead = len(t) - len(t.lstrip(" "))
-        t = t.lstrip(" ").replace(" ", "\u00a0")
-        mono(s, 70 + lead * 7.2, 244 + k * 21, t, size=12, anchor="start", color=BLUE if k in (0, 6) else INK, weight="bold" if k in (0, 6) else "normal")
-    s.text(1090, 404, "LED の状態（PDR6）は通常処理が次に書くまで「緑のみ」のまま", size=11.5, anchor="end", color=MUTED)
-    save(s, "h57_wkp_timeline.svg")
+def h57_int01_timeline():
+    s = SVG(1150, 470, "asm05_int01：割込みの前後で LED がどう変わるか")
+    s.text(575, 26, "asm05_int01：SW0 を押すと、通常の点滅を中断して「緑のみ 2 秒」→ RTE で点滅に戻る", size=15, weight="bold")
+    y = 90
+    LG = "#dcfce7"
+    segs = [(40, 150, "両方点灯 1 秒", LORANGE, "PDR6 ＝ 00H"), (190, 150, "両方消灯 1 秒", LGRAY, "PDR6 ＝ 11H"),
+            (340, 90, "両方点灯…", LORANGE, "PDR6 ＝ 00H")]
+    for x, w, t, f, sub in segs:
+        s.rect(x, y, w, 56, fill=f, stroke=MUTED, sw=1); s.text(x + w / 2, y + 22, t, size=12, weight="bold"); s.text(x + w / 2, y + 42, sub, size=10.5)
+    s.rect(430, y, 300, 56, fill=LG, stroke=GREEN, sw=2)
+    s.text(580, y + 22, "wkp：緑（P64）のみ点灯 約 2 秒", size=12.5, weight="bold", color=GREEN)
+    s.text(580, y + 42, "PDR6 ＝ 01H、timer1s を 2 回", size=10.5)
+    s.rect(730, y, 130, 56, fill=LG, stroke=GREEN, sw=1, dash="5,3")
+    s.text(795, y + 22, "緑のみの続き", size=11.5, weight="bold")
+    s.text(795, y + 42, "中断した待ちの残り", size=10.5)
+    s.rect(860, y, 125, 56, fill=LGRAY, stroke=MUTED, sw=1); s.text(922, y + 22, "両方消灯 1 秒", size=11.5, weight="bold"); s.text(922, y + 42, "PDR6 ＝ 11H", size=10.5)
+    s.rect(985, y, 125, 56, fill=LORANGE, stroke=MUTED, sw=1); s.text(1047, y + 22, "両方点灯 1 秒", size=11.5, weight="bold"); s.text(1047, y + 42, "点滅を再開", size=10.5)
+    arrow(s, 430, y - 22, 430, y - 2, color=RED, w=2)
+    s.text(430, y - 30, "SW0 を押す（WKP0 の立下り）→ 割込み受理", size=11.5, color=RED, weight="bold")
+    arrow(s, 730, y + 80, 730, y + 60, color=BLUE, w=2)
+    s.text(730, y + 96, "RTE：割込み前の PC・CCR に戻る", size=11.5, color=BLUE, weight="bold")
+    s.text(40, y + 130, "・wkp の中で使う timer1s・timer は ER0 を PUSH・POP するので、通常処理の待ちカウンタ（ER0）はそのまま残る", size=12.5, anchor="start")
+    s.text(40, y + 156, "・RTE 後は中断した 1 秒待ちの残りを数え終えてから、次の PDR6 への書込み（11H）で通常の点滅に戻る", size=12.5, anchor="start")
+    s.text(40, y + 182, "・そのため「緑のみ」は 2 秒 ＋（中断した待ちの残り）続いて見える。最大で約 3 秒", size=12.5, anchor="start")
+    s.rect(40, 300, 1070, 150, fill=LGRAY, stroke=MUTED, sw=1, rx=10)
+    s.text(60, 324, "wkp の流れ（配布ソース）", size=13.5, anchor="start", weight="bold")
+    code = [("wkp:    mov.b #h'00,R0L ／ mov.b R0L,@IENR1", "まず割込みを禁止"),
+            ("        mov.b #h'01,R0L ／ mov.b R0L,@PDR6", "P60 ＝ 1（橙 消灯）、P64 ＝ 0（緑 点灯）"),
+            ("        jsr @timer1s ／ jsr @timer1s", "約 2 秒待つ"),
+            ("        mov.b #h'00,R0L ／ mov.b R0L,@IWPR", "WKP0 の要因フラグをクリア"),
+            ("        mov.b #b'00100000,R0L ／ mov.b R0L,@IENR1 ／ rte", "割込みを再び許可して復帰")]
+    for k, (c, t) in enumerate(code):
+        lead = len(c) - len(c.lstrip(" "))
+        mono(s, 70 + lead * 7.2, 352 + k * 21, c.lstrip(" ").replace(" ", "\u00a0"), size=12, anchor="start")
+        s.text(640, 352 + k * 21, "; " + t, size=12, anchor="start", color=MUTED)
+    save(s, "h57_int01_timeline.svg")
+
+
+def h65_wkp_dc():
+    s = SVG(1150, 470, "WKP0 と汎用入力 P50 のしきい値（Vcc ＝ 3.3 V）")
+    s.text(575, 26, "同じ P50 でも、WKP0（割込み機能）として使うと判定の電圧が厳しくなる（Vcc ＝ 3.3 V）", size=15, weight="bold")
+    x0, x1 = 200, 1060
+    def X(v):
+        return x0 + (x1 - x0) * v / 3.6
+    rows = (("汎用入力 P50", 0.66, 2.64, "3.3 × 0.2", "3.3 × 0.8", 90), ("WKP0（割込み）", 0.33, 2.97, "3.3 × 0.1", "3.3 × 0.9", 220))
+    for name, lo, hi, flo, fhi, y in rows:
+        h = 60
+        s.text(x0 - 16, y + h / 2, name, size=14, anchor="end", weight="bold")
+        s.rect(X(0), y, X(lo) - X(0), h, fill=LBLUE, stroke=BLUE, sw=2)
+        s.rect(X(lo), y, X(hi) - X(lo), h, fill="#f3f4f6", stroke=MUTED, sw=2, dash="6,4")
+        s.rect(X(hi), y, X(3.6) - X(hi), h, fill=LRED, stroke=RED, sw=2)
+        s.text((X(0) + X(lo)) / 2, y + h / 2, "L", size=15, weight="bold", color=BLUE)
+        s.text((X(lo) + X(hi)) / 2, y + h / 2, "判定保証なし（この範囲を避ける）", size=13, color=MUTED, weight="bold")
+        s.text((X(hi) + X(3.2953)) / 2, y + h / 2, "H", size=15, weight="bold", color=RED)
+        s.text(X(lo), y + h + 18, f"VIL ≦ {flo} ＝ {lo:.2f} V", size=11.5, color=BLUE, weight="bold")
+        s.text(X(hi), y - 12, f"VIH ≧ {fhi} ＝ {hi:.2f} V", size=11.5, color=RED, weight="bold")
+    for v, t in ((0, "押す ≒ 0 V"), (3.2953, "離す ≒ 3.2953 V")):
+        s.line(X(v), 70, X(v), 300, color=GREEN, w=2.5, dash="5,3")
+        s.text(X(v), 322, t, size=12, color=GREEN, weight="bold", anchor="end" if v > 1 else "start")
+    s.rect(40, 345, 1070, 110, fill="#fff", stroke=MUTED, sw=1, rx=10)
+    s.text(60, 370, "4.7 kΩ プルアップで確認", size=13.5, anchor="start", weight="bold")
+    s.text(60, 398, "離す：3.3 − 4700 × 1.0 μA ＝ 3.3 − 0.0047 ＝ 3.2953 V ≧ 2.97 V → H（余裕は約 0.33 V。汎用入力のときの約 0.66 V より小さい）", size=12.5, anchor="start")
+    s.text(60, 424, "押す：GND に直結してほぼ 0 V ≦ 0.33 V → L。押下電流は 3.3 ÷ 4700 ≒ 0.70 mA", size=12.5, anchor="start")
+    save(s, "h65_wkp_dc.svg")
 
 
 # ================================================================ プログラム別の配線図
@@ -2164,8 +2195,8 @@ def h63_w_sw8():
                  note="SW6・SW7 はポート 6（P66・P67、CN5 の 8・7 番）。P54・P55・P66・P67 はモータ制御との競合を確認")
 
 
-def h64_w_wkp():
-    wiring_combo("h64_w_wkp.svg", "配線図：asm05_wkp01（第14章）── SW0（WKP0）＋ 内蔵 LED", sws=(0,),
+def h64_w_int01():
+    wiring_combo("h64_w_int01.svg", "配線図：asm05_int01（第14章）── SW0（WKP0）＋ 内蔵 LED", sws=(0,),
                  note="SW0 を押した瞬間（立下り）に割込み。表示は内蔵 LED（PDR6）")
 
 
@@ -2177,8 +2208,8 @@ ALL = [h01_mcu, h02_io_flow, h03_bus, h04_hw_sw, h05_cycle, h06_cpu_detail, h07_
        h36_bb_overview, h37_bb_tactsw, h38_bb_sw_wiring, h39_tester_continuity, h40_tester_resistance, h41_tester_voltage,
        h42_cn5_map, h43_led_wiring, h44_color_code,
        h45_system, h46_schematic, h47_steps, h48_vih_vil, h49_p5_dc,
-       h50_led8_wiring, h51_shift, h52_two_ports, h53_sw8_wiring, h54_sw_scan, h55_polling_interrupt, h56_rts_rte, h57_wkp_timeline,
-       h58_w_sw2, h59_w_led4, h60_w_led8, h61_w_sw01, h62_w_sw01ex, h63_w_sw8, h64_w_wkp]
+       h50_led8_wiring, h51_shift, h52_two_ports, h53_sw8_wiring, h54_sw_scan, h55_polling_interrupt, h56_rts_rte, h57_int01_timeline,
+       h58_w_sw2, h59_w_led4, h60_w_led8, h61_w_sw01, h62_w_sw01ex, h63_w_sw8, h64_w_int01, h65_wkp_dc]
 
 if __name__ == "__main__":
     for f in ALL:

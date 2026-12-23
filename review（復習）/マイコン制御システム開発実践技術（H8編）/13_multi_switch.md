@@ -2,12 +2,21 @@
 
 [← 前の章：外付け LED とシフト命令](12_led_shift.md) ｜ [目次](README.md) ｜ [次の章：割込み処理 →](14_interrupt.md)
 
-〜 8 個の SW を読み、LED の移動方向や点灯パターンを切り替える 〜
+〜 2 個・3 個・8 個の SW を読み、LED の移動方向や点灯パターンを切り替える 〜
 
 ---
 
 > **この章のソースについて**
-> asm04_sw01〜04 の全文は配布資料に載っていないため、第12章の LED8_ON・timer を使った**想定ソース**です。資料に載っている SW_SCAN の命令列はそのまま使っています。動作は簡易シミュレータで確認していますが、HEW でのビルドは未確認です。
+> asm04_sw01・asm04_sw01ex・asm04_sw02・asm04_sw03・ask_asm04_sw03・asm04_sw04 は、配布されたソースの全文に合わせています。動作は簡易シミュレータで確認しました（HEW でのビルドは未確認）。各節の「実習の解答」は、ワークシートの空欄を順に埋めたものです。
+
+| ソース | SW | 内容 |
+|---|---|---|
+| asm04_sw01 | SW0・SW2 | SW0 で右方向、SW2 で左方向へ 1 秒ごとに順次点灯 |
+| asm04_sw01ex | SW0・SW1・SW2 | asm04_sw01 に **SW1 で全消灯**を追加 |
+| asm04_sw02 | SW0〜SW7 | PDR5・PDR6 を**別々に**判定し、隣り合う 2 灯を点灯（SW7 は消灯） |
+| asm04_sw03 | SW0〜SW7 | **SW_SCAN** で 8 bit にまとめてから判定（点灯は asm04_sw02 と同じ） |
+| ask_asm04_sw03 | SW0〜SW7 | SW_SCAN の中身が空欄の穴埋め用 |
+| asm04_sw04 | SW0〜SW7 | 同じ回路で **8 種類の点灯パターン**を切り替える |
 
 ## 13-1. 複数 SW の信号割当て
 
@@ -22,7 +31,7 @@
 | SW6 | **P66** | **8 ピン** | **PDR6 の bit6** |
 | SW7 | **P67** | **7 ピン** | **PDR6 の bit7** |
 
-- 負論理入力（押すと 0）を想定します。
+- SW はすべて負論理入力（押すと 0）です。
 - **使う SW の数による割当て**：SW を **2 個**使う場合は **SW0・SW2**、**3 個**使う場合は **SW0・SW1・SW2** を使います。
 
 | 使う SW の数 | 使う SW | 信号 | CN5 のピン | 使う実習 |
@@ -38,41 +47,129 @@
 ![8 個の SW の配線（CN5）](images/h53_sw8_wiring.svg)
 
 > **フォロー：SW6・SW7 がポート 6 にある理由**
-> P56・P57 は H の出力電圧が低く（3.3 V 時 1.3 V 以上しか保証されない）、内蔵プルアップもない特殊な端子です（第10章の DC 特性）。そのため SW6・SW7 はポート 6 の P66・P67 に割り当てられています。この結果、8 個の SW は**PDR5 と PDR6 の 2 つのポート**に分かれるので、判定も 2 回に分けるか（asm04_sw02）、1 バイトにまとめる（asm04_sw03 の SW_SCAN）必要があります。
+> どのソースも PCR5 を **C0H（1100 0000）** にして、P56・P57 を**出力**、P50〜P55 を入力にしています。P56・P57 は H の出力電圧が低く（3.3 V 時 1.3 V 以上しか保証されない）、内蔵プルアップもない特殊な端子です（第10章の DC 特性）。そのため SW6・SW7 はポート 6 の P66・P67 に割り当てられています。この結果、8 個の SW は **PDR5 と PDR6 の 2 つのポート**に分かれるので、判定も 2 回に分けるか（asm04_sw02）、1 バイトにまとめる（asm04_sw03 の SW_SCAN）必要があります。
 
 > **フォロー：プルアップと PCR6**
-> 8 個とも第10章と同じく **4.7 kΩ** で上の＋レールへプルアップし、SW の反対側を下の −レール（GND）へつなぎます。ポート 6 にはプルアップ MOS がないので、SW6・SW7 の外付け抵抗は必須です。また、P66・P67 を入力にするため PCR6 の bit6・7 は 0 にします。想定ソースでは PCR6 ＝ H'00 として、内蔵 LED（P60・P64）は使いません。
+> 8 個とも第10章と同じく **4.7 kΩ** で上の＋レールへプルアップし、SW の反対側を下の −レール（GND）へつなぎます。ポート 6 にはプルアップ MOS がないので、SW6・SW7 の外付け抵抗は必須です。asm04_sw02〜04 は PCR6 を **0001 0001（11H）** にして、P60・P64（内蔵 LED）を出力、P66・P67（SW6・SW7）を入力にしています。
 
 > **フォロー：LED と SW を同じボードに組むとき**
-> この章の実習は、第12章の外付け LED 8 灯（CN10）と、この章の SW 8 個（CN5）を同時に使います。EIC-102B は 63 列あるので、例えば左半分に SW（4 列 × 8 個）、右半分に LED（3 列 × 8 個）を並べると収まります。電源は上の＋レール（25 番）、GND は下の −レール（26 番）で共通です。
+> この章の実習は、第12章の外付け LED 8 灯（CN10）と、この章の SW（CN5）を同時に使います。EIC-102B は 63 列あるので、例えば左半分に SW（4 列 × 8 個）、右半分に LED（3 列 × 8 個）を並べると収まります。電源は上の＋レール（25 番）、GND は下の −レール（26 番）で共通です。
 
 ---
 
-## 13-2. 実習：SW で LED の移動方向を切り替える（asm04_sw01）
+## 13-2. asm04_sw01 ①：SW の入力端子と負論理
 
 > **配線図**：[付録 図 4](15_wiring_by_program.md#4-asm04_sw01第13章)
 
-- asm04_sw01：**SW0 で右方向、SW2 で左方向**へ順次点灯。待ち処理の後に反対側の SW を確認する。
-- **マスク 05H**（bit0・bit2）で単独押下を比較するため、両方同時押しは通常の方向選択に一致しない。
+asm04_sw01 は、**SW0 で右方向、SW2 で左方向**へ 8 灯を 1 秒ごとに順次点灯させます。まずワークシートに沿って、使う端子と判定の値を確かめます。
 
-> **フォロー：配布資料からの変更点**
-> テキスト⑤のスライドでは「SW0 と SW4」「マスク 11H」となっていますが、SW を 2 個使う場合の割当て（SW0・SW2）に合わせて、ここでは（asm04_sw01ex も同じく） **SW2（P52・bit2）** を使い、マスクを **05H**（0000 0101）にしています。考え方は同じで、残すビットの位置が bit4 から bit2 に変わるだけです（第10章 10-8 の AND 05H の表と同じ値になります）。
+### 実習の解答 1：出力と入力（PCR5 ＝ C0H）
 
-| 状態 | AND 05H の結果 | 動き |
+PCR1 ＝ FFH・PCR7 ＝ 01H は第12章の 8 灯と同じ設定です。PCR5 の C0H を 2 進数にすると次のとおりです（1 ＝ 出力、0 ＝ 入力）。
+
+| bit | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
+|---|---|---|---|---|---|---|---|---|
+| 値 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 方向 | **出力** | **出力** | 入力 | 入力 | 入力 | 入力 | 入力 | 入力 |
+
+loop の先頭の `mov.b @PDR5,R0L` で、入力にした P50〜P55 の状態を読み込みます。
+
+### 実習の解答 2：使う入力端子（AND 05H）
+
+05H ＝ 0000 0101 の 1 は、右端から数えて **bit0** と **bit2** です。ポート 5 ＋ bit 番号なので、使う端子は **P50** と **P52** です。
+
+### 実習の解答 3：負論理と判定
+
+押すと 0、離すと 1 です。AND 05H の後の値を、`cmp.b #h'04` と `cmp.b #h'01` に照らします。
+
+| SW0 | SW2 | bit2 | bit0 | AND 後 | 分岐 |
+|---|---|---|---|---|---|
+| 離す | 離す | 1 | 1 | **05H** | どちらとも一致しない → `bra loop`（待ち続ける） |
+| 押す | 離す | 1 | 0 | **04H** | **right**（右シフト） |
+| 離す | 押す | 0 | 1 | **01H** | **left**（左シフト） |
+| 押す | 押す | 0 | 0 | **00H** | どちらとも一致しない → `bra loop` |
+
+![AND 05H で SW0・SW2 だけを残す](images/h33_mask05.svg)
+
+### 実習の解答 4：割当て表で端子番号
+
+| SW | 0 | 2 |
 |---|---|---|
-| SW0 のみ ON | **04H** | 右方向（LED7 → LED0 の向き） |
-| SW2 のみ ON | **01H** | 左方向（LED0 → LED7 の向き） |
-| 両方 ON | 00H | どちらにも一致しない |
-| 両方 OFF | 05H | どちらにも一致しない（今の動きを続ける） |
+| 信号 | **P50** | **P52** |
+| CN5 | **16** | **14** |
+
+第10章（テキスト③）の SW0・SW2 と同じ 2 端子です。
+
+> **フォロー：AND と CMP・BEQ**
+> AND は、マスクが 1 の bit を残し、0 の bit を 0 にします。例えば 1000 1110 AND 0000 0001 ＝ 0000 0000 です。CMP は 2 つの値が一致するかを調べ（引き算の結果で Z フラグを決める）、BEQ は一致したとき（Z ＝ 1）だけ指定先へ進みます。
+
+---
+
+## 13-3. asm04_sw01 ②：DC 特性と 2 個の SW の配線
+
+### 実習の解答 5：入力が High・Low になる条件（表 21.2 の P50〜P57、Vcc ＝ 3.3 V）
+
+3.3 V は「4.0〜5.5 V」の範囲外なので、「**指定なし**」の行を読みます。
+
+| 項目 | 読む行 | 計算 |
+|---|---|---|
+| High の条件 | 21-4 VIH の Min ＝ Vcc × 0.8 | 3.3 × **0.8** ＝ **2.64** V 以上 |
+| Low の条件 | 21-5 VIL の Max ＝ Vcc × 0.2 | 3.3 × **0.2** ＝ **0.66** V 以下 |
+| リーク電流 | 21-7 \|IIL\| の Max | **1.0** μA（VIN ＝ 0.5〜（Vcc − 0.5）V で測定） |
+
+| 電圧の範囲 | マイコンの認識 | SW の状態 |
+|---|---|---|
+| **2.64** V〜3.3 V | High（1） | 離す |
+| **0.66** V と **2.64** V の間 | 判定保証なし | この範囲を避ける |
+| 0〜**0.66** V | Low（0） | 押す |
+
+![VIH と VIL](images/h48_vih_vil.svg)
+
+### 実習の解答 6：プルアップ抵抗を計算する（4.7 kΩ）
+
+| 状態 | 計算 | 判定 |
+|---|---|---|
+| 離す（概算） | リーク電流 1.0 μA ＝ 0.000001 A。4,700 × **0.000001** ＝ **0.0047** V。3.3 − **0.0047** ＝ **3.2953** V | 3.2953 V ≧ VIH の Min 2.64 V → 確実に High |
+| 押す | 入力はほぼ 0 V（VIL の Max 0.66 V 以下）。3.3 ÷ 4,700 × 1000 ＝ **0.70** mA | 確実に Low。電流は約 0.7 mA と小さい |
+
+> **フォロー：抵抗値は DC 特性だけでは決まらない**
+> 上の計算は「この抵抗で条件を満たすか」を確かめる概算です。大きすぎるとリーク電流やノイズで H が下がりやすく、小さすぎると押したときの電流が増えます。実機では電源、既存のプルアップ、ノイズ、接点抵抗も確認し、テスターで実測します（第10章 10-5）。
+
+### 実習の解答 7：回路を作る
+
+CPU 基板の CN5-25（+3.3 V）を上の＋レールへ、CN5-26（GND）を下の −レールへつなぎます。
+
+| 同じ導通列に挿す 3 本 | 別の側の接続先 |
+|---|---|
+| 抵抗の片脚・SW の片脚・入力線（●） | 抵抗の反対側 → +3.3 V、SW の反対側 → GND |
+| 入力線の反対側 | CN5-**16**（SW0）、CN5-**14**（SW2） |
+
+- タクト SW の 4 脚には常時導通する組があります。**押したときだけ導通する 2 端子**を使います（第10章 10-3）。
+- 入力線を抵抗より電源側、SW より GND 側へ挿さないこと（● は抵抗と SW の間）。
+- SW 1 個ごとに抵抗 1 本と接点 ● を独立させます。2 つの SW で抵抗を共用しません。
+- 8 灯の CN10 配線は第12章のまま残します。
+
+![SW の配線（ブレッドボード）](images/h38_bb_sw_wiring.svg)
+
+### 実習の解答 8：動作確認（点灯方向の予想）
+
+| 部分 | 初期値／シフト | 予想 |
+|---|---|---|
+| right（初期値 1000 0000 → `shlr.b`） | LED7 から 1 の位置が右へ | LED7 → LED6 → … → LED0 の向き（**右方向**） |
+| left（初期値 0000 0001 → `shll.b`） | LED0 から 1 の位置が左へ | LED0 → LED1 → … → LED7 の向き（**左方向**） |
+
+SW を押して離した後、もう一方の SW を**長め（1 秒以上）**に押すと方向が切り替わります。理由は次の節で説明します。
+
+---
+
+## 13-4. asm04_sw01 のソースと動作
 
 ### asm04_sw01.asm
 
 同じファイルが [src/asm04_sw01.asm](src/asm04_sw01.asm) にあります。
 
 ```asm
-; asm04_sw01.asm（想定ソース：SW0 で右方向、SW2 で左方向へ 8 灯を順次点灯）
-; SW0 ＝ P50（bit0）、SW2 ＝ P52（bit2）、負論理。マスク 05H で単独押下を比較する
-;   AND 05H の結果：SW0 のみ ON ＝ 04H、SW2 のみ ON ＝ 01H、両方 ON ＝ 00H、両方 OFF ＝ 05H
+; asm04_sw01.asm
 ;
         .cpu     300hn
 
@@ -81,21 +178,22 @@
 
         .section PResetPRG,code,locate=h'0400
 
-CCR_Init .equ    b'10000000
-TCSRWD   .equ    h'ffc0
-PCR1     .equ    h'ffe4          ; ポート 1 の入出力設定
-PDR1     .equ    h'ffd4          ; ポート 1 のデータ（LED0〜2・LED4〜7）
-PCR7     .equ    h'ffea          ; ポート 7 の入出力設定
-PDR7     .equ    h'ffda          ; ポート 7 のデータ（LED3 ＝ P70）
-PCR5     .equ    h'ffe8          ; ポート 5 の入出力設定
-PDR5     .equ    h'ffd8          ; ポート 5 のデータ（SW0〜SW5）
-PCR6     .equ    h'ffe9          ; ポート 6 の入出力設定
-PDR6     .equ    h'ffd9          ; ポート 6 のデータ（内蔵 LED・SW6・SW7）
-LED8_DATA .equ   h'fb80          ; RAM：8 灯の点灯パターン（点灯させたい bit を 1）
+CCR_Init  .equ   b'10000000
+TCSRWD    .equ   h'FFC0
+PCR1      .equ   H'FFE4          ; PCR1 は PDR1 を設定するためのレジスタ
+PDR1      .equ   H'FFD4          ; GPIO_1
+PCR5      .equ   h'FFE8          ; PCR5 は PDR5 を設定するためのレジスタ
+PDR5      .equ   h'FFD8          ; GPIO_5
+PCR7      .equ   H'FFEA          ; PCR7 は PDR7 を設定するためのレジスタ
+PDR7      .equ   H'FFDA          ; GPIO_7
+
+LED8_DATA .equ   H'FB80
+; FB80〜FF7F 番地の 1kB 分はユーザ用の RAM エリア。
+; そこに LED8_DATA という 8bit の領域を確保した。
 
 _PowerON_Reset:
-        mov.l    #h'ff80,sp      ; スタックポインタの設定
-        ldc.b    #CCR_Init,ccr   ; CCR：割込みを禁止（I ビット ＝ 1）
+        mov.l    #h'FF80,sp      ; スタックポインタの設定
+        ldc.b    #CCR_Init,ccr   ; CCR：コントロールコードレジスタの設定
         mov.b    #h'92,R0L       ; ウォッチドッグタイマを停止
         mov.b    R0L,@TCSRWD     ;   TCSRWD への書込みは、
         mov.b    R0L,@TCSRWD     ;   仕様により 2 回行うことになっている。
@@ -103,54 +201,55 @@ _PowerON_Reset:
         jmp      @_main
 
         .section P,code,locate=h'0800
-_main:
-        mov.b    #h'f7,R0L       ; h'f7 = b'11110111
-        mov.b    R0L,@PCR1       ; P10〜P12・P14〜P17 を出力（P13 は存在しない）
-        mov.b    #h'01,R0L
-        mov.b    R0L,@PCR7       ; P70 を出力
-        mov.b    #h'c0,R0L       ; h'c0 = b'11000000
-        mov.b    R0L,@PCR5       ; P50〜P55 を入力（SW0〜SW5）
-        mov.b    #h'00,R0L
-        mov.b    R0L,@PCR6       ; ポート 6 を全部入力（P66・P67 ＝ SW6・SW7）
-        mov.b    #h'01,R0L       ; 初期パターン：LED0
-        mov.b    R0L,@LED8_DATA
-        jsr      @LED8_ON
+_main:  mov.b    #h'ff,R0L       ; PDR1 を全て出力に設定
+        mov.b    R0L,@PCR1       ; PDR1-4567 に LED を負論理接続
+        mov.b    #h'01,R0L       ; PDR7 の 0 ビット目のみ出力
+        mov.b    R0L,@PCR7       ; PDR70 に LED を負論理接続
+        mov.b    #h'C0,R0L       ; h'C0 = b'11000000
+        mov.b    R0L,@PCR5       ; PDR5-5,4,3,2,1,0bit を入力に設定
 
-loop:   mov.b    @PDR5,R0L       ; SW の状態を読む
-        and.b    #h'05,R0L       ; SW0（bit0）と SW2（bit2）だけ残す
-        cmp.b    #h'04,R0L       ; SW0 のみ ON？
-        beq      right
-        cmp.b    #h'01,R0L       ; SW2 のみ ON？
-        beq      left
-        bra      loop            ; どちらでもない（同時押しを含む）→ 待ち続ける
+        mov.b    #h'00,R0L       ; LED の初期状態を決める
+        mov.b    R0L,@LED8_DATA  ;   全 LED を消灯
+        jsr      @LED8_ON        ; LED8_ON への LED 点灯データは正論理
 
-right:  jsr      @LED8_ON        ; ---- 右方向（LED7 → LED0 の向き） ----
-        jsr      @timer
+loop:   mov.b    @PDR5,R0L       ; 負論理接続 SW（PDR5）の情報を R0L に格納
+        and.b    #h'05,R0L       ; PDR5 の情報を h'05 でマスク処理する
+        cmp.b    #h'04,R0L       ; h'04 と PDR5 を比較
+        beq      right           ; PDR50 の SW が押されていたら right（右シフト）へジャンプ
+        cmp.b    #h'01,R0L       ; h'01 と PDR5 を比較
+        beq      left            ; PDR52 の SW が押されていたら left（左シフト）へジャンプ
+        bra      loop            ; 再度 SW の状態をチェック
+
+right:  mov.b    #b'10000000,R0L ; LED 点灯パターンの初期値を設定
+        mov.b    R0L,@LED8_DATA  ; 点灯データを LED8_DATA に格納して保全。
+r_loop: jsr      @LED8_ON
+        jsr      @timer1s        ; 1s 時間待ち
+        mov.b    @PDR5,R0L       ; 負論理接続 SW（PDR5）の情報を R0L に格納
+        and.b    #h'05,R0L       ; PDR5 の情報を h'05 でマスク処理する
+        cmp.b    #h'01,R0L       ; h'01 と PDR5 を比較
+        beq      loop            ; PDR52 の SW が押されていたら loop へジャンプ
         mov.b    @LED8_DATA,R0L
-        shlr.b   R0L             ; 1 の位置を右へ
-        bne      r_save
-        mov.b    #h'80,R0L       ; 右端を越えたら LED7 から
-r_save: mov.b    R0L,@LED8_DATA
-        mov.b    @PDR5,R0L       ; 待ち処理の後に反対側（SW2）を確認
-        and.b    #h'05,R0L
-        cmp.b    #h'01,R0L       ; SW2 のみ ON？
-        beq      left            ; → 左方向へ切り替え
-        bra      right
+        shlr.b   R0L             ; R0L のデータを右へ 1bit シフト
+        mov.b    R0L,@LED8_DATA  ; 加工したデータを再度 LED8_DATA で保全。
+        cmp.b    #h'00,R0L       ; h'00 と R0L を比較（右端にたどり着いたか？）
+        bne      r_loop          ;   等しくなければ r_loop へジャンプ
+        bra      right           ; 再度 LED の点灯データをセット
 
-left:   jsr      @LED8_ON        ; ---- 左方向（LED0 → LED7 の向き） ----
-        jsr      @timer
+left:   mov.b    #b'00000001,R0L ; LED 点灯パターンの初期値を設定
+        mov.b    R0L,@LED8_DATA  ; 点灯データを LED8_DATA に格納して保全。
+l_loop: jsr      @LED8_ON
+        jsr      @timer1s        ; 1s 時間待ち
+        mov.b    @PDR5,R0L       ; 負論理接続 SW（PDR5）の情報を R0L に格納
+        and.b    #h'05,R0L       ; PDR5 の情報を h'05 でマスク処理する
+        cmp.b    #h'04,R0L       ; h'04 と R0L を比較
+        beq      loop            ; PDR50 の SW が押されていたら loop へジャンプ
         mov.b    @LED8_DATA,R0L
-        shll.b   R0L             ; 1 の位置を左へ
-        bne      l_save
-        mov.b    #h'01,R0L       ; 左端を越えたら LED0 から
-l_save: mov.b    R0L,@LED8_DATA
-        mov.b    @PDR5,R0L       ; 待ち処理の後に反対側（SW0）を確認
-        and.b    #h'05,R0L
-        cmp.b    #h'04,R0L       ; SW0 のみ ON？
-        beq      right           ; → 右方向へ切り替え
-        bra      left
+        shll.b   R0L             ; R0L のデータを左へ 1bit シフト
+        mov.b    R0L,@LED8_DATA  ; 加工したデータを再度 LED8_DATA で保全。
+        cmp.b    #h'00,R0L       ; h'00 と R0L を比較（左端にたどり着いたか？）
+        bne      l_loop          ;   等しくなければ l_loop へジャンプ
+        bra      left           ; 再度 LED の点灯データをセット
 
-; ---- LED8_ON：asm03_led03.asm と同じ（全レジスタを退避・復帰） ----
 LED8_ON:
         push.l   ER0             ; 本来、定型で全レジスタの値をスタックに退避させる。
         push.l   ER1
@@ -177,80 +276,139 @@ LED8_ON:
         pop.l    ER0
         rts
 
-; ---- timer：約 0.1 秒待つサブルーチン（ER0 は保存・復帰する） ----
-timer:  push.l   ER0             ; 10 ステート：ER0 を退避
-        mov.l    #d'150000,ER0   ;  6 ステート：繰返し回数
-T1:     dec.l    #1,ER0          ;  2 ステート
-        nop                      ;  2 ステート
-        bne      T1              ;  4 ステート（8 × 150000 ＝ 1,200,000 ステート ≒ 0.1 秒）
-        pop.l    ER0             ; 10 ステート：ER0 を復帰
+timer1s:
+        push.l   ER0             ; 0.1 秒のタイマーサブルーチンを 10 回繰返す。
+        mov.b    #d'10,R0L
+T1s:    jsr      @timer
+        dec.b    R0L
+        bne      T1s
+        pop.l    ER0
+        rts
+
+timer:  push.l   ER0             ; 10 ステート：1 回
+        mov.l    #d'150000,ER0   ;  6 ステート：1 回
+T1:     dec.l    #1,ER0          ;  2 ステート：繰返し
+        nop                      ;  2 ステート：繰返し
+        bne      T1              ;  4 ステート：繰返し
+        pop.l    ER0             ; 10 ステート：1 回
         rts
 
         .end
+;
+; ボード上で PDR74 が NMI に接続されているので、PDR74 を出力に設定すると、
+; その瞬間に PDR74 に出力が得られ、その信号で NMI がかかってしまう。
+; よって、PDR74 は入力に設定する必要がある。（設定値 1:出力／0:入力）
+;
+; PDR1 と PDR7 を使って 8 ビット出力をする
+;
+; レジスタ  □□□□■□□□
+;           PPPPPPPP
+;           DDDDDDDD
+;           RRRRRRRR
+;           11117111
+;           76540210
+;
+; LED       ○○○○○○○○
+;           76543210
 ```
+
+| ラベル・命令 | 説明 |
+|---|---|
+| `_main` | PCR1 ＝ FFH・PCR7 ＝ 01H で 8 灯を出力、PCR5 ＝ C0H で P50〜P55 を入力。LED8_DATA ＝ 00H で全消灯から始める |
+| `loop` | PDR5 を読み AND 05H。04H なら right、01H なら left、それ以外はくり返す |
+| `right` ／ `left` | 初期値（80H ／ 01H）を LED8_DATA に入れる |
+| `r_loop` ／ `l_loop` | 表示 → **1 秒待ち（timer1s）** → 反対側の SW を確認 → 1 bit シフト。00H になったら初期値からやり直す |
+| `beq loop` | 反対側の SW が押されていたら loop へ戻り、loop が改めて方向を選ぶ |
+| `LED8_ON` | LED8_DATA を NOT して PDR1 へ、3 回右シフトして PDR7（P70 ＝ LED3）へ出力（第12章と同じ） |
+| `timer1s` ／ `timer` | 0.1 秒の timer を 10 回 ＝ 約 1 秒（第12章と同じ） |
 
 ```mermaid
 flowchart TD
-    A["loop：PDR5 AND 05H"] -->|"04H（SW0）"| R["right：表示 → 0.1 秒 → SHLR"]
-    A -->|"01H（SW2）"| L["left：表示 → 0.1 秒 → SHLL"]
-    A -->|"それ以外"| A
-    R --> RC{"待ちの後に<br>SW2 のみ ON？"}
-    RC -->|"はい"| L
-    RC -->|"いいえ"| R
-    L --> LC{"待ちの後に<br>SW0 のみ ON？"}
-    LC -->|"はい"| R
-    LC -->|"いいえ"| L
+    A["loop：PDR5 AND 05H"] -->|"04H（SW0 のみ）"| R["right：LED8_DATA ← 80H"]
+    A -->|"01H（SW2 のみ）"| L["left：LED8_DATA ← 01H"]
+    A -->|"05H・00H"| A
+    R --> RL["r_loop：表示 → 1 秒待ち"]
+    RL --> RC{"AND 05H ＝ 01H？<br>（SW2 のみ ON）"}
+    RC -->|"はい"| A
+    RC -->|"いいえ"| RS["SHLR → 00H なら right へ"]
+    RS --> RL
+    L --> LL["l_loop：表示 → 1 秒待ち"]
+    LL --> LC{"AND 05H ＝ 04H？<br>（SW0 のみ ON）"}
+    LC -->|"はい"| A
+    LC -->|"いいえ"| LS["SHLL → 00H なら left へ"]
+    LS --> LL
 ```
 
 > **フォロー：この流れ図の読み方（ソースとの対応）**
-> - ひし形（◇）は判定で、ソースの `cmp.b` ＋ `beq` に当たります。loop の「04H（SW0）」「01H（SW2）」は `cmp.b #h'04,R0L` ／ `beq right`、`cmp.b #h'01,R0L` ／ `beq left` です。
-> - 「それ以外」で A に戻る矢印は、どちらにも一致しなかったときの `bra loop` です（両方 OFF の 05H、両方 ON の 00H）。
-> - right・left の四角は「LED8_ON で表示 → timer で待つ → シフト」、その後のひし形が「待ち処理の後に反対側の SW を確認」する部分です。いいえのときは自分自身（right なら right）に戻り、同じ向きに動き続けます。
+> - ひし形（◇）は判定で、ソースの `cmp.b` ＋ `beq` に当たります。
+> - r_loop の中で SW2 を見つけても、直接 left へは行かず **loop へ戻ります**（`beq loop`）。loop でもう一度 PDR5 を読み、SW2 がまだ押されていれば left へ進みます。押した SW を loop が改めて判定する作りです。
+> - 「00H なら right へ」は、`cmp.b #h'00,R0L` ／ `bne r_loop` ／ `bra right` の部分です。
 
-### 実習の解答（シミュレーションで確認）
+### 実習の解答：動作（シミュレーションで確認）
 
-| 操作 | LED8_DATA の変化 |
+| 操作 | LED8_DATA の変化（1 秒ごと） |
 |---|---|
-| 起動 | 01（LED0 点灯）のまま SW を待つ |
+| 起動 | 00（全消灯）のまま SW を待つ |
 | SW0 を押す | 80 → 40 → 20 → 10 → 08 → 04 → 02 → 01 → 80 …（右方向、離しても続く） |
-| 右方向の途中で SW2 を押す | その場から 80 → 01 → 02 → 04 …（左方向へ切り替わる） |
-| SW0 と SW2 を同時に押す | AND 05H ＝ 00H で一致せず、何も起きない |
+| 右方向の途中（例：10 の表示中）で SW2 を長めに押す | 10 → 01 → 02 → 04 → … → 80 → 01 …（その場から左方向へ） |
+| SW0 と SW2 を同時に押す | AND 05H ＝ 00H で一致せず、loop で待つ |
+
+> **フォロー：右端で 00 が表示されない理由**
+> 01 を右へシフトすると 00 になりますが、`cmp.b #h'00,R0L` で 00 を見つけると `bra right` で 80 を入れ直すので、00 は表示されません（LED8_DATA に一瞬 00 が入るだけ）。
 
 > **フォロー：「待ち処理の後に」確認する意味**
-> right・left の中で SW を見るのは、表示と約 0.1 秒の待ちが終わった後の 1 回だけです。待ちの最中に反対側の SW を押してすぐ離すと見逃します（第11章 asm02_sw04 と同じ）。方向を変えたいときは、少し長め（0.1 秒以上）押します。
+> r_loop・l_loop で SW を見るのは、表示と約 1 秒の待ちが終わった後の 1 回だけです。待ちの最中に反対側の SW を押してすぐ離すと見逃します（第11章 asm02_sw04 と同じ）。方向を変えたいときは、1 秒以上押し続けます。
 
-> **フォロー：右方向で SW0 を押し続けたら**
-> right の中で確認するのは「反対側（SW2）」だけなので、SW0 を押し続けても何も変わりません。同じ方向の SW は無視される作りです。
+> **フォロー：同じ方向の SW を押し続けたら**
+> r_loop で確認するのは「反対側（SW2）」だけなので、SW0 を押し続けても何も変わりません。
 
 ---
 
-## 13-3. 発展：SW1 の全消灯を追加（asm04_sw01ex）
+## 13-5. asm04_sw01ex：消灯用 SW を 1 個追加
 
 > **配線図**：[付録 図 5](15_wiring_by_program.md#5-asm04_sw01ex第13章)
 
-- asm04_sw01ex：**SW0 で右方向、SW2 で左方向、SW1 で全消灯**する（asm04_sw01 に SW1 の消灯処理を追加したコード）。
+asm04_sw01ex は、**SW0 で右方向、SW2 で左方向、SW1 で全消灯**します。asm04_sw01 との違いは、マスクが **07H** になったことと、消灯処理 `off` が加わったことです。
 
-| 押す SW | 判定のしかた | 動き |
-|---|---|---|
-| SW0 のみ | PDR5 AND **05H** ＝ **04H** | 右方向（LED7 → LED0 の向き）へ順次点灯 |
-| SW2 のみ | PDR5 AND **05H** ＝ **01H** | 左方向（LED0 → LED7 の向き）へ順次点灯 |
-| SW1 | `btst #1,R0L` → Z ＝ 1（bit1 ＝ 0） | **全消灯**（LED8_DATA ＝ 00）して監視ループへ戻る……はず |
-| SW0 と SW2 を同時 | AND 05H ＝ 00H | どちらにも一致しない |
+### 実習の解答 1：使用端子・方向
 
-SW1 は、順次点灯の待ち処理の後（right・left の中）で確認します。
-- 消灯処理後の **BEQ loop は条件分岐**。Z フラグ次第では監視ループへ戻らない可能性がある。実機で観察する。
-- 配布コードを変更せず、実際の分岐条件と動作を確認する。
+- PCR5 は asm04_sw01 と同じ **C0H**（P50〜P55 が入力）。PCR1 ＝ FFH・PCR7 ＝ 01H と LED8_ON の出力先（PDR1・PDR7）も同じです。
+- マスク 07H ＝ 0000 **0111**。05H（0000 0101）と比べて **bit1** が加わりました。信号は **P51**（SW1）です。
+
+### 実習の解答 2：正負論理（押した bit だけ 0）
+
+| 単独押下 | bit2 | bit1 | bit0 | 値・分岐 |
+|---|---|---|---|---|
+| SW0 | 1 | 1 | **0** | **06H** → right（`cmp.b #h'06`） |
+| SW2 | **0** | 1 | 1 | **03H** → left（`cmp.b #h'03`） |
+| SW1 | 1 | **0** | 1 | **05H** → off（`cmp.b #h'05`） |
+
+off では LED8_DATA に **00H** を書いて LED8_ON を呼びます。LED8_ON の NOT で **FFH** になり、PDR1 の全 bit と PDR7 の bit0 が 1（H）になるので、負論理の LED は**全部消灯**します。
+
+### 実習の解答 3：追加端子（P51）の DC 特性と配線
+
+今回使う SW1 は、ブレッドボード上の外付けスイッチです。基板内蔵の SW1（P74）は使いません。
+
+| 項目 | 答え |
+|---|---|
+| High の条件 | 3.3 × **0.8** ＝ **2.64** V 以上 |
+| Low の条件 | 3.3 × **0.2** ＝ **0.66** V 以下 |
+| リーク電流 | **1.0** μA |
+| 押下電流（4.7 kΩ） | 3.3 ÷ 4700 × 1000 ＝ **0.70** mA |
+| 離したときの電圧 | 3.3 − 4700 × 0.000001 ＝ **3.2953** V |
+| 追加 SW の CN5 番号 | SW1（P51）＝ CN5-**15** |
+
+P51 も P50〜P57 のまとまりなので、SW0・SW2 と同じ値です。前ページの接点 ● の回路（4.7 kΩ ＋ SW）をもう 1 組作り、● を CN5-15 へつなぎます。
+
+> **フォロー：基板内蔵の SW1 と混同しない**
+> CPU 基板にも「SW1」と印刷されたスイッチがあり、P74 につながっています。P74 は NMI（ノンマスカブル割込み）の端子でもあり、この実習では使いません。ここでの SW1 は「演習用名称」の SW1（P51）です。
 
 ### asm04_sw01ex.asm
 
 同じファイルが [src/asm04_sw01ex.asm](src/asm04_sw01ex.asm) にあります。
 
 ```asm
-; asm04_sw01ex.asm（想定ソース：SW0 で右方向、SW2 で左方向、SW1 で全消灯する）
-; SW0 ＝ P50（bit0）、SW1 ＝ P51（bit1）、SW2 ＝ P52（bit2）、負論理。SW は 3 個
-; 方向はマスク 05H で単独押下を比較する：SW0 のみ ON ＝ 04H、SW2 のみ ON ＝ 01H
-; SW1 は BTST #1 で判定し、押されていたら全消灯して監視ループ（loop）へ戻る……つもりのコード。
-; 消灯処理の後の BEQ loop は「条件分岐」なので、Z フラグ次第では loop へ戻らない。
+; asm04_sw01ex.asm
 ;
         .cpu     300hn
 
@@ -259,21 +417,22 @@ SW1 は、順次点灯の待ち処理の後（right・left の中）で確認し
 
         .section PResetPRG,code,locate=h'0400
 
-CCR_Init .equ    b'10000000
-TCSRWD   .equ    h'ffc0
-PCR1     .equ    h'ffe4          ; ポート 1 の入出力設定
-PDR1     .equ    h'ffd4          ; ポート 1 のデータ（LED0〜2・LED4〜7）
-PCR7     .equ    h'ffea          ; ポート 7 の入出力設定
-PDR7     .equ    h'ffda          ; ポート 7 のデータ（LED3 ＝ P70）
-PCR5     .equ    h'ffe8          ; ポート 5 の入出力設定
-PDR5     .equ    h'ffd8          ; ポート 5 のデータ（SW0〜SW5）
-PCR6     .equ    h'ffe9          ; ポート 6 の入出力設定
-PDR6     .equ    h'ffd9          ; ポート 6 のデータ（内蔵 LED・SW6・SW7）
-LED8_DATA .equ   h'fb80          ; RAM：8 灯の点灯パターン（点灯させたい bit を 1）
+CCR_Init  .equ   b'10000000
+TCSRWD    .equ   h'FFC0
+PCR1      .equ   H'FFE4          ; PCR1 は PDR1 を設定するためのレジスタ
+PDR1      .equ   H'FFD4          ; GPIO_1
+PCR5      .equ   h'FFE8          ; PCR5 は PDR5 を設定するためのレジスタ
+PDR5      .equ   h'FFD8          ; GPIO_5
+PCR7      .equ   H'FFEA          ; PCR7 は PDR7 を設定するためのレジスタ
+PDR7      .equ   H'FFDA          ; GPIO_7
+
+LED8_DATA .equ   H'FB80
+; FB80〜FF7F 番地の 1kB 分はユーザ用の RAM エリア。
+; そこに LED8_DATA という 8bit の領域を確保した。
 
 _PowerON_Reset:
-        mov.l    #h'ff80,sp      ; スタックポインタの設定
-        ldc.b    #CCR_Init,ccr   ; CCR：割込みを禁止（I ビット ＝ 1）
+        mov.l    #h'FF80,sp      ; スタックポインタの設定
+        ldc.b    #CCR_Init,ccr   ; CCR：コントロールコードレジスタの設定
         mov.b    #h'92,R0L       ; ウォッチドッグタイマを停止
         mov.b    R0L,@TCSRWD     ;   TCSRWD への書込みは、
         mov.b    R0L,@TCSRWD     ;   仕様により 2 回行うことになっている。
@@ -281,64 +440,62 @@ _PowerON_Reset:
         jmp      @_main
 
         .section P,code,locate=h'0800
-_main:
-        mov.b    #h'f7,R0L       ; h'f7 = b'11110111
-        mov.b    R0L,@PCR1       ; P10〜P12・P14〜P17 を出力（P13 は存在しない）
-        mov.b    #h'01,R0L
-        mov.b    R0L,@PCR7       ; P70 を出力
-        mov.b    #h'c0,R0L       ; h'c0 = b'11000000
-        mov.b    R0L,@PCR5       ; P50〜P55 を入力（SW0〜SW5）
-        mov.b    #h'00,R0L
-        mov.b    R0L,@PCR6       ; ポート 6 を全部入力（P66・P67 ＝ SW6・SW7）
-        mov.b    #h'01,R0L
+_main:  mov.b    #h'ff,R0L       ; PDR1 を全て出力に設定
+        mov.b    R0L,@PCR1       ; PDR1-4567 に LED を負論理接続
+        mov.b    #h'01,R0L       ; PDR7 の 0 ビット目のみ出力
+        mov.b    R0L,@PCR7       ; PDR70 に LED を負論理接続
+        mov.b    #h'C0,R0L       ; h'C0 = b'11000000
+        mov.b    R0L,@PCR5       ; PDR5-5,4,3,2,1,0bit を入力に設定
+
+        mov.b    #h'00,R0L       ; LED の初期状態を決める
+        mov.b    R0L,@LED8_DATA  ;   全 LED を消灯
+        jsr      @LED8_ON        ; LED8_ON への LED 点灯データは正論理
+
+loop:   mov.b    @PDR5,R0L       ; 負論理接続 SW（PDR5）の情報を R0L に格納
+        and.b    #h'07,R0L       ; PDR5 の情報を h'07 でマスク処理する
+        cmp.b    #h'06,R0L       ; h'06 と PDR5 を比較
+        beq      right           ; PDR50 の SW が押されていたら right（右シフト）へジャンプ
+        cmp.b    #h'03,R0L       ; h'03 と PDR5 を比較
+        beq      left            ; PDR52 の SW が押されていたら left（左シフト）へジャンプ
+        cmp.b    #h'05,R0L       ; h'05 と PDR5 を比較
+        beq      off             ; PDR51 の SW が押されていたら off（消灯）へジャンプ
+        bra      loop            ; 再度 SW の状態をチェック
+
+right:  mov.b    #b'10000000,R0L ; LED 点灯パターンの初期値を設定
+        mov.b    R0L,@LED8_DATA  ; 点灯データを LED8_DATA に格納して保全。
+r_loop: jsr      @LED8_ON
+        jsr      @timer1s        ; 1s 時間待ち
+        mov.b    @PDR5,R0L       ; 負論理接続 SW（PDR5）の情報を R0L に格納
+        and.b    #h'06,R0L       ; PDR50 以外の SW を評価
+        cmp.b    #h'06,R0L       ; 右シフト以外の SW が押されていたら、
+        bne      loop            ; loop へジャンプ（bne：等しくなければジャンプ）
+        mov.b    @LED8_DATA,R0L
+        shlr.b   R0L             ; R0L のデータを右へ 1bit シフト
+        mov.b    R0L,@LED8_DATA  ; 加工したデータを再度 LED8_DATA で保全。
+        cmp.b    #h'00,R0L       ; h'00 と R0L を比較（右端にたどり着いたか？）
+        bne      r_loop          ;   等しくなければ r_loop へジャンプ
+        bra      right           ; 再度 LED の点灯データをセット
+
+left:   mov.b    #b'00000001,R0L ; LED 点灯パターンの初期値を設定
+        mov.b    R0L,@LED8_DATA  ; 点灯データを LED8_DATA に格納して保全。
+l_loop: jsr      @LED8_ON
+        jsr      @timer1s        ; 1s 時間待ち
+        mov.b    @PDR5,R0L       ; 負論理接続 SW（PDR5）の情報を R0L に格納
+        and.b    #h'03,R0L       ; PDR52 以外の SW を評価
+        cmp.b    #h'03,R0L       ; 左シフト以外の SW が押されていたら、
+        bne      loop            ; loop へジャンプ（bne：等しくなければジャンプ）
+        mov.b    @LED8_DATA,R0L
+        shll.b   R0L             ; R0L のデータを左へ 1bit シフト
+        mov.b    R0L,@LED8_DATA  ; 加工したデータを再度 LED8_DATA で保全。
+        cmp.b    #h'00,R0L       ; h'00 と R0L を比較（左端にたどり着いたか？）
+        bne      l_loop          ;   等しくなければ l_loop へジャンプ
+        bra      left           ; 再度 LED の点灯データをセット
+
+off:    mov.b    #b'00000000,R0L ; 消灯データ
         mov.b    R0L,@LED8_DATA
-        jsr      @LED8_ON
+        jsr      @LED8_ON        ; 消灯処理
+        bra      loop            ; 消灯処理が済んだら、スイッチ監視ループへ
 
-loop:   mov.b    @PDR5,R0L
-        and.b    #h'05,R0L
-        cmp.b    #h'04,R0L       ; SW0 のみ ON？（右方向）
-        beq      right
-        cmp.b    #h'01,R0L       ; SW2 のみ ON？（左方向）
-        beq      left
-        bra      loop
-
-kesu:   mov.b    #h'00,R0H       ; ---- SW1：全消灯処理 ----
-        mov.b    R0H,@LED8_DATA  ; 点灯パターンを 00（全消灯）に
-        jsr      @LED8_ON        ; LED8_ON の最後の pop.l ER0 が Z フラグを決める
-        beq      loop            ; Z ＝ 1 のときだけ loop へ（条件分岐）
-                                 ; Z ＝ 0 なら下の right へそのまま進んでしまう
-
-right:  jsr      @LED8_ON
-        jsr      @timer
-        mov.b    @LED8_DATA,R0L
-        shlr.b   R0L
-        bne      r_save
-        mov.b    #h'80,R0L
-r_save: mov.b    R0L,@LED8_DATA
-        mov.b    @PDR5,R0L       ; 待ち処理の後に SW を確認
-        btst     #1,R0L          ; SW1（P51）が押されている？（0 なら Z ＝ 1）
-        beq      kesu
-        and.b    #h'05,R0L
-        cmp.b    #h'01,R0L       ; SW2 のみ ON？（左方向）
-        beq      left
-        bra      right
-
-left:   jsr      @LED8_ON
-        jsr      @timer
-        mov.b    @LED8_DATA,R0L
-        shll.b   R0L
-        bne      l_save
-        mov.b    #h'01,R0L
-l_save: mov.b    R0L,@LED8_DATA
-        mov.b    @PDR5,R0L
-        btst     #1,R0L          ; SW1 が押されている？
-        beq      kesu
-        and.b    #h'05,R0L
-        cmp.b    #h'04,R0L       ; SW0 のみ ON？（右方向へ）
-        beq      right
-        bra      left
-
-; ---- LED8_ON：asm03_led03.asm と同じ（全レジスタを退避・復帰） ----
 LED8_ON:
         push.l   ER0             ; 本来、定型で全レジスタの値をスタックに退避させる。
         push.l   ER1
@@ -365,45 +522,74 @@ LED8_ON:
         pop.l    ER0
         rts
 
-; ---- timer：約 0.1 秒待つサブルーチン（ER0 は保存・復帰する） ----
-timer:  push.l   ER0             ; 10 ステート：ER0 を退避
-        mov.l    #d'150000,ER0   ;  6 ステート：繰返し回数
-T1:     dec.l    #1,ER0          ;  2 ステート
-        nop                      ;  2 ステート
-        bne      T1              ;  4 ステート（8 × 150000 ＝ 1,200,000 ステート ≒ 0.1 秒）
-        pop.l    ER0             ; 10 ステート：ER0 を復帰
+timer1s:
+        push.l   ER0             ; 0.1 秒のタイマーサブルーチンを 10 回繰返す。
+        mov.b    #d'10,R0L
+T1s:    jsr      @timer
+        dec.b    R0L
+        bne      T1s
+        pop.l    ER0
+        rts
+
+timer:  push.l   ER0             ; 10 ステート：1 回
+        mov.l    #d'150000,ER0   ;  6 ステート：1 回
+T1:     dec.l    #1,ER0          ;  2 ステート：繰返し
+        nop                      ;  2 ステート：繰返し
+        bne      T1              ;  4 ステート：繰返し
+        pop.l    ER0             ; 10 ステート：1 回
         rts
 
         .end
+;
+; ボード上で PDR74 が NMI に接続されているので、PDR74 を出力に設定すると、
+; その瞬間に PDR74 に出力が得られ、その信号で NMI がかかってしまう。
+; よって、PDR74 は入力に設定する必要がある。（設定値 1:出力／0:入力）
+;
+; PDR1 と PDR7 を使って 8 ビット出力をする
+;
+; レジスタ  □□□□■□□□
+;           PPPPPPPP
+;           DDDDDDDD
+;           RRRRRRRR
+;           11117111
+;           76540210
+;
+; LED       ○○○○○○○○
+;           76543210
 ```
 
-### 実習の解答：BEQ loop で戻らない理由
+| 部分 | asm04_sw01 との違い |
+|---|---|
+| `loop` | マスク 07H で 3 個の SW を見る。06H → right、03H → left、05H → off |
+| `r_loop` | `and.b #h'06` で **SW0 以外（SW1・SW2）** を残し、06H でなければ（どちらかが押されていたら）`bne loop` |
+| `l_loop` | `and.b #h'03` で **SW2 以外（SW0・SW1）** を残し、03H でなければ `bne loop` |
+| `off` | LED8_DATA ＝ 00H → LED8_ON → **`bra loop`**（無条件で監視ループへ戻る） |
 
-| 順番 | 処理 | Z フラグ |
-|---|---|---|
-| ① | right の後半で `mov.b @PDR5,R0L` → SW1 を押していると R0L ＝ FDH など | — |
-| ② | `btst #1,R0L` → bit1 ＝ 0 なので Z ＝ 1 → `beq kesu` | 1 |
-| ③ | kesu：LED8_DATA ＝ 00 にして `jsr @LED8_ON` | — |
-| ④ | LED8_ON の最後の **`pop.l ER0`** は、取り出した ER0 の値でフラグを変える。ER0 には ① の FDH などが入っているので 0 ではない | **0** |
-| ⑤ | `beq loop` は Z ＝ 0 なので**分岐しない** → そのまま下の **right** へ進む | — |
+### 実習の解答 4：動作の確認（シミュレーションで確認）
 
-シミュレーションでは、SW1 を押すと 1 回だけ全消灯（00）になり、その後 right に入って 80 → 40 → … と**右方向の順次点灯が再開**しました。「消灯して監視ループへ戻る」つもりが、戻らないのです。
+| 操作 | LED8_DATA の変化（1 秒ごと） |
+|---|---|
+| SW0 を押す | 80 → 40 → 20 → … → 01 → 80 …（右方向） |
+| 右方向の途中で SW1 を長めに押す | **00（全消灯）**。離しても消灯のまま loop で待つ |
+| その後 SW0 または SW2 を押す | 右方向（80 から）または左方向（01 から）の順次点灯が再開 |
 
-> **フォロー：POP もフラグを変える**
-> H8 の `pop.l ERn`（＝ `mov.l @SP+,ERn`）は、取り出した値に応じて N・Z フラグを変えます。JSR・RTS はフラグを変えないので、サブルーチンから戻った直後の Z は「サブルーチンの中で最後にフラグを変えた命令」の結果です。呼び出し元の分岐条件として使うのは危険です。
+> **フォロー：r_loop の中の BNE loop**
+> r_loop では「SW0 以外の SW（bit1・bit2）がすべて離れている ＝ 06H」のときだけ点灯を続け、**06H でなければ**（SW1 か SW2 が押されていれば）`bne loop` で loop へ戻ります。loop で改めて 05H（SW1）なら off、03H（SW2）なら left を選びます。asm04_sw01 の `beq loop`（反対側の SW と一致したら戻る）と、条件の向きが逆になっている点に注意します。
 
-> **フォロー：確実に戻すには**
-> 消灯処理の後は、条件分岐ではなく**無条件分岐 `bra loop`** にします。「必ず戻る」ところに BEQ・BNE を使わないのが原則です（配布コードは変更せず、違いを観察するのが実習のねらいです）。
+> **フォロー：消灯の後は BRA で戻る**
+> off の最後は**無条件分岐 `bra loop`** なので、必ず監視ループへ戻ります。条件分岐（BEQ・BNE）で戻るのは、r_loop・l_loop の途中で「条件が成り立ったときだけ」です。「必ず戻る」ところに条件分岐を使うと、直前の命令のフラグしだいで戻らないことがあります。
 
 ---
 
-## 13-4. 2 つのポートを 1 バイトの SW データにまとめる（SW_SCAN）
+## 13-6. 2 つのポートを 1 バイトの SW データにまとめる（SW_SCAN）
+
+8 個の SW は PDR5（SW0〜SW5）と PDR6（SW6・SW7）に分かれています。asm04_sw03・04 では、サブルーチン **SW_SCAN** で 1 バイトにまとめてから判定します。
 
 ```
         mov.b    @PDR5,R0L
-        and.b    #h'3f,R0L
+        and.b    #b'00111111,R0L
         mov.b    @PDR6,R0H
-        and.b    #h'c0,R0H
+        and.b    #b'11000000,R0H
         or.b     R0H,R0L
         not.b    R0L
         mov.b    R0L,@SW8_DATA
@@ -411,40 +597,114 @@ T1:     dec.l    #1,ER0          ;  2 ステート
 
 | 行 | 説明 |
 |---|---|
-| `mov.b @PDR5,R0L` ／ `and.b #h'3f,R0L` | PDR5 から **bit0〜5** を残す（SW0〜SW5） |
-| `mov.b @PDR6,R0H` ／ `and.b #h'c0,R0H` | PDR6 から **bit6・7** を残す（SW6・SW7） |
-| `or.b R0H,R0L` ／ `not.b R0L` | **OR で 1 バイトへ結合**し、**NOT で ON ＝ 1 に変換** |
+| `mov.b @PDR5,R0L` ／ `and.b #b'00111111,R0L` | PDR5 から **bit0〜5** を残す（SW0〜SW5） |
+| `mov.b @PDR6,R0H` ／ `and.b #b'11000000,R0H` | PDR6 から **bit6・7** を残す（SW6・SW7） |
+| `or.b R0H,R0L` ／ `not.b R0L` | **OR で 1 バイトへ結合**し、**NOT で ON ＝ 1（正論理）に変換** |
 | `mov.b R0L,@SW8_DATA` | **SW8_DATA（FB81H）へ保存**し、比較処理で使う |
 
 ![SW_SCAN：2 つのポートを 1 バイトにまとめる](images/h54_sw_scan.svg)
 
 > **フォロー：マスクが「3FH」と「C0H」で重ならない理由**
-> 3F ＝ 0011 1111、C0 ＝ 1100 0000 は、ちょうど 8 ビットを分け合っています。それぞれ自分の担当以外を 0 にしてから OR するので、PDR5 の bit6・7（P56・P57）や PDR6 の bit0〜5（内蔵 LED など）の値が混ざりません。
+> 3F ＝ 0011 1111、C0 ＝ 1100 0000 は、ちょうど 8 ビットを分け合っています。それぞれ自分の担当以外を 0 にしてから OR するので、PDR5 の bit6・7（出力にした P56・P57）や PDR6 の bit0〜5（内蔵 LED など）の値が混ざりません。
 
 > **フォロー：NOT で正論理にすると何がうれしいか**
-> 負論理のままだと「SW3 だけ押した」は F7H、「SW0 だけ」は FEH と、1 の中に 0 が 1 つある形になります。NOT すると 08H・01H のように**押した SW の bit だけが 1** になり、「何も押していない ＝ 00H」も `beq` で簡単に判定できます。
+> 負論理のままだと「SW3 だけ押した」は F7H、「SW0 だけ」は FEH と、1 の中に 0 が 1 つある形になります。NOT すると 08H・01H のように**押した SW の bit だけが 1** になり、「何も押していない ＝ 00H」も簡単に判定できます。
 
 ---
 
-## 13-5. 実習：複数 SW による LED パターン制御
+## 13-7. asm04_sw02 ①：SW を 8 個に増やす
 
 > **配線図**：[付録 図 6](15_wiring_by_program.md#6-asm04_sw020304第13章)
 
-| ソース | 内容 |
-|---|---|
-| asm04_sw02 | PDR5・PDR6 を**別々に判定**。SW0〜6 は隣接 2 灯、SW7 は消灯 |
-| asm04_sw03 | **SW_SCAN で 8 ビットに統合**して判定する。同時押しは単独押下の値と一致しない |
-| ask_asm04_sw03 | SW_SCAN が空欄の演習ファイル。単独実行せず完成版と処理を比較する |
-| asm04_sw04 | SW0〜7 で**複数の点灯パターン**を選択。時間待ち・一部の処理中は入力確認が遅れる場合がある |
+asm04_sw02 は、PDR5 と PDR6 を**別々に**読んで判定し、押した SW に応じて隣り合う 2 灯を点灯させます（SW7 は全消灯）。
 
-### asm04_sw02.asm（別々に判定）
+### 実習の解答 1：入出力の範囲
+
+| レジスタ | 設定値 | 出力に設定された bit | SW 判定に使う bit |
+|---|---|---|---|
+| PCR5 | 1100 0000 | **bit7・bit6**（P57・P56） | **bit0〜5**（P50〜P55） |
+| PCR6 | 0001 0001 | **bit4・bit0**（P64・P60：内蔵 LED） | **bit7・bit6**（P67・P66） |
+
+PCR1 ＝ FFH・PCR7 ＝ 01H は 8 灯の出力です。
+
+### 実習の解答 2：マスクから必要な信号
+
+| 読込み先 | マスク | 1 の位置 | 信号名 |
+|---|---|---|---|
+| PDR5 | 0011 1111 | bit0〜5 | **P50〜P55**（SW0〜SW5） |
+| PDR6 | 1100 0000 | bit6・7 | **P66・P67**（SW6・SW7） |
+
+### 実習の解答 3：負論理と比較
+
+| 押した SW | PDR5 AND 後 | PDR6 AND 後 | 選ばれる処理 |
+|---|---|---|---|
+| SW0 | **0011 1110**（3EH）：bit0 だけ 0 | （PAT0 へ分岐するので読まない。読めば 1100 0000） | **PAT0** |
+| SW6 | **0011 1111**（3FH）：PAT0〜5 のどれとも一致しない | **1000 0000**（80H）：bit6 だけ 0 | **PAT6** |
+
+### 実習の解答 4：LED 出力
+
+PAT0 の 0000 0011 は、LED8_ON の NOT で 1111 1100 になり、PDR1 の **bit0・bit1（P10・P11）** に 0 が出力されます。負論理なので **LED0・LED1** が点灯します。出力先は第12章と同じ PDR1・PDR7 なので、**8 灯の回路変更は不要**です。
+
+| SW | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+|---|---|---|---|---|---|---|---|---|
+| 信号 | **P50** | **P51** | **P52** | **P53** | **P54** | **P55** | **P66** | **P67** |
+| CN5 | **16** | **15** | **14** | **13** | **12** | **11** | **8** | **7** |
+
+---
+
+## 13-8. asm04_sw02 ②：8 個の SW の DC 特性と配線
+
+### 実習の解答 5：ポート 5 と 6 の 2 種類の信号を表から探す
+
+表 21.2 では P50〜P57 と P60〜P67 が同じ行にまとまっています。3.3 V では「指定なし」の行を読みます。
+
+| 項目 | 答え |
+|---|---|
+| High の条件 | 3.3 × **0.8** ＝ **2.64** V 以上 |
+| Low の条件 | 3.3 × **0.2** ＝ **0.66** V 以下 |
+| リーク電流 | **1.0** μA |
+
+### 実習の解答 6：同じ抵抗値を使えるか
+
+押下電流 3.3 ÷ 4700 × 1000 ＝ **0.70** mA、離したとき 3.3 − 4700 × 0.000001 ＝ **3.2953** V。条件は SW0・SW2 のときと同じなので、**8 個とも同じ 4.7 kΩ** を使えます。
+
+### 実習の解答 7：SW を追加する
+
+CN5-25（+3.3 V）と CN5-26（GND）を用意し、接点 ● の回路を SW ごとに作ります。
+
+| SW | SW3 | SW4 | SW5 | SW6 | SW7 |
+|---|---|---|---|---|---|
+| 信号 | P53 | P54 | P55 | P66 | P67 |
+| CN5 | **13** | **12** | **11** | **8** | **7** |
+
+- 8 灯の配線はそのまま残します。
+- P54・P55・P66・P67 は拡張基板のモータ制御信号と重なります。拡張基板をつないでいる場合は、競合しないか事前に確認してから配線します。
+
+### 実習の解答 8：出力の DC 特性
+
+21-6 の LED 出力側（P10〜P17・P70 など）の 3.3 V 行では、**IOL ＝ 0.4 mA のとき VOL は Max 0.4 V** です。第12章の 10 kΩ では、1 灯に流れる電流は最大でも 3.3 ÷ 10000 ＝ **0.33 mA**（実際は LED の電圧の分だけさらに少ない）で、0.4 mA 以下です。以前の条件と一致するので、**回路はそのまま維持**します。
+
+### 動作確認：PAT ごとの LED8_DATA
+
+| SW | PAT | LED8_DATA | 点灯する LED |
+|---|---|---|---|
+| SW0 | PAT0 | 0000 0011（03H） | LED0・LED1 |
+| SW1 | PAT1 | 0000 0110（06H） | LED1・LED2 |
+| SW2 | PAT2 | 0000 1100（0CH） | LED2・LED3 |
+| SW3 | PAT3 | 0001 1000（18H） | LED3・LED4 |
+| SW4 | PAT4 | 0011 0000（30H） | LED4・LED5 |
+| SW5 | PAT5 | 0110 0000（60H） | LED5・LED6 |
+| SW6 | PAT6 | 1100 0000（C0H） | LED6・LED7 |
+| SW7 | PAT7 | 0000 0000（00H） | 全消灯 |
+
+SW を離しても点灯は**そのまま保持**されます（次に SW を押すまで LED8_DATA を書き換えないため）。
+
+### asm04_sw02.asm
 
 同じファイルが [src/asm04_sw02.asm](src/asm04_sw02.asm) にあります。
 
 ```asm
-; asm04_sw02.asm（想定ソース：PDR5・PDR6 を別々に判定。SW0〜6 は隣接 2 灯、SW7 は消灯）
-;   SW0〜SW5 ＝ P50〜P55（PDR5 の bit0〜5）、SW6・SW7 ＝ P66・P67（PDR6 の bit6・7）、負論理
-;   SWn を押すと LEDn と LED(n＋1) が点灯（n ＝ 0〜6）。同時押しは番号の小さい SW が優先
+; asm04_sw02.asm
 ;
         .cpu     300hn
 
@@ -453,21 +713,24 @@ T1:     dec.l    #1,ER0          ;  2 ステート
 
         .section PResetPRG,code,locate=h'0400
 
-CCR_Init .equ    b'10000000
-TCSRWD   .equ    h'ffc0
-PCR1     .equ    h'ffe4          ; ポート 1 の入出力設定
-PDR1     .equ    h'ffd4          ; ポート 1 のデータ（LED0〜2・LED4〜7）
-PCR7     .equ    h'ffea          ; ポート 7 の入出力設定
-PDR7     .equ    h'ffda          ; ポート 7 のデータ（LED3 ＝ P70）
-PCR5     .equ    h'ffe8          ; ポート 5 の入出力設定
-PDR5     .equ    h'ffd8          ; ポート 5 のデータ（SW0〜SW5）
-PCR6     .equ    h'ffe9          ; ポート 6 の入出力設定
-PDR6     .equ    h'ffd9          ; ポート 6 のデータ（内蔵 LED・SW6・SW7）
-LED8_DATA .equ   h'fb80          ; RAM：8 灯の点灯パターン（点灯させたい bit を 1）
+CCR_Init  .equ   b'10000000
+TCSRWD    .equ   h'FFC0
+PCR1      .equ   H'FFE4          ; PCR1 は PDR1 を設定するためのレジスタ
+PDR1      .equ   H'FFD4          ; GPIO_1
+PCR5      .equ   h'FFE8          ; PCR5 は PDR5 を設定するためのレジスタ
+PDR5      .equ   h'FFD8          ; GPIO_5
+PCR6      .equ   h'ffe9          ; PCR6 は PDR6 を設定するためのレジスタ
+PDR6      .equ   h'ffd9          ; GPIO_6
+PCR7      .equ   H'FFEA          ; PCR7 は PDR7 を設定するためのレジスタ
+PDR7      .equ   H'FFDA          ; GPIO_7
+
+LED8_DATA .equ   H'FB80
+; FB80〜FF7F 番地の 1kB 分はユーザ用の RAM エリア。
+; そこに LED8_DATA という 8bit の領域を確保した。
 
 _PowerON_Reset:
-        mov.l    #h'ff80,sp      ; スタックポインタの設定
-        ldc.b    #CCR_Init,ccr   ; CCR：割込みを禁止（I ビット ＝ 1）
+        mov.l    #h'FF80,sp      ; スタックポインタの設定
+        ldc.b    #CCR_Init,ccr   ; CCR：コントロールコードレジスタの設定
         mov.b    #h'92,R0L       ; ウォッチドッグタイマを停止
         mov.b    R0L,@TCSRWD     ;   TCSRWD への書込みは、
         mov.b    R0L,@TCSRWD     ;   仕様により 2 回行うことになっている。
@@ -475,59 +738,83 @@ _PowerON_Reset:
         jmp      @_main
 
         .section P,code,locate=h'0800
-_main:
-        mov.b    #h'f7,R0L       ; h'f7 = b'11110111
-        mov.b    R0L,@PCR1       ; P10〜P12・P14〜P17 を出力（P13 は存在しない）
-        mov.b    #h'01,R0L
-        mov.b    R0L,@PCR7       ; P70 を出力
-        mov.b    #h'c0,R0L       ; h'c0 = b'11000000
-        mov.b    R0L,@PCR5       ; P50〜P55 を入力（SW0〜SW5）
-        mov.b    #h'00,R0L
-        mov.b    R0L,@PCR6       ; ポート 6 を全部入力（P66・P67 ＝ SW6・SW7）
-        mov.b    #h'00,R0L       ; 最初は全消灯
+_main:  mov.b    #h'ff,R0L       ; PDR1 を全て出力に設定
+        mov.b    R0L,@PCR1       ; PDR1-4567 に LED を負論理接続
+        mov.b    #h'01,R0L       ; PDR7 の 0 ビット目のみ出力
+        mov.b    R0L,@PCR7       ; PDR70 に LED を負論理接続
+        mov.b    #h'C0,R0L       ; h'C0 = b'11000000
+        mov.b    R0L,@PCR5       ; PDR5-5,4,3,2,1,0bit を入力に設定
+        mov.b    #b'00010001,R0L ; PDR60,64 は出力に設定（オンボード LED）
+        mov.b    R0L,@PCR6       ; PDR66,67 に SW を負論理接続
+
+        mov.b    #h'00,R0L       ; LED の初期状態を決める
+        mov.b    R0L,@LED8_DATA  ;   全 LED を消灯
+        jsr      @LED8_ON        ; LED8_ON への LED 点灯データは正論理
+
+loop:   mov.b    @PDR5,R0L       ; 負論理接続 SW（PDR5）の情報を R0L に格納
+        and.b    #b'00111111,R0L ; PDR5 の 6,7 ビット目はどうなっているかわからない。
+        cmp.b    #b'00111110,R0L ; SW0 を評価
+        beq      PAT0            ; SW0 が押されていたら PAT0 へジャンプ
+        cmp.b    #b'00111101,R0L ; SW1 を評価
+        beq      PAT1            ; SW1 が押されていたら PAT1 へジャンプ
+        cmp.b    #b'00111011,R0L ; SW2 を評価
+        beq      PAT2            ; SW2 が押されていたら PAT2 へジャンプ
+        cmp.b    #b'00110111,R0L ; SW3 を評価
+        beq      PAT3            ; SW3 が押されていたら PAT3 へジャンプ
+        cmp.b    #b'00101111,R0L ; SW4 を評価
+        beq      PAT4            ; SW4 が押されていたら PAT4 へジャンプ
+        cmp.b    #b'00011111,R0L ; SW5 を評価
+        beq      PAT5            ; SW5 が押されていたら PAT5 へジャンプ
+
+        mov.b    @PDR6,R0L       ; 負論理接続 SW（PDR6）の情報を R0L に格納
+        and.b    #b'11000000,R0L ; PDR6 の 6,7 ビット目以外は不要。
+        cmp.b    #b'10000000,R0L ; SW6 を評価
+        beq      PAT6            ; SW6 が押されていたら PAT6 へジャンプ
+        cmp.b    #b'01000000,R0L ; SW7 を評価
+        beq      PAT7            ; SW7 が押されていたら PAT7 へジャンプ
+
+        bra      loop            ; SW の状態をチェック
+
+PAT0:   mov.b    #b'00000011,R0L
         mov.b    R0L,@LED8_DATA
         jsr      @LED8_ON
+        bra      loop            ; 再度 SW の状態をチェック
 
-loop:   mov.b    @PDR5,R0L       ; ---- PDR5（SW0〜SW5）を判定 ----
-        btst     #0,R0L          ; SW0（P50）が押されている？（0 なら Z ＝ 1）
-        beq      sw0
-        btst     #1,R0L          ; SW1（P51）が押されている？（0 なら Z ＝ 1）
-        beq      sw1
-        btst     #2,R0L          ; SW2（P52）が押されている？（0 なら Z ＝ 1）
-        beq      sw2
-        btst     #3,R0L          ; SW3（P53）が押されている？（0 なら Z ＝ 1）
-        beq      sw3
-        btst     #4,R0L          ; SW4（P54）が押されている？（0 なら Z ＝ 1）
-        beq      sw4
-        btst     #5,R0L          ; SW5（P55）が押されている？（0 なら Z ＝ 1）
-        beq      sw5
-        mov.b    @PDR6,R0L       ; ---- PDR6（SW6・SW7）を判定 ----
-        btst     #6,R0L          ; SW6（P66）
-        beq      sw6
-        btst     #7,R0L          ; SW7（P67）
-        beq      sw7
-        bra      loop            ; どれも押されていない → 今の点灯のまま
-
-sw0:    mov.b    #h'03,R0L       ; SW0：LED0・LED1 を点灯
-        bra      disp
-sw1:    mov.b    #h'06,R0L       ; SW1：LED1・LED2 を点灯
-        bra      disp
-sw2:    mov.b    #h'0c,R0L       ; SW2：LED2・LED3 を点灯
-        bra      disp
-sw3:    mov.b    #h'18,R0L       ; SW3：LED3・LED4 を点灯
-        bra      disp
-sw4:    mov.b    #h'30,R0L       ; SW4：LED4・LED5 を点灯
-        bra      disp
-sw5:    mov.b    #h'60,R0L       ; SW5：LED5・LED6 を点灯
-        bra      disp
-sw6:    mov.b    #h'c0,R0L       ; SW6：LED6・LED7 を点灯
-        bra      disp
-sw7:    mov.b    #h'00,R0L       ; SW7：消灯
-disp:   mov.b    R0L,@LED8_DATA
+PAT1:   mov.b    #b'00000110,R0L
+        mov.b    R0L,@LED8_DATA
         jsr      @LED8_ON
-        bra      loop
+        bra      loop            ; 再度 SW の状態をチェック
 
-; ---- LED8_ON：asm03_led03.asm と同じ（全レジスタを退避・復帰） ----
+PAT2:   mov.b    #b'00001100,R0L
+        mov.b    R0L,@LED8_DATA
+        jsr      @LED8_ON
+        bra      loop            ; 再度 SW の状態をチェック
+
+PAT3:   mov.b    #b'00011000,R0L
+        mov.b    R0L,@LED8_DATA
+        jsr      @LED8_ON
+        bra      loop            ; 再度 SW の状態をチェック
+
+PAT4:   mov.b    #b'00110000,R0L
+        mov.b    R0L,@LED8_DATA
+        jsr      @LED8_ON
+        bra      loop            ; 再度 SW の状態をチェック
+
+PAT5:   mov.b    #b'01100000,R0L
+        mov.b    R0L,@LED8_DATA
+        jsr      @LED8_ON
+        bra      loop            ; 再度 SW の状態をチェック
+
+PAT6:   mov.b    #b'11000000,R0L
+        mov.b    R0L,@LED8_DATA
+        jsr      @LED8_ON
+        bra      loop            ; 再度 SW の状態をチェック
+
+PAT7:   mov.b    #b'00000000,R0L
+        mov.b    R0L,@LED8_DATA
+        jsr      @LED8_ON
+        bra      loop            ; 再度 SW の状態をチェック
+
 LED8_ON:
         push.l   ER0             ; 本来、定型で全レジスタの値をスタックに退避させる。
         push.l   ER1
@@ -553,17 +840,90 @@ LED8_ON:
         pop.l    ER1
         pop.l    ER0
         rts
-
         .end
+;
+; ポート 5 と 6 を使って 8 ビットデータを入力する
+;
+; レジスタ  ■■□□□□□□
+;           PPPPPPPP
+;           DDDDDDDD
+;           RRRRRRRR
+;           66555555
+;           76543210
+;
+; SW        ○○○○○○○○
+;           76543210
+;
+; ボード上で PDR74 が NMI に接続されているので、PDR74 を出力に設定すると、
+; その瞬間に PDR74 に出力が得られ、その信号で NMI がかかってしまう。
+; よって、PDR74 は入力に設定する必要がある。（設定値 1:出力／0:入力）
+;
+; PDR1 と PDR7 を使って 8 ビット出力をする
+;
+; レジスタ  □□□□■□□□
+;           PPPPPPPP
+;           DDDDDDDD
+;           RRRRRRRR
+;           11117111
+;           76540210
+;
+; LED       ○○○○○○○○
+;           76543210
 ```
 
-### asm04_sw03.asm（SW_SCAN で統合して判定）
+> **フォロー：PDR5 の bit6・7 を AND で消す理由**
+> ソースのコメントにあるとおり、PDR5 の bit6・7（P56・P57）は出力に設定しているので、読んだときの値は SW と関係ありません。AND 0011 1111 で 0 にしてから比べないと、比較の値が決まりません。PDR6 も同じで、bit0・4 は内蔵 LED の出力なので AND 1100 0000 で消します。
+
+> **フォロー：同時押しはどうなる？**
+> 比較は「ちょうどその値」と一致するかどうかなので、ポート 5 の中で 2 個同時に押すと（例：SW0 と SW1 で 3CH）、どれとも一致せず何も起きません。ただし **SW0〜SW5 の 1 個と SW6・SW7 を同時に押した場合**は、先に PDR5 を判定するので、ポート 5 側の PAT が選ばれます（例：SW0 と SW6 → PAT0）。
+
+---
+
+## 13-9. asm04_sw03・ask_asm04_sw03：SW_SCAN で 8 bit の入力にまとめる
+
+### 実習の解答 1：使用端子・方向
+
+| 項目 | asm04_sw03 | asm04_sw02 との照合 |
+|---|---|---|
+| PCR 設定 | PCR1 ＝ FFH、PCR7 ＝ 01H、PCR5 ＝ C0H、PCR6 ＝ 11H | 同じ |
+| 入力 | SW_SCAN で PDR5 AND 3FH（P50〜P55）、PDR6 AND C0H（P66・P67） | 読込み元・マスクとも同じ |
+| 出力 | LED8_ON で PDR1・PDR7 | 同じ |
+
+端子と方向は asm04_sw02 とまったく同じで、**判定のしかただけ**が違います。
+
+### 実習の解答 2：論理を変える（SW6 のみ押下）
+
+| 手順 | 値 |
+|---|---|
+| PDR5 AND 0011 1111 | 0011 1111（3FH） |
+| PDR6 AND 1100 0000 | 1000 0000（80H） |
+| OR | 1011 1111（BFH） |
+| NOT → SW8_DATA | **0100 0000（40H）** |
+| `cmp.b #h'40` | 一致 → **PAT6** |
+
+PAT6 の C0H は、LED8_ON の中の NOT で 3FH になり、PDR1 の bit6・7 に 0 が出力されて LED6・LED7 が点灯します。**SW 側の NOT** は「押した ＝ 1」の正論理に、**LED 側の NOT** は「点灯 ＝ 1」の正論理データを負論理の出力に変えています。
+
+### 実習の解答 3：DC・配線
+
+21-4・21-5 の P50〜P57 と P60〜P67、21-7 のリーク、21-6 の LED 出力は asm04_sw02 と同じ行・同じ列です。3.3 V の計算結果（2.64 V、0.66 V、1.0 μA、0.70 mA、3.2953 V）も同じなので、**同じ回路をそのまま使います**。
+
+### 実習の解答：動作（asm04_sw02 との比較、シミュレーションで確認）
+
+| 押した SW | asm04_sw02 | asm04_sw03 |
+|---|---|---|
+| SW0〜SW7 の単独押下 | 03・06・0C・18・30・60・C0・00 | **同じ** |
+| SW0 と SW1（どちらもポート 5） | 変化なし | 変化なし（SW8_DATA ＝ 03H はどれとも一致しない） |
+| SW0 と SW6（ポートをまたぐ） | **PAT0（03H）** | **変化なし**（SW8_DATA ＝ 41H） |
+
+> **フォロー：asm04_sw02 と asm04_sw03 の違い**
+> asm04_sw02 はポートごとに比較の値（3EH・3DH …、80H・40H）が違い、しかも PDR5 を先に調べるので、ポートをまたぐ同時押しではポート 5 が優先されます。asm04_sw03 は SW_SCAN を通すので、8 個を **01H・02H・04H・…・80H** という同じ形で比べられ、同時押しは一律に無視されます。SW を増やしたり判定を変えたりするときも、SW_SCAN の後ろだけを直せば済みます。
+
+### asm04_sw03.asm
 
 同じファイルが [src/asm04_sw03.asm](src/asm04_sw03.asm) にあります。
 
 ```asm
-; asm04_sw03.asm（想定ソース：SW_SCAN で 8 ビットに統合して判定。点灯は asm04_sw02 と同じ）
-;   SW8_DATA（FB81H）は押した SW の bit が 1。同時押しは単独押下の値（01・02・…・80）と一致しない
+; asm04_sw03.asm
 ;
         .cpu     300hn
 
@@ -572,22 +932,25 @@ LED8_ON:
 
         .section PResetPRG,code,locate=h'0400
 
-CCR_Init .equ    b'10000000
-TCSRWD   .equ    h'ffc0
-PCR1     .equ    h'ffe4          ; ポート 1 の入出力設定
-PDR1     .equ    h'ffd4          ; ポート 1 のデータ（LED0〜2・LED4〜7）
-PCR7     .equ    h'ffea          ; ポート 7 の入出力設定
-PDR7     .equ    h'ffda          ; ポート 7 のデータ（LED3 ＝ P70）
-PCR5     .equ    h'ffe8          ; ポート 5 の入出力設定
-PDR5     .equ    h'ffd8          ; ポート 5 のデータ（SW0〜SW5）
-PCR6     .equ    h'ffe9          ; ポート 6 の入出力設定
-PDR6     .equ    h'ffd9          ; ポート 6 のデータ（内蔵 LED・SW6・SW7）
-LED8_DATA .equ   h'fb80          ; RAM：8 灯の点灯パターン（点灯させたい bit を 1）
-SW8_DATA .equ    h'fb81          ; RAM：8 個の SW の状態（押した SW の bit が 1）
+CCR_Init  .equ   b'10000000
+TCSRWD    .equ   h'FFC0
+PCR1      .equ   H'FFE4          ; PCR1 は PDR1 を設定するためのレジスタ
+PDR1      .equ   H'FFD4          ; GPIO_1
+PCR5      .equ   h'FFE8          ; PCR5 は PDR5 を設定するためのレジスタ
+PDR5      .equ   h'FFD8          ; GPIO_5
+PCR6      .equ   h'ffe9          ; PCR6 は PDR6 を設定するためのレジスタ
+PDR6      .equ   h'ffd9          ; GPIO_6
+PCR7      .equ   H'FFEA          ; PCR7 は PDR7 を設定するためのレジスタ
+PDR7      .equ   H'FFDA          ; GPIO_7
+
+LED8_DATA .equ   H'FB80
+SW8_DATA  .equ   H'FB81
+; FB80〜FF7F 番地の 1kB 分はユーザ用の RAM エリア。
+; そこに LED8_DATA と SW8_DATA という、それぞれ 8bit の領域を確保した。
 
 _PowerON_Reset:
-        mov.l    #h'ff80,sp      ; スタックポインタの設定
-        ldc.b    #CCR_Init,ccr   ; CCR：割込みを禁止（I ビット ＝ 1）
+        mov.l    #h'FF80,sp      ; スタックポインタの設定
+        ldc.b    #CCR_Init,ccr   ; CCR：コントロールコードレジスタの設定
         mov.b    #h'92,R0L       ; ウォッチドッグタイマを停止
         mov.b    R0L,@TCSRWD     ;   TCSRWD への書込みは、
         mov.b    R0L,@TCSRWD     ;   仕様により 2 回行うことになっている。
@@ -595,72 +958,107 @@ _PowerON_Reset:
         jmp      @_main
 
         .section P,code,locate=h'0800
-_main:
-        mov.b    #h'f7,R0L       ; h'f7 = b'11110111
-        mov.b    R0L,@PCR1       ; P10〜P12・P14〜P17 を出力（P13 は存在しない）
-        mov.b    #h'01,R0L
-        mov.b    R0L,@PCR7       ; P70 を出力
-        mov.b    #h'c0,R0L       ; h'c0 = b'11000000
-        mov.b    R0L,@PCR5       ; P50〜P55 を入力（SW0〜SW5）
-        mov.b    #h'00,R0L
-        mov.b    R0L,@PCR6       ; ポート 6 を全部入力（P66・P67 ＝ SW6・SW7）
-        mov.b    #h'00,R0L
+_main:  mov.b    #h'ff,R0L       ; PDR1 を全て出力に設定
+        mov.b    R0L,@PCR1       ; PDR1-4567 に LED を負論理接続
+        mov.b    #h'01,R0L       ; PDR7 の 0 ビット目のみ出力
+        mov.b    R0L,@PCR7       ; PDR70 に LED を負論理接続
+        mov.b    #h'C0,R0L       ; h'C0 = b'11000000
+        mov.b    R0L,@PCR5       ; PDR5-5,4,3,2,1,0bit を入力に設定
+        mov.b    #b'00010001,R0L ; PDR60,64 は出力に設定（オンボード LED）
+        mov.b    R0L,@PCR6       ; PDR66,67 に SW を負論理接続
+
+        mov.b    #h'00,R0L       ; LED の初期状態を決める
+        mov.b    R0L,@LED8_DATA  ;   全 LED を消灯
+        jsr      @LED8_ON        ; LED8_ON への LED 点灯データは正論理
+
+loop:   jsr      @SW_SCAN
+        mov.b    @SW8_DATA,R0L
+        cmp.b    #h'01,R0L       ; SW0 を評価
+        beq      PAT0            ; SW0 が押されていたら PAT0 へジャンプ
+        cmp.b    #h'02,R0L       ; SW1 を評価
+        beq      PAT1            ; SW1 が押されていたら PAT1 へジャンプ
+        cmp.b    #h'04,R0L       ; SW2 を評価
+        beq      PAT2            ; SW2 が押されていたら PAT2 へジャンプ
+        cmp.b    #h'08,R0L       ; SW3 を評価
+        beq      PAT3            ; SW3 が押されていたら PAT3 へジャンプ
+        cmp.b    #h'10,R0L       ; SW4 を評価
+        beq      PAT4            ; SW4 が押されていたら PAT4 へジャンプ
+        cmp.b    #h'20,R0L       ; SW5 を評価
+        beq      PAT5            ; SW5 が押されていたら PAT5 へジャンプ
+        cmp.b    #h'40,R0L       ; SW6 を評価
+        beq      PAT6            ; SW6 が押されていたら PAT6 へジャンプ
+        cmp.b    #h'80,R0L       ; SW7 を評価
+        beq      PAT7            ; SW7 が押されていたら PAT7 へジャンプ
+
+        bra      loop            ; SW の状態をチェック
+
+PAT0:   mov.b    #b'00000011,R0L
         mov.b    R0L,@LED8_DATA
         jsr      @LED8_ON
+        bra      loop            ; 再度 SW の状態をチェック
 
-loop:   jsr      @SW_SCAN        ; 8 個の SW を 1 バイトにまとめる（押した SW ＝ 1）
-        mov.b    @SW8_DATA,R0L
-        cmp.b    #h'01,R0L       ; SW0 だけ押されている？
-        beq      sw0
-        cmp.b    #h'02,R0L       ; SW1 だけ押されている？
-        beq      sw1
-        cmp.b    #h'04,R0L       ; SW2 だけ押されている？
-        beq      sw2
-        cmp.b    #h'08,R0L       ; SW3 だけ押されている？
-        beq      sw3
-        cmp.b    #h'10,R0L       ; SW4 だけ押されている？
-        beq      sw4
-        cmp.b    #h'20,R0L       ; SW5 だけ押されている？
-        beq      sw5
-        cmp.b    #h'40,R0L       ; SW6 だけ押されている？
-        beq      sw6
-        cmp.b    #h'80,R0L       ; SW7 だけ押されている？
-        beq      sw7
-        bra      loop            ; 押していない・同時押し → 一致しないので何もしない
-
-sw0:    mov.b    #h'03,R0L
-        bra      disp
-sw1:    mov.b    #h'06,R0L
-        bra      disp
-sw2:    mov.b    #h'0c,R0L
-        bra      disp
-sw3:    mov.b    #h'18,R0L
-        bra      disp
-sw4:    mov.b    #h'30,R0L
-        bra      disp
-sw5:    mov.b    #h'60,R0L
-        bra      disp
-sw6:    mov.b    #h'c0,R0L
-        bra      disp
-sw7:    mov.b    #h'00,R0L
-disp:   mov.b    R0L,@LED8_DATA
+PAT1:   mov.b    #b'00000110,R0L
+        mov.b    R0L,@LED8_DATA
         jsr      @LED8_ON
-        bra      loop
+        bra      loop            ; 再度 SW の状態をチェック
 
-; ---- SW_SCAN：PDR5 の bit0〜5 と PDR6 の bit6・7 を 1 バイトにまとめる ----
-SW_SCAN:
-        push.l   ER0
-        mov.b    @PDR5,R0L       ; SW0〜SW5（P50〜P55）
-        and.b    #h'3f,R0L       ; PDR5 から bit0〜5 を残す
-        mov.b    @PDR6,R0H       ; SW6・SW7（P66・P67）
-        and.b    #h'c0,R0H       ; PDR6 から bit6・7 を残す
-        or.b     R0H,R0L         ; OR で 1 バイトに結合
-        not.b    R0L             ; 負論理 → 正論理（押した SW ＝ 1）
-        mov.b    R0L,@SW8_DATA   ; SW8_DATA へ保存し、比較処理で使う
+PAT2:   mov.b    #b'00001100,R0L
+        mov.b    R0L,@LED8_DATA
+        jsr      @LED8_ON
+        bra      loop            ; 再度 SW の状態をチェック
+
+PAT3:   mov.b    #b'00011000,R0L
+        mov.b    R0L,@LED8_DATA
+        jsr      @LED8_ON
+        bra      loop            ; 再度 SW の状態をチェック
+
+PAT4:   mov.b    #b'00110000,R0L
+        mov.b    R0L,@LED8_DATA
+        jsr      @LED8_ON
+        bra      loop            ; 再度 SW の状態をチェック
+
+PAT5:   mov.b    #b'01100000,R0L
+        mov.b    R0L,@LED8_DATA
+        jsr      @LED8_ON
+        bra      loop            ; 再度 SW の状態をチェック
+
+PAT6:   mov.b    #b'11000000,R0L
+        mov.b    R0L,@LED8_DATA
+        jsr      @LED8_ON
+        bra      loop            ; 再度 SW の状態をチェック
+
+PAT7:   mov.b    #b'00000000,R0L
+        mov.b    R0L,@LED8_DATA
+        jsr      @LED8_ON
+        bra      loop            ; 再度 SW の状態をチェック
+
+SW_SCAN: ; PDR50-55, PDR66-67 に接続された負論理接続 SW からの
+                                 ; データを、SW8_DATA に正論理に変換して格納する。
+        push.l   ER0             ; 本来、定型で全レジスタの値をスタックに退避させる。
+        push.l   ER1
+        push.l   ER2
+        push.l   ER3
+        push.l   ER4
+        push.l   ER5
+        push.l   ER6
+
+        mov.b    @PDR5,R0L
+        and.b    #b'00111111,R0L
+        mov.b    @PDR6,R0H
+        and.b    #b'11000000,R0H
+        or.b     R0H,R0L
+        not.b    R0L
+        mov.b    R0L,@SW8_DATA
+
+        pop.l    ER6             ; 退避させたデータの復帰。
+        pop.l    ER5             ; LIFO なので、処理順序に気を付ける。
+        pop.l    ER4             ; ER7 はスタックエリアなので触らない。
+        pop.l    ER3
+        pop.l    ER2
+        pop.l    ER1
         pop.l    ER0
         rts
 
-; ---- LED8_ON：asm03_led03.asm と同じ（全レジスタを退避・復帰） ----
 LED8_ON:
         push.l   ER0             ; 本来、定型で全レジスタの値をスタックに退避させる。
         push.l   ER1
@@ -686,79 +1084,334 @@ LED8_ON:
         pop.l    ER1
         pop.l    ER0
         rts
-
         .end
+;
+; ポート 5 と 6 を使って 8 ビットデータを入力する
+;
+; レジスタ  ■■□□□□□□
+;           PPPPPPPP
+;           DDDDDDDD
+;           RRRRRRRR
+;           66555555
+;           76543210
+;
+; SW        ○○○○○○○○
+;           76543210
+;
+; ボード上で PDR74 が NMI に接続されているので、PDR74 を出力に設定すると、
+; その瞬間に PDR74 に出力が得られ、その信号で NMI がかかってしまう。
+; よって、PDR74 は入力に設定する必要がある。（設定値 1:出力／0:入力）
+;
+; PDR1 と PDR7 を使って 8 ビット出力をする
+;
+; レジスタ  □□□□■□□□
+;           PPPPPPPP
+;           DDDDDDDD
+;           RRRRRRRR
+;           11117111
+;           76540210
+;
+; LED       ○○○○○○○○
+;           76543210
 ```
 
-### 実習の解答：SW と点灯する LED（asm04_sw02・03 共通）
+### ask_asm04_sw03.asm（SW_SCAN が未完成）
 
-| 押す SW | LED8_DATA | 点灯する LED |
-|---|---|---|
-| SW0 | 03H | LED0・LED1 |
-| SW1 | 06H | LED1・LED2 |
-| SW2 | 0CH | LED2・LED3 |
-| SW3 | 18H | LED3・LED4 |
-| SW4 | 30H | LED4・LED5 |
-| SW5 | 60H | LED5・LED6 |
-| SW6 | C0H | LED6・LED7 |
-| SW7 | 00H | 全消灯 |
-
-離しても点灯はそのまま残ります（次に SW を押すまで LED8_DATA を書き換えないため）。
-
-### 実習の解答：asm04_sw02 と asm04_sw03 の違い
-
-| | asm04_sw02（別々に判定） | asm04_sw03（SW_SCAN で統合） |
-|---|---|---|
-| 判定方法 | `btst #n,R0L` で 1 ビットずつ調べる（PDR5 → PDR6 の順） | SW8_DATA を 01H・02H・…・80H と `cmp.b` で比べる |
-| 同時押し（例：SW2 と SW5） | 先に調べた **SW2 が優先**されて 0CH | 24H はどれとも**一致しない** → 何もしない |
-| 追加・変更のしやすさ | ポートごとに書き分けが必要 | SW_SCAN を通せば 8 個を同じ形で扱える |
-
-シミュレーションでも、SW2 と SW5 の同時押しは asm04_sw02 で 0CH、asm04_sw03 では変化なし、となりました。
-
-> **フォロー：BTST 命令**
-> `btst #n,R0L` は R0L の bit n を調べ、**0 なら Z ＝ 1、1 なら Z ＝ 0** にします（値は変えない）。負論理 SW は押すと 0 なので、`btst` → `beq` で「押されていたら分岐」と書けます。AND と CMP を使うより 1 命令少なく、1 個の SW を調べるのに向いています。
-
-### ask_asm04_sw03.asm（SW_SCAN が空欄）
-
-同じファイルが [src/ask_asm04_sw03.asm](src/ask_asm04_sw03.asm) にあります。
+同じファイルが [src/ask_asm04_sw03.asm](src/ask_asm04_sw03.asm) にあります。SW_SCAN のラベルの後が「★★★★ ここの部分を完成させてください ★★★★」になっていて、ほかは asm04_sw03 と同じです（PAT0〜PAT7 の戻りが `jmp @loop` になっている点だけ違います）。
 
 ```asm
-; ask_asm04_sw03.asm（演習用：SW_SCAN の中身が空欄。単独では実行せず、完成版と比較する）
+; ask_asm04_sw03.asm
 ;
-SW_SCAN:
+        .cpu     300hn
+
+        .section $vect0,data,locate=h'0000
+        .data.w  _PowerON_Reset
+
+        .section PResetPRG,code,locate=h'0400
+
+CCR_Init  .equ   b'10000000
+TCSRWD    .equ   h'FFC0
+PCR1      .equ   H'FFE4          ; PCR1 は PDR1 を設定するためのレジスタ
+PDR1      .equ   H'FFD4          ; GPIO_1
+PCR5      .equ   h'FFE8          ; PCR5 は PDR5 を設定するためのレジスタ
+PDR5      .equ   h'FFD8          ; GPIO_5
+PCR6      .equ   h'ffe9          ; PCR6 は PDR6 を設定するためのレジスタ
+PDR6      .equ   h'ffd9          ; GPIO_6
+PCR7      .equ   H'FFEA          ; PCR7 は PDR7 を設定するためのレジスタ
+PDR7      .equ   H'FFDA          ; GPIO_7
+
+LED8_DATA .equ   H'FB80
+SW8_DATA  .equ   H'FB81
+; FB80〜FF7F 番地の 1kB 分はユーザ用の RAM エリア。
+; そこに LED8_DATA と SW8_DATA という、それぞれ 8bit の領域を確保した。
+
+_PowerON_Reset:
+        mov.l    #h'FF80,sp      ; スタックポインタの設定
+        ldc.b    #CCR_Init,ccr   ; CCR：コントロールコードレジスタの設定
+        mov.b    #h'92,R0L       ; ウォッチドッグタイマを停止
+        mov.b    R0L,@TCSRWD     ;   TCSRWD への書込みは、
+        mov.b    R0L,@TCSRWD     ;   仕様により 2 回行うことになっている。
+
+        jmp      @_main
+
+        .section P,code,locate=h'0800
+_main:  mov.b    #h'ff,R0L       ; PDR1 を全て出力に設定
+        mov.b    R0L,@PCR1       ; PDR1-4567 に LED を負論理接続
+        mov.b    #h'01,R0L       ; PDR7 の 0 ビット目のみ出力
+        mov.b    R0L,@PCR7       ; PDR70 に LED を負論理接続
+        mov.b    #h'C0,R0L       ; h'C0 = b'11000000
+        mov.b    R0L,@PCR5       ; PDR5-5,4,3,2,1,0bit を入力に設定
+        mov.b    #b'00010001,R0L ; PDR60,64 は出力に設定（オンボード LED）
+        mov.b    R0L,@PCR6       ; PDR66,67 に SW を負論理接続
+
+        mov.b    #h'00,R0L       ; LED の初期状態を決める
+        mov.b    R0L,@LED8_DATA  ;   全 LED を消灯
+        jsr      @LED8_ON        ; LED8_ON への LED 点灯データは正論理
+
+loop:   jsr      @SW_SCAN
+        mov.b    @SW8_DATA,R0L
+        cmp.b    #h'01,R0L       ; SW0 を評価
+        beq      PAT0            ; SW0 が押されていたら PAT0 へジャンプ
+        cmp.b    #h'02,R0L       ; SW1 を評価
+        beq      PAT1            ; SW1 が押されていたら PAT1 へジャンプ
+        cmp.b    #h'04,R0L       ; SW2 を評価
+        beq      PAT2            ; SW2 が押されていたら PAT2 へジャンプ
+        cmp.b    #h'08,R0L       ; SW3 を評価
+        beq      PAT3            ; SW3 が押されていたら PAT3 へジャンプ
+        cmp.b    #h'10,R0L       ; SW4 を評価
+        beq      PAT4            ; SW4 が押されていたら PAT4 へジャンプ
+        cmp.b    #h'20,R0L       ; SW5 を評価
+        beq      PAT5            ; SW5 が押されていたら PAT5 へジャンプ
+        cmp.b    #h'40,R0L       ; SW6 を評価
+        beq      PAT6            ; SW6 が押されていたら PAT6 へジャンプ
+        cmp.b    #h'80,R0L       ; SW7 を評価
+        beq      PAT7            ; SW7 が押されていたら PAT7 へジャンプ
+
+        bra      loop            ; SW の状態をチェック
+
+PAT0:   mov.b    #b'00000011,R0L
+        mov.b    R0L,@LED8_DATA
+        jsr      @LED8_ON
+        jmp      @loop           ; 再度 SW の状態をチェック
+
+PAT1:   mov.b    #b'00000110,R0L
+        mov.b    R0L,@LED8_DATA
+        jsr      @LED8_ON
+        jmp      @loop           ; 再度 SW の状態をチェック
+
+PAT2:   mov.b    #b'00001100,R0L
+        mov.b    R0L,@LED8_DATA
+        jsr      @LED8_ON
+        jmp      @loop           ; 再度 SW の状態をチェック
+
+PAT3:   mov.b    #b'00011000,R0L
+        mov.b    R0L,@LED8_DATA
+        jsr      @LED8_ON
+        jmp      @loop           ; 再度 SW の状態をチェック
+
+PAT4:   mov.b    #b'00110000,R0L
+        mov.b    R0L,@LED8_DATA
+        jsr      @LED8_ON
+        jmp      @loop           ; 再度 SW の状態をチェック
+
+PAT5:   mov.b    #b'01100000,R0L
+        mov.b    R0L,@LED8_DATA
+        jsr      @LED8_ON
+        jmp      @loop           ; 再度 SW の状態をチェック
+
+PAT6:   mov.b    #b'11000000,R0L
+        mov.b    R0L,@LED8_DATA
+        jsr      @LED8_ON
+        jmp      @loop           ; 再度 SW の状態をチェック
+
+PAT7:   mov.b    #b'00000000,R0L
+        mov.b    R0L,@LED8_DATA
+        jsr      @LED8_ON
+        jmp      @loop           ; 再度 SW の状態をチェック
+
+SW_SCAN: ; PDR50-55, PDR66-67 に接続された負論理接続 SW からの
+                                 ; データを、SW8_DATA に正論理に変換して格納する。
+
+; ★★★★　ここの部分を完成させてください　★★★★
+
+LED8_ON:
+        push.l   ER0             ; 本来、定型で全レジスタの値をスタックに退避させる。
+        push.l   ER1
+        push.l   ER2
+        push.l   ER3
+        push.l   ER4
+        push.l   ER5
+        push.l   ER6
+
+        mov.b    @LED8_DATA,R0L  ; 出力したい 8 ビットデータを LED8_DATA（FB80 番地）にセット
+        not.b    R0L             ; データを反転して、負論理用の点灯データにする。
+        mov.b    R0L,@PDR1       ; まず PDR1 に出力（PDR10,11,12,14,15,16,17）
+        shlr.b   R0L             ; PDR13 がないので、3 ビット目のデータを PDR70 に出力する。
+        shlr.b   R0L             ; PDR13 に出力したかった R0L のデータを右に 3 回シフト
+        shlr.b   R0L             ; 出力したい 3 ビット目のデータが 0 ビット目に移動したので、
+        mov.b    R0L,@PDR7       ; R0L のデータを PDR7 へ出力。0 ビット目だけが反映される。
+
+        pop.l    ER6             ; 退避させたデータの復帰。
+        pop.l    ER5             ; LIFO なので、処理順序に気を付ける。
+        pop.l    ER4             ; ER7 はスタックエリアなので触らない。
+        pop.l    ER3
+        pop.l    ER2
+        pop.l    ER1
+        pop.l    ER0
+        rts
+        .end
+;
+; ポート 5 と 6 を使って 8 ビットデータを入力する
+;
+; レジスタ  ■■□□□□□□
+;           PPPPPPPP
+;           DDDDDDDD
+;           RRRRRRRR
+;           66555555
+;           76543210
+;
+; SW        ○○○○○○○○
+;           76543210
+;
+; ボード上で PDR74 が NMI に接続されているので、PDR74 を出力に設定すると、
+; その瞬間に PDR74 に出力が得られ、その信号で NMI がかかってしまう。
+; よって、PDR74 は入力に設定する必要がある。（設定値 1:出力／0:入力）
+;
+; PDR1 と PDR7 を使って 8 ビット出力をする
+;
+; レジスタ  □□□□■□□□
+;           PPPPPPPP
+;           DDDDDDDD
+;           RRRRRRRR
+;           11117111
+;           76540210
+;
+; LED       ○○○○○○○○
+;           76543210
+```
+
+<details><summary>解答（SW_SCAN の完成形）</summary>
+
+完成版 asm04_sw03 の SW_SCAN と同じです。入力元は PDR5 と PDR6、マスクは 0011 1111 と 1100 0000、OR で結合して NOT で正論理にし、SW8_DATA へ保存します。
+
+```asm
+SW_SCAN:                         ; PDR50-55, PDR66-67 に接続された負論理接続 SW からの
+                                 ; データを、SW8_DATA に正論理に変換して格納する。
         push.l   ER0
-        mov.b    @????,R0L       ; (1) SW0〜SW5 のポート
-        and.b    #h'??,R0L       ; (2) bit0〜5 を残すマスク
-        mov.b    @????,R0H       ; (3) SW6・SW7 のポート
-        and.b    #h'??,R0H       ; (4) bit6・7 を残すマスク
-        ????     R0H,R0L         ; (5) 2 つを 1 バイトに結合する命令
-        ????     R0L             ; (6) 押した SW を 1 にする命令
+        push.l   ER1
+        push.l   ER2
+        push.l   ER3
+        push.l   ER4
+        push.l   ER5
+        push.l   ER6
+
+        mov.b    @PDR5,R0L
+        and.b    #b'00111111,R0L
+        mov.b    @PDR6,R0H
+        and.b    #b'11000000,R0H
+        or.b     R0H,R0L
+        not.b    R0L
         mov.b    R0L,@SW8_DATA
+
+        pop.l    ER6
+        pop.l    ER5
+        pop.l    ER4
+        pop.l    ER3
+        pop.l    ER2
+        pop.l    ER1
         pop.l    ER0
         rts
 ```
-
-<details><summary>解答（完成版の SW_SCAN）</summary>
-
-| 空欄 | 答え |
-|---|---|
-| (1) | `PDR5` |
-| (2) | `3f`（bit0〜5 を残す） |
-| (3) | `PDR6` |
-| (4) | `c0`（bit6・7 を残す） |
-| (5) | `or.b` |
-| (6) | `not.b` |
 </details>
 
-### asm04_sw04.asm（8 種類の点灯パターン）
+| DC と接続 | 答え |
+|---|---|
+| 21-4 Min（VIH） | 3.3 × 0.8 ＝ **2.64** V |
+| 21-5 Max（VIL） | 3.3 × 0.2 ＝ **0.66** V |
+| 21-7 リーク Max | **1.0** μA |
+| 4.7 kΩ の電流 | 3.3 ÷ 4700 ≒ **0.70** mA |
+| 8 灯の抵抗下限（21-6 の IOL ＝ 0.4 mA） | R ≧ 3.3 ÷ 0.0004 ＝ **8250** Ω → **10 kΩ** で条件を満たす |
+| 入出力端子 | 完成版と同じ（入力 P50〜P55・P66・P67、出力 P10〜P12・P14〜P17・P70） |
+
+穴埋め版だけをビルドする必要はありません。動作確認は完成版で行います。
+
+> **フォロー：SW_SCAN でもレジスタを退避する**
+> SW_SCAN は R0L・R0H（＝ ER0 の一部）を使います。最初に ER0〜ER6 を PUSH し、最後に逆の順番で POP するので、呼び出し元の ER0 は壊れません。呼び出し元は SW_SCAN から戻った後、改めて `mov.b @SW8_DATA,R0L` で結果を読みます。
+
+---
+
+## 13-10. asm04_sw04：同じ回路で点灯パターンを変更
+
+asm04_sw04 は、asm04_sw03 と同じ回路・同じ SW_SCAN のまま、SW0〜SW7 で **8 種類の点灯パターン**を切り替えます。
+
+### 実習の解答 1：端子・方向・論理
+
+| 項目 | 内容 |
+|---|---|
+| PCR 設定 | PCR1 ＝ FFH、PCR7 ＝ 01H（8 灯を出力）、PCR5 ＝ C0H、PCR6 ＝ 11H（SW は P50〜P55・P66・P67 が入力） |
+| 入力の読込み（SW_SCAN） | PDR5 AND 0011 1111、PDR6 AND 1100 0000 → OR → NOT → SW8_DATA |
+| 出力（LED8_ON） | LED8_DATA を NOT → PDR1、3 回右シフト → PDR7 |
+| SW 側の NOT | 負論理の入力を「押した ＝ 1」の正論理にそろえ、01H〜80H・00H で判定できるようにする |
+| LED 側の NOT | 「点灯 ＝ 1」で作ったパターンを、負論理の LED 出力（点灯 ＝ 0）に変える |
+
+### 実習の解答 2：DC・回路
+
+VIH Min ＝ 3.3 × **0.8** ＝ 2.64 V、VIL Max ＝ 3.3 × **0.2** ＝ 0.66 V、21-7 |IIL| Max ＝ **1.0** μA。4.7 kΩ の押下電流は約 **0.70** mA、開放電圧は約 **3.2953** V です（4.0〜5.5 V 指定の行は除外）。
+
+### 実習の解答：LED 出力・配線
+
+21-6 の LED 端子の VOL 行は、IOL ＝ 0.4 mA で Max 0.4 V です。
+
+| 計算 | 答え |
+|---|---|
+| 抵抗の下限 | R ≧ 3.3 ÷ 0.0004 ＝ **8250** Ω |
+| 10 kΩ のときの 1 灯の最大電流 | 3.3 ÷ 10000 ＝ **0.33** mA（0.4 mA 以下） |
+| 8 灯の合計（全点灯の PAT07） | 0.33 × 8 ＝ **2.64** mA（最大） |
+
+同じ CN5・CN10 の配線をそのまま使えます。
+
+> **フォロー：「最大」と書く理由**
+> 3.3 ÷ 10 kΩ は「LED の電圧を 0 V とみなした」いちばん大きい見積りです。実際は LED の順方向電圧（赤で約 1.8〜2 V）の分だけ抵抗にかかる電圧が下がり、1 灯 0.13〜0.15 mA 程度になります。見積りが大きい側で条件を満たしていれば安全です。
+
+### 実習の解答 3：分岐先と点灯パターン（シミュレーションで確認）
+
+loop で SW8_DATA を 01H〜80H と比べ、PAT0〜PAT7 から `jmp` で PAT00〜PAT07 へ移ります。各 PAT の 1 の位置が点灯です（LED7 が左端、LED0 が右端）。
+
+| SW | PAT | 点灯データ・処理 | 予想・観察（1 秒ごと） |
+|---|---|---|---|
+| SW0 | PAT00 | 00H | **全消灯**して loop へ（そのまま保持） |
+| SW1 | PAT01 | 80H → 右シフト | 80 → 40 → 20 → 10 → 08 → 04 → 02 → 01 → 80 …（右へ流れる） |
+| SW2 | PAT02 | 01H → 左シフト | 01 → 02 → 04 → … → 80 → 01 …（左へ流れる） |
+| SW3 | PAT03 | 18H → 中央から両端へ | 18 → 24 → 42 → 81 → 18 …（中央の 2 灯が外へ広がる） |
+| SW4 | PAT04 | 81H → 両端から中央へ | 81 → 42 → 24 → 18 → 81 …（両端の 2 灯が中へ集まる） |
+| SW5 | PAT05 | 80H から右、01H から左 | 80 → 40 → … → 02 → 01 → 02 → … → 40 → 80 …（往復） |
+| SW6 | PAT06 | F0H と 0FH | F0 ↔ 0F（左 4 灯と右 4 灯が交互） |
+| SW7 | PAT07 | FFH と 00H | FF ↔ 00（全点滅） |
+
+> **フォロー：PAT03・PAT04 の計算（上位と下位を別々にシフト）**
+> PAT03 は、LED8_DATA を R0H にコピーし、**上位 4 bit（AND F0H）は左シフト、下位 4 bit（AND 0FH）は右シフト**してから OR で戻します。0001 1000 → 0010 0100 → 0100 0010 → 1000 0001 → 0000 0000 となり、00H で PAT03 に戻るので 00 は表示されません。PAT04 は逆向き（上位を右、下位を左）で、18H になったら `single` で 18H を 1 秒表示して PAT04 に戻ります。
+
+> **フォロー：PAT05 の往復**
+> 右へ進む r_lp は、01H になったところで抜けて 01H から左へ進む l_lp に入ります。l_lp は 80H になったら PAT05 に戻ります。そのため 01 と 80 は 1 回ずつ表示され、端で止まらずに往復します。
+
+### 実習の解答：入力を確認するタイミング
+
+| PAT | SW を確認する場所 |
+|---|---|
+| PAT00 | 確認しない（すぐ loop へ戻り、loop で確認） |
+| PAT01〜PAT04 | 1 秒待ちの**後**に毎回（PAT04 の single で 18H を表示する 1 秒は確認しない） |
+| PAT05 | 右へ進む r_lp だけ。**左へ戻る l_lp には SW_SCAN がない** |
+| PAT06・PAT07 | **2 回の待ち（2 秒）の後**に 1 回 |
+
+- 待ち処理の間は入力を確認しません。切り替えるときは、次の確認まで**長めに押し続けます**。
+- SW を見つけると exit01〜07 から `jmp @loop` で戻り、loop で改めて SW_SCAN します。そのときにはもう離していると、どの PAT にも一致せず、**LED は直前の状態のまま止まります**。
+
+### asm04_sw04.asm
 
 同じファイルが [src/asm04_sw04.asm](src/asm04_sw04.asm) にあります。
 
 ```asm
-; asm04_sw04.asm（想定ソース：SW0〜SW7 で 8 種類の点灯パターンを選ぶ）
-;   SW0 左へ順次／SW1 右へ順次／SW2 交互点滅／SW3 全点滅／SW4 2 灯ずつ左へ／
-;   SW5 積み上げ／SW6 2 進数カウント／SW7 停止（全消灯）
-;   SW は 1 周（約 0.1 秒）に 1 回だけ確認するので、入力確認が遅れる場合がある
+; asm04_sw04.asm
 ;
         .cpu     300hn
 
@@ -767,23 +1420,25 @@ SW_SCAN:
 
         .section PResetPRG,code,locate=h'0400
 
-CCR_Init .equ    b'10000000
-TCSRWD   .equ    h'ffc0
-PCR1     .equ    h'ffe4          ; ポート 1 の入出力設定
-PDR1     .equ    h'ffd4          ; ポート 1 のデータ（LED0〜2・LED4〜7）
-PCR7     .equ    h'ffea          ; ポート 7 の入出力設定
-PDR7     .equ    h'ffda          ; ポート 7 のデータ（LED3 ＝ P70）
-PCR5     .equ    h'ffe8          ; ポート 5 の入出力設定
-PDR5     .equ    h'ffd8          ; ポート 5 のデータ（SW0〜SW5）
-PCR6     .equ    h'ffe9          ; ポート 6 の入出力設定
-PDR6     .equ    h'ffd9          ; ポート 6 のデータ（内蔵 LED・SW6・SW7）
-LED8_DATA .equ   h'fb80          ; RAM：8 灯の点灯パターン（点灯させたい bit を 1）
-SW8_DATA .equ    h'fb81          ; RAM：8 個の SW の状態（押した SW の bit が 1）
-MODE_DATA .equ   h'fb82          ; RAM：選ばれている点灯モード（0〜7）
+CCR_Init  .equ   b'10000000
+TCSRWD    .equ   h'FFC0
+PCR1      .equ   H'FFE4          ; PCR1 は PDR1 を設定するためのレジスタ
+PDR1      .equ   H'FFD4          ; GPIO_1
+PCR5      .equ   h'FFE8          ; PCR5 は PDR5 を設定するためのレジスタ
+PDR5      .equ   h'FFD8          ; GPIO_5
+PCR6      .equ   h'ffe9          ; PCR6 は PDR6 を設定するためのレジスタ
+PDR6      .equ   h'ffd9          ; GPIO_6
+PCR7      .equ   H'FFEA          ; PCR7 は PDR7 を設定するためのレジスタ
+PDR7      .equ   H'FFDA          ; GPIO_7
+
+LED8_DATA .equ   H'FB80
+SW8_DATA  .equ   H'FB81
+; FB80〜FF7F 番地の 1kB 分はユーザ用の RAM エリア。
+; そこに LED8_DATA と SW8_DATA という、それぞれ 8bit の領域を確保した。
 
 _PowerON_Reset:
-        mov.l    #h'ff80,sp      ; スタックポインタの設定
-        ldc.b    #CCR_Init,ccr   ; CCR：割込みを禁止（I ビット ＝ 1）
+        mov.l    #h'FF80,sp      ; スタックポインタの設定
+        ldc.b    #CCR_Init,ccr   ; CCR：コントロールコードレジスタの設定
         mov.b    #h'92,R0L       ; ウォッチドッグタイマを停止
         mov.b    R0L,@TCSRWD     ;   TCSRWD への書込みは、
         mov.b    R0L,@TCSRWD     ;   仕様により 2 回行うことになっている。
@@ -791,135 +1446,218 @@ _PowerON_Reset:
         jmp      @_main
 
         .section P,code,locate=h'0800
-_main:
-        mov.b    #h'f7,R0L       ; h'f7 = b'11110111
-        mov.b    R0L,@PCR1       ; P10〜P12・P14〜P17 を出力（P13 は存在しない）
-        mov.b    #h'01,R0L
-        mov.b    R0L,@PCR7       ; P70 を出力
-        mov.b    #h'c0,R0L       ; h'c0 = b'11000000
-        mov.b    R0L,@PCR5       ; P50〜P55 を入力（SW0〜SW5）
-        mov.b    #h'00,R0L
-        mov.b    R0L,@PCR6       ; ポート 6 を全部入力（P66・P67 ＝ SW6・SW7）
-        mov.b    #d'7,R0L        ; 最初は停止モード
-        mov.b    R0L,@MODE_DATA
-        mov.b    #h'00,R0L
-        mov.b    R0L,@LED8_DATA
+_main:  mov.b    #h'ff,R0L       ; PDR1 を全て出力に設定
+        mov.b    R0L,@PCR1       ; PDR1-4567 に LED を負論理接続
+        mov.b    #h'01,R0L       ; PDR7 の 0 ビット目のみ出力
+        mov.b    R0L,@PCR7       ; PDR70 に LED を負論理接続
+        mov.b    #h'C0,R0L       ; h'C0 = b'11000000
+        mov.b    R0L,@PCR5       ; PDR5-5,4,3,2,1,0bit を入力に設定
+        mov.b    #b'00010001,R0L ; PDR60,64 は出力に設定（オンボード LED）
+        mov.b    R0L,@PCR6       ; PDR66,67 に SW を負論理接続
 
-loop:   jsr      @SW_SCAN        ; ---- 入力確認（1 周に 1 回だけ） ----
+        mov.b    #h'00,R0L       ; LED の初期状態を決める
+        mov.b    R0L,@LED8_DATA  ;   全 LED を消灯
+        jsr      @LED8_ON        ; LED8_ON への LED 点灯データは正論理
+
+loop:   jsr      @SW_SCAN
         mov.b    @SW8_DATA,R0L
-        beq      run             ; 何も押していなければ今のモードを続ける
-        cmp.b    #h'01,R0L       ; SW0：左へ順次点灯（01 → 02 → … → 80）
-        beq      set0
-        cmp.b    #h'02,R0L       ; SW1：右へ順次点灯（80 → 40 → … → 01）
-        beq      set1
-        cmp.b    #h'04,R0L       ; SW2：交互点滅（55 ↔ AA）
-        beq      set2
-        cmp.b    #h'08,R0L       ; SW3：全点滅（FF ↔ 00）
-        beq      set3
-        cmp.b    #h'10,R0L       ; SW4：2 灯ずつ左へ（03 → 0C → 30 → C0）
-        beq      set4
-        cmp.b    #h'20,R0L       ; SW5：積み上げ（01 → 03 → 07 → … → FF → 00）
-        beq      set5
-        cmp.b    #h'40,R0L       ; SW6：2 進数カウント（00 → 01 → 02 → …）
-        beq      set6
-        cmp.b    #h'80,R0L       ; SW7：停止（全消灯）
-        beq      set7
-        bra      run             ; 同時押しは無視
+        cmp.b    #h'01,R0L       ; SW0 を評価
+        beq      PAT0            ; SW0 が押されていたら PAT0 へジャンプ
+        cmp.b    #h'02,R0L       ; SW1 を評価
+        beq      PAT1            ; SW1 が押されていたら PAT1 へジャンプ
+        cmp.b    #h'04,R0L       ; SW2 を評価
+        beq      PAT2            ; SW2 が押されていたら PAT2 へジャンプ
+        cmp.b    #h'08,R0L       ; SW3 を評価
+        beq      PAT3            ; SW3 が押されていたら PAT3 へジャンプ
+        cmp.b    #h'10,R0L       ; SW4 を評価
+        beq      PAT4            ; SW4 が押されていたら PAT4 へジャンプ
+        cmp.b    #h'20,R0L       ; SW5 を評価
+        beq      PAT5            ; SW5 が押されていたら PAT5 へジャンプ
+        cmp.b    #h'40,R0L       ; SW6 を評価
+        beq      PAT6            ; SW6 が押されていたら PAT6 へジャンプ
+        cmp.b    #h'80,R0L       ; SW7 を評価
+        beq      PAT7            ; SW7 が押されていたら PAT7 へジャンプ
+;       beq      PAT07:16        ; 相対アドレスのサイズを拡張したら、
+                                 ; 直接ジャンプも可能。（-32768〜32767 まで）
 
-set0:   mov.b    #d'0,R1L       ; モード 0
-        mov.b    #h'01,R1H       ; 最初のパターン
-        bra      setm
-set1:   mov.b    #d'1,R1L       ; モード 1
-        mov.b    #h'80,R1H       ; 最初のパターン
-        bra      setm
-set2:   mov.b    #d'2,R1L       ; モード 2
-        mov.b    #h'55,R1H       ; 最初のパターン
-        bra      setm
-set3:   mov.b    #d'3,R1L       ; モード 3
-        mov.b    #h'ff,R1H       ; 最初のパターン
-        bra      setm
-set4:   mov.b    #d'4,R1L       ; モード 4
-        mov.b    #h'03,R1H       ; 最初のパターン
-        bra      setm
-set5:   mov.b    #d'5,R1L       ; モード 5
-        mov.b    #h'01,R1H       ; 最初のパターン
-        bra      setm
-set6:   mov.b    #d'6,R1L       ; モード 6
-        mov.b    #h'00,R1H       ; 最初のパターン
-        bra      setm
-set7:   mov.b    #d'7,R1L       ; モード 7
-        mov.b    #h'00,R1H       ; 最初のパターン
-        bra      setm
-setm:   mov.b    R1L,@MODE_DATA
-        mov.b    R1H,@LED8_DATA
-        bra      show            ; 最初のパターンをすぐ表示
+        bra      loop            ; SW の状態をチェック
 
-run:    mov.b    @MODE_DATA,R0L  ; ---- 今のモードで次のパターンを作る ----
-        mov.b    @LED8_DATA,R1L
-        cmp.b    #d'0,R0L
-        beq      m0
-        cmp.b    #d'1,R0L
-        beq      m1
-        cmp.b    #d'2,R0L
-        beq      m2
-        cmp.b    #d'3,R0L
-        beq      m3
-        cmp.b    #d'4,R0L
-        beq      m4
-        cmp.b    #d'5,R0L
-        beq      m5
-        cmp.b    #d'6,R0L
-        beq      m6
-        cmp.b    #d'7,R0L
-        beq      m7
-        bra      show
+PAT0:   jmp      @PAT00
+PAT1:   jmp      @PAT01
+PAT2:   jmp      @PAT02
+PAT3:   jmp      @PAT03
+PAT4:   jmp      @PAT04
+PAT5:   jmp      @PAT05
+PAT6:   jmp      @PAT06
+PAT7:   jmp      @PAT07
 
-m0:     shll.b   R1L             ; 左へ順次
-        bne      save
-        mov.b    #h'01,R1L
-        bra      save
-m1:     shlr.b   R1L             ; 右へ順次
-        bne      save
-        mov.b    #h'80,R1L
-        bra      save
-m2:     xor.b    #h'ff,R1L       ; 交互点滅：55 ↔ AA
-        bra      save
-m3:     xor.b    #h'ff,R1L       ; 全点滅：FF ↔ 00
-        bra      save
-m4:     shll.b   R1L             ; 2 灯ずつ左へ
-        shll.b   R1L
-        bne      save
-        mov.b    #h'03,R1L
-        bra      save
-m5:     cmp.b    #h'ff,R1L       ; 積み上げ：全部点いたら
-        beq      m5z
-        shll.b   R1L
-        or.b     #h'01,R1L
-        bra      save
-m5z:    mov.b    #h'00,R1L       ;   全消灯からやり直す
-        bra      save
-m6:     add.b    #h'01,R1L       ; 2 進数カウント
-        bra      save
-m7:     mov.b    #h'00,R1L       ; 停止：全消灯
-save:   mov.b    R1L,@LED8_DATA
-show:   jsr      @LED8_ON        ; ---- 出力と時間待ち ----
-        jsr      @timer          ; この約 0.1 秒の間は SW を見ていない
-        bra      loop
+PAT00:  mov.b    #b'00000000,R0L
+        mov.b    R0L,@LED8_DATA
+        jsr      @LED8_ON
+        bra      loop            ; 再度 SW の状態をチェック
 
-; ---- SW_SCAN：PDR5 の bit0〜5 と PDR6 の bit6・7 を 1 バイトにまとめる ----
-SW_SCAN:
-        push.l   ER0
-        mov.b    @PDR5,R0L       ; SW0〜SW5（P50〜P55）
-        and.b    #h'3f,R0L       ; PDR5 から bit0〜5 を残す
-        mov.b    @PDR6,R0H       ; SW6・SW7（P66・P67）
-        and.b    #h'c0,R0H       ; PDR6 から bit6・7 を残す
-        or.b     R0H,R0L         ; OR で 1 バイトに結合
-        not.b    R0L             ; 負論理 → 正論理（押した SW ＝ 1）
-        mov.b    R0L,@SW8_DATA   ; SW8_DATA へ保存し、比較処理で使う
+PAT01:  mov.b    #b'10000000,R0L ; LED 点灯パターンの初期値を設定
+        mov.b    R0L,@LED8_DATA  ; 点灯データを LED8_DATA に格納して保全。
+r_loop: jsr      @LED8_ON
+        jsr      @timer1s        ; 1s 時間待ち
+        jsr      @SW_SCAN
+        mov.b    @SW8_DATA,R0L
+        cmp.b    #h'00,R0L       ; SW を評価
+        bne      exit01          ; SW が押されていたら loop へジャンプ
+        mov.b    @LED8_DATA,R0L
+        shlr.b   R0L             ; R0L のデータを右へ 1bit シフト
+        mov.b    R0L,@LED8_DATA  ; 加工したデータを再度 LED8_DATA で保全。
+        cmp.b    #h'00,R0L       ; h'00 と R0L を比較（右端にたどり着いたか？）
+        bne      r_loop          ;   等しくなければ r_loop へジャンプ
+        bra      PAT01           ; 再度 LED の点灯データをセット
+exit01: jmp      @loop
+
+PAT02:  mov.b    #b'00000001,R0L ; LED 点灯パターンの初期値を設定
+        mov.b    R0L,@LED8_DATA  ; 点灯データを LED8_DATA に格納して保全。
+l_loop: jsr      @LED8_ON
+        jsr      @timer1s        ; 1s 時間待ち
+        jsr      @SW_SCAN
+        mov.b    @SW8_DATA,R0L
+        cmp.b    #h'00,R0L       ; SW を評価
+        bne      exit02          ; SW が押されていたら loop へジャンプ
+        mov.b    @LED8_DATA,R0L
+        shll.b   R0L             ; R0L のデータを左へ 1bit シフト
+        mov.b    R0L,@LED8_DATA  ; 加工したデータを再度 LED8_DATA で保全。
+        cmp.b    #h'00,R0L       ; h'00 と R0L を比較（左端にたどり着いたか？）
+        bne      l_loop          ;   等しくなければ l_loop へジャンプ
+        bra      PAT02           ; 再度 LED の点灯データをセット
+exit02: jmp      @loop
+
+PAT03:  mov.b    #b'00011000,R0L ; LED 点灯パターンの初期値を設定
+        mov.b    R0L,@LED8_DATA  ; 点灯データを LED8_DATA に格納して保全。
+o_loop: jsr      @LED8_ON
+        jsr      @timer1s        ; 1s 時間待ち
+        jsr      @SW_SCAN
+        mov.b    @SW8_DATA,R0L
+        cmp.b    #h'00,R0L       ; SW を評価
+        bne      exit03          ; SW が押されていたら loop へジャンプ
+        mov.b    @LED8_DATA,R0L
+        mov.b    R0L,R0H
+        and.b    #h'f0,R0H
+        shll.b   R0H
+        and.b    #h'0f,R0L
+        shlr.b   R0L
+        or.b     R0H,R0L
+        mov.b    R0L,@LED8_DATA  ; 加工したデータを再度 LED8_DATA で保全。
+        cmp.b    #h'00,R0L       ; h'00 と R0L を比較（左端にたどり着いたか？）
+        bne      o_loop          ;   等しくなければ o_loop へジャンプ（open loop）
+        bra      PAT03           ; 再度 LED の点灯データをセット
+exit03: jmp      @loop
+
+PAT04:  mov.b    #b'10000001,R0L ; LED 点灯パターンの初期値を設定
+        mov.b    R0L,@LED8_DATA  ; 点灯データを LED8_DATA に格納して保全。
+c_loop: jsr      @LED8_ON
+        jsr      @timer1s        ; 1s 時間待ち
+        jsr      @SW_SCAN
+        mov.b    @SW8_DATA,R0L
+        cmp.b    #h'00,R0L       ; SW を評価
+        bne      exit04          ; SW が押されていたら loop へジャンプ
+        mov.b    @LED8_DATA,R0L
+        mov.b    R0L,R0H
+        and.b    #h'f0,R0H
+        shlr.b   R0H
+        and.b    #h'0f,R0L
+        shll.b   R0L
+        or.b     R0H,R0L
+        mov.b    R0L,@LED8_DATA  ; 加工したデータを再度 LED8_DATA で保全。
+        cmp.b    #h'18,R0L       ; 中央に集まったか？
+        beq      single
+        bra      c_loop
+exit04: jmp      @loop
+single: mov.b    #h'18,R0L
+        mov.b    R0L,@LED8_DATA
+        jsr      @LED8_ON
+        jsr      @timer1s
+        bra      PAT04           ; 再度 LED の点灯データをセット
+
+PAT05:  mov.b    #b'10000000,R0L ; LED 点灯パターンの初期値を設定
+        mov.b    R0L,@LED8_DATA  ; 点灯データを LED8_DATA に格納して保全。
+r_lp:   jsr      @LED8_ON
+        jsr      @timer1s        ; 1s 時間待ち
+        jsr      @SW_SCAN
+        mov.b    @SW8_DATA,R0L
+        cmp.b    #h'00,R0L       ; SW を評価
+        bne      exit05          ; SW が押されていたら loop へジャンプ
+        mov.b    @LED8_DATA,R0L
+        shlr.b   R0L             ; R0L のデータを右へ 1bit シフト
+        mov.b    R0L,@LED8_DATA  ; 加工したデータを再度 LED8_DATA で保全。
+        cmp.b    #h'01,R0L       ; h'01 と R0L を比較（右端にたどり着いたか？）
+        bne      r_lp            ;   等しくなければ r_lp へジャンプ
+
+        mov.b    #b'00000001,R0L ; LED 点灯パターンの初期値を設定
+        mov.b    R0L,@LED8_DATA  ; 点灯データを LED8_DATA に格納して保全。
+l_lp:   jsr      @LED8_ON
+        jsr      @timer1s        ; 1s 時間待ち
+        mov.b    @LED8_DATA,R0L
+        shll.b   R0L             ; R0L のデータを左へ 1bit シフト
+        mov.b    R0L,@LED8_DATA  ; 加工したデータを再度 LED8_DATA で保全。
+        cmp.b    #h'80,R0L       ; h'80 と R0L を比較（左端にたどり着いたか？）
+        bne      l_lp            ;   等しくなければ l_lp へジャンプ
+        bra      PAT05           ; 再度 LED の点灯データをセット
+exit05: jmp      @loop
+
+PAT06:  mov.b    #b'11110000,R0L
+        mov.b    R0L,@LED8_DATA
+        jsr      @LED8_ON
+        jsr      @timer1s        ; 1s 時間待ち
+        mov.b    #b'00001111,R0L
+        mov.b    R0L,@LED8_DATA
+        jsr      @LED8_ON
+        jsr      @timer1s        ; 1s 時間待ち
+        jsr      @SW_SCAN
+        mov.b    @SW8_DATA,R0L
+        cmp.b    #h'00,R0L       ; SW を評価
+        bne      exit06          ; SW が押されていたら loop へジャンプ
+        bra      PAT06
+exit06: jmp      @loop
+
+PAT07:  mov.b    #b'11111111,R0L
+        mov.b    R0L,@LED8_DATA
+        jsr      @LED8_ON
+        jsr      @timer1s        ; 1s 時間待ち
+        mov.b    #b'00000000,R0L
+        mov.b    R0L,@LED8_DATA
+        jsr      @LED8_ON
+        jsr      @timer1s        ; 1s 時間待ち
+        jsr      @SW_SCAN
+        mov.b    @SW8_DATA,R0L
+        cmp.b    #h'00,R0L       ; SW を評価
+        bne      exit07          ; SW が押されていたら loop へジャンプ
+        bra      PAT07
+exit07: jmp      @loop
+
+SW_SCAN: ; PDR50-55, PDR66-67 に接続された負論理接続 SW からの
+                                 ; データを、SW8_DATA に正論理に変換して格納する。
+        push.l   ER0             ; 本来、定型で全レジスタの値をスタックに退避させる。
+        push.l   ER1
+        push.l   ER2
+        push.l   ER3
+        push.l   ER4
+        push.l   ER5
+        push.l   ER6
+
+        mov.b    @PDR5,R0L
+        and.b    #b'00111111,R0L
+        mov.b    @PDR6,R0H
+        and.b    #b'11000000,R0H
+        or.b     R0H,R0L
+        not.b    R0L
+        mov.b    R0L,@SW8_DATA
+
+        pop.l    ER6             ; 退避させたデータの復帰。
+        pop.l    ER5             ; LIFO なので、処理順序に気を付ける。
+        pop.l    ER4             ; ER7 はスタックエリアなので触らない。
+        pop.l    ER3
+        pop.l    ER2
+        pop.l    ER1
         pop.l    ER0
         rts
 
-; ---- LED8_ON：asm03_led03.asm と同じ（全レジスタを退避・復帰） ----
 LED8_ON:
         push.l   ER0             ; 本来、定型で全レジスタの値をスタックに退避させる。
         push.l   ER1
@@ -946,57 +1684,74 @@ LED8_ON:
         pop.l    ER0
         rts
 
-; ---- timer：約 0.1 秒待つサブルーチン（ER0 は保存・復帰する） ----
-timer:  push.l   ER0             ; 10 ステート：ER0 を退避
-        mov.l    #d'150000,ER0   ;  6 ステート：繰返し回数
-T1:     dec.l    #1,ER0          ;  2 ステート
-        nop                      ;  2 ステート
-        bne      T1              ;  4 ステート（8 × 150000 ＝ 1,200,000 ステート ≒ 0.1 秒）
-        pop.l    ER0             ; 10 ステート：ER0 を復帰
+timer1s:
+        push.l   ER0             ; 0.1 秒のタイマーサブルーチンを 10 回繰返す。
+        mov.b    #d'10,R0L
+T1s:    jsr      @timer
+        dec.b    R0L
+        bne      T1s
+        pop.l    ER0
+        rts
+
+timer:  push.l   ER0             ; 10 ステート：1 回
+        mov.l    #d'150000,ER0   ;  6 ステート：1 回
+T1:     dec.l    #1,ER0          ;  2 ステート：繰返し
+        nop                      ;  2 ステート：繰返し
+        bne      T1              ;  4 ステート：繰返し
+        pop.l    ER0             ; 10 ステート：1 回
         rts
 
         .end
+;
+; ポート 5 と 6 を使って 8 ビットデータを入力する
+;
+; レジスタ  ■■□□□□□□
+;           PPPPPPPP
+;           DDDDDDDD
+;           RRRRRRRR
+;           66555555
+;           76543210
+;
+; SW        ○○○○○○○○
+;           76543210
+;
+; ボード上で PDR74 が NMI に接続されているので、PDR74 を出力に設定すると、
+; その瞬間に PDR74 に出力が得られ、その信号で NMI がかかってしまう。
+; よって、PDR74 は入力に設定する必要がある。（設定値 1:出力／0:入力）
+;
+; PDR1 と PDR7 を使って 8 ビット出力をする
+;
+; レジスタ  □□□□■□□□
+;           PPPPPPPP
+;           DDDDDDDD
+;           RRRRRRRR
+;           11117111
+;           76540210
+;
+; LED       ○○○○○○○○
+;           76543210
 ```
-
-### 実習の解答：SW と点灯パターン（シミュレーションで確認）
-
-| SW | モード | LED8_DATA の変化（約 0.1 秒ごと） |
-|---|---|---|
-| SW0 | 左へ順次点灯 | 01 → 02 → 04 → … → 80 → 01 … |
-| SW1 | 右へ順次点灯 | 80 → 40 → 20 → … → 01 → 80 … |
-| SW2 | 交互点滅 | 55 ↔ AA |
-| SW3 | 全点滅 | FF ↔ 00 |
-| SW4 | 2 灯ずつ左へ | 03 → 0C → 30 → C0 → 03 … |
-| SW5 | 積み上げ | 01 → 03 → 07 → 0F → … → FF → 00 → 01 … |
-| SW6 | 2 進数カウント | 00 → 01 → 02 → 03 → … |
-| SW7 | 停止 | 00（全消灯） |
 
 ```mermaid
 flowchart TD
-    A["loop：SW_SCAN"] --> B{"SW8_DATA ＝ 00？"}
-    B -->|"はい（押していない）"| R["run：今のモードで次のパターン"]
-    B -->|"いいえ"| C{"01・02・…・80 の<br>どれかと一致？"}
-    C -->|"はい"| S["MODE_DATA と最初のパターンを設定"]
-    C -->|"同時押し"| R
-    S --> D["show：LED8_ON → timer（約 0.1 秒）"]
-    R --> D
-    D --> A
+    A["loop：SW_SCAN → SW8_DATA"] --> B{"01H・02H・…・80H の<br>どれかと一致？"}
+    B -->|"いいえ（押していない・同時押し）"| A
+    B -->|"はい"| P["PAT0〜7：jmp @PAT00〜07"]
+    P --> Q["表示 → 1 秒待ち（パターンの処理）"]
+    Q --> C{"SW_SCAN：<br>SW8_DATA ＝ 00H？"}
+    C -->|"はい（押していない）"| R["次のパターンを作る"]
+    R --> Q
+    C -->|"いいえ（押している）"| E["exit01〜07：jmp @loop"]
+    E --> A
 ```
 
 > **フォロー：この流れ図の読み方（ソースとの対応）**
-> - 「SW8_DATA ＝ 00？」は SW_SCAN の後の `mov.b @SW8_DATA,R0L` ／ `beq run` です。何も押していなければ、今のモードの次のパターンを作ります（run → m0〜m7 → save）。
-> - 「どれかと一致？」は `cmp.b #h'01,R0L` ／ `beq set0` … `cmp.b #h'80,R0L` ／ `beq set7` の 8 回の比較です。同時押し（例：09H）はどれとも一致しないので `bra run` へ進み、無視されます。
-> - set0〜set7 は MODE_DATA（モード番号）と LED8_DATA（最初のパターン）を書き込み、すぐに show で表示します。
-> - どの道を通っても最後は show（LED8_ON → timer）を通って loop に戻るので、SW を見るのは約 0.1 秒に 1 回です。
+> - 上のひし形は loop の `cmp.b #h'01,R0L` ／ `beq PAT0` … `cmp.b #h'80,R0L` ／ `beq PAT7` の 8 回の比較です。
+> - 下のひし形は各 PAT の中の `jsr @SW_SCAN` ／ `cmp.b #h'00,R0L` ／ `bne exit0n` です。何も押していなければ同じ PAT の続き（次のパターン）へ、押していれば loop へ戻って選び直します。
+> - PAT00 だけは下のひし形を通らず、表示したらすぐ loop へ戻ります。
 
-> **フォロー：入力確認が遅れる理由**
-> SW を見るのは loop の先頭の SW_SCAN だけで、その後 LED8_ON と timer（約 0.1 秒）の間は SW を見ていません。待ちの最中に押してすぐ離すと見逃し、押した瞬間からモードが変わるまで最大で約 0.1 秒遅れます。待ち時間を長くするほど反応は鈍くなります。これが、第14章の**割込み**を使う理由の 1 つです。
-
-> **フォロー：押している間はパターンが動かない**
-> SW を押したままにすると、毎周「最初のパターンを設定 → 表示」をくり返すので、パターンが進みません。離した次の周から run に入って動き始めます。
-
-> **フォロー：ADD 命令**
-> SW6 の 2 進数カウントでは `add.b #h'01,R1L` で 1 を足しています。FF に 1 を足すと 00 に戻ります（8 ビットからあふれた分は C フラグへ）。
+> **フォロー：PAT0〜7 から jmp で飛ぶ理由**
+> BEQ などの条件分岐は、飛び先までの距離（相対アドレス）が **−128〜＋127 バイト**の範囲しか表せません。asm04_sw04 は PAT00〜PAT07 の処理が長く、loop から遠くの PAT05・06・07 まで BEQ が届きません。そこで、loop のすぐ後ろに `PAT0: jmp @PAT00` … のような中継を並べ、BEQ はそこまで、そこから先は番地を直接指定できる JMP で飛んでいます。ソースのコメントにあるように、`beq PAT07:16` と書いて相対アドレスを 16 ビット（−32768〜32767）に広げれば、中継なしで直接分岐することもできます。exit01〜07 の `jmp @loop` も同じ理由です。
 
 ---
 
@@ -1013,49 +1768,63 @@ SW6 ＝ **P66・8 番**、SW7 ＝ **P67・7 番**（どちらもポート 6）�
 
 <details><summary>解答</summary>
 
-bit0 ＝ 1（SW0 は OFF）、bit2 ＝ 0（**SW2 が ON**）。**左方向**へ順次点灯します。
+bit0 ＝ 1（SW0 は OFF）、bit2 ＝ 0（**SW2 が ON**）。**左方向**（LED0 → LED7 の向き）へ 1 秒ごとに順次点灯します。
 </details>
 
-**問3** asm04_sw01ex で、消灯処理の後の `beq loop` が分岐しないことがあるのはなぜですか。
+**問3** asm04_sw01ex で、SW1 だけを押したとき PDR5 AND 07H はいくつになり、どこへ分岐しますか。
 
 <details><summary>解答</summary>
 
-BEQ は Z フラグで分岐する条件分岐です。直前の `jsr @LED8_ON` の中で最後に実行される `pop.l ER0` が、取り出した ER0 の値（0 でない）で **Z ＝ 0** にするため、分岐せずに下の処理（right）へ進んでしまいます。確実に戻すなら `bra loop` を使います。
+bit1 だけが 0 なので **0000 0101（05H）**。`cmp.b #h'05` に一致して **off**（全消灯）へ分岐し、`bra loop` で監視ループへ戻ります。
 </details>
 
-**問4** SW_SCAN で、PDR5 ＝ FBH、PDR6 ＝ 7FH のとき SW8_DATA はいくつになりますか。どの SW が押されていますか。
+**問4** 4.7 kΩ のプルアップで、SW を離したときの入力電圧（リーク電流 1.0 μA）と、押したときに流れる電流を求めてください。
+
+<details><summary>解答</summary>
+
+離す：3.3 − 4700 × 0.000001 ＝ **3.2953 V**（2.64 V 以上なので H）。押す：3.3 ÷ 4700 ≒ **0.70 mA**。
+</details>
+
+**問5** SW_SCAN で、PDR5 ＝ FBH、PDR6 ＝ 7FH のとき SW8_DATA はいくつになりますか。どの SW が押されていますか。
 
 <details><summary>解答</summary>
 
 FB AND 3F ＝ 3B、7F AND C0 ＝ 40、3B OR 40 ＝ 7B、NOT 7B ＝ **84H**（1000 0100）。**SW2 と SW7** が押されています。
 </details>
 
-**問5** 問4 の状態のとき、asm04_sw03 はどう動きますか。
+**問6** 問5 の状態のとき、asm04_sw02 と asm04_sw03 はそれぞれどう動きますか。
 
 <details><summary>解答</summary>
 
-84H は 01H・02H・…・80H のどれとも一致しない（同時押し）ので、**何もしません**（点灯は前のまま）。
+asm04_sw02：PDR5 AND 3FH ＝ 3BH は SW2 の比較値（0011 1011）と一致するので **PAT2（0CH）**。asm04_sw03：84H は 01H〜80H のどれとも一致しないので**何もしない**（点灯は前のまま）。
 </details>
 
-**問6** `btst #6,R0L` の結果 Z ＝ 1 になりました。R0L の bit6 はいくつですか。SW6 は押されていますか。
+**問7** asm04_sw04 で SW5 を押して往復点灯させているとき、左へ戻っている途中で SW を押しても切り替わらないのはなぜですか。
 
 <details><summary>解答</summary>
 
-bit6 ＝ **0**。負論理なので **SW6 は押されています**。
+PAT05 の左へ戻る部分（l_lp）には **SW_SCAN がない**ためです。SW を確認するのは右へ進む部分（r_lp）の 1 秒待ちの後だけです。
 </details>
 
-**問7** asm04_sw04 で、SW を押してからパターンが変わるまで遅れることがあるのはなぜですか。
+**問8** asm04_sw04 の loop で、BEQ で PAT00〜PAT07 へ直接飛ばずに、PAT0〜PAT7 の `jmp` を中継しているのはなぜですか。
 
 <details><summary>解答</summary>
 
-SW を確認するのは loop の先頭（SW_SCAN）だけで、LED 表示と約 0.1 秒の時間待ちの間は SW を見ていないためです。
+BEQ の飛び先は −128〜＋127 バイトの範囲に限られ、loop から遠い PAT00〜PAT07 まで届かないためです。JMP は番地を直接指定するので距離の制限がありません（`beq PAT07:16` と書いて 16 ビットの相対アドレスにする方法もある）。
 </details>
 
-**問8** ポート 6 の SW6・SW7 に外付けプルアップが必須なのはなぜですか。
+**問9** ポート 6 の SW6・SW7 に外付けプルアップが必須なのはなぜですか。
 
 <details><summary>解答</summary>
 
-ポート 6 には**プルアップ MOS（内蔵プルアップ）がない**ためです（内蔵プルアップがあるのはポート 1・ポート 5 の一部）。抵抗がないと、離しているときの入力が浮いて値が決まりません。
+ポート 6 には**プルアップ MOS（内蔵プルアップ）がない**ためです。抵抗がないと、離しているときの入力が浮いて値が決まりません。
+</details>
+
+**問10** 10 kΩ の LED 抵抗で、8 灯すべてを点灯したときの電流の合計（最大の見積り）を求めてください。
+
+<details><summary>解答</summary>
+
+1 灯 3.3 ÷ 10000 ＝ 0.33 mA、8 灯で 0.33 × 8 ＝ **2.64 mA**。1 灯あたり 0.4 mA（21-6 の IOL）以下なので条件を満たします。
 </details>
 
 ---

@@ -1,6 +1,4 @@
-; asm04_sw02.asm（想定ソース：PDR5・PDR6 を別々に判定。SW0〜6 は隣接 2 灯、SW7 は消灯）
-;   SW0〜SW5 ＝ P50〜P55（PDR5 の bit0〜5）、SW6・SW7 ＝ P66・P67（PDR6 の bit6・7）、負論理
-;   SWn を押すと LEDn と LED(n＋1) が点灯（n ＝ 0〜6）。同時押しは番号の小さい SW が優先
+; asm04_sw02.asm
 ;
         .cpu     300hn
 
@@ -9,21 +7,24 @@
 
         .section PResetPRG,code,locate=h'0400
 
-CCR_Init .equ    b'10000000
-TCSRWD   .equ    h'ffc0
-PCR1     .equ    h'ffe4          ; ポート 1 の入出力設定
-PDR1     .equ    h'ffd4          ; ポート 1 のデータ（LED0〜2・LED4〜7）
-PCR7     .equ    h'ffea          ; ポート 7 の入出力設定
-PDR7     .equ    h'ffda          ; ポート 7 のデータ（LED3 ＝ P70）
-PCR5     .equ    h'ffe8          ; ポート 5 の入出力設定
-PDR5     .equ    h'ffd8          ; ポート 5 のデータ（SW0〜SW5）
-PCR6     .equ    h'ffe9          ; ポート 6 の入出力設定
-PDR6     .equ    h'ffd9          ; ポート 6 のデータ（内蔵 LED・SW6・SW7）
-LED8_DATA .equ   h'fb80          ; RAM：8 灯の点灯パターン（点灯させたい bit を 1）
+CCR_Init  .equ   b'10000000
+TCSRWD    .equ   h'FFC0
+PCR1      .equ   H'FFE4          ; PCR1 は PDR1 を設定するためのレジスタ
+PDR1      .equ   H'FFD4          ; GPIO_1
+PCR5      .equ   h'FFE8          ; PCR5 は PDR5 を設定するためのレジスタ
+PDR5      .equ   h'FFD8          ; GPIO_5
+PCR6      .equ   h'ffe9          ; PCR6 は PDR6 を設定するためのレジスタ
+PDR6      .equ   h'ffd9          ; GPIO_6
+PCR7      .equ   H'FFEA          ; PCR7 は PDR7 を設定するためのレジスタ
+PDR7      .equ   H'FFDA          ; GPIO_7
+
+LED8_DATA .equ   H'FB80
+; FB80〜FF7F 番地の 1kB 分はユーザ用の RAM エリア。
+; そこに LED8_DATA という 8bit の領域を確保した。
 
 _PowerON_Reset:
-        mov.l    #h'ff80,sp      ; スタックポインタの設定
-        ldc.b    #CCR_Init,ccr   ; CCR：割込みを禁止（I ビット ＝ 1）
+        mov.l    #h'FF80,sp      ; スタックポインタの設定
+        ldc.b    #CCR_Init,ccr   ; CCR：コントロールコードレジスタの設定
         mov.b    #h'92,R0L       ; ウォッチドッグタイマを停止
         mov.b    R0L,@TCSRWD     ;   TCSRWD への書込みは、
         mov.b    R0L,@TCSRWD     ;   仕様により 2 回行うことになっている。
@@ -31,59 +32,83 @@ _PowerON_Reset:
         jmp      @_main
 
         .section P,code,locate=h'0800
-_main:
-        mov.b    #h'f7,R0L       ; h'f7 = b'11110111
-        mov.b    R0L,@PCR1       ; P10〜P12・P14〜P17 を出力（P13 は存在しない）
-        mov.b    #h'01,R0L
-        mov.b    R0L,@PCR7       ; P70 を出力
-        mov.b    #h'c0,R0L       ; h'c0 = b'11000000
-        mov.b    R0L,@PCR5       ; P50〜P55 を入力（SW0〜SW5）
-        mov.b    #h'00,R0L
-        mov.b    R0L,@PCR6       ; ポート 6 を全部入力（P66・P67 ＝ SW6・SW7）
-        mov.b    #h'00,R0L       ; 最初は全消灯
+_main:  mov.b    #h'ff,R0L       ; PDR1 を全て出力に設定
+        mov.b    R0L,@PCR1       ; PDR1-4567 に LED を負論理接続
+        mov.b    #h'01,R0L       ; PDR7 の 0 ビット目のみ出力
+        mov.b    R0L,@PCR7       ; PDR70 に LED を負論理接続
+        mov.b    #h'C0,R0L       ; h'C0 = b'11000000
+        mov.b    R0L,@PCR5       ; PDR5-5,4,3,2,1,0bit を入力に設定
+        mov.b    #b'00010001,R0L ; PDR60,64 は出力に設定（オンボード LED）
+        mov.b    R0L,@PCR6       ; PDR66,67 に SW を負論理接続
+
+        mov.b    #h'00,R0L       ; LED の初期状態を決める
+        mov.b    R0L,@LED8_DATA  ;   全 LED を消灯
+        jsr      @LED8_ON        ; LED8_ON への LED 点灯データは正論理
+
+loop:   mov.b    @PDR5,R0L       ; 負論理接続 SW（PDR5）の情報を R0L に格納
+        and.b    #b'00111111,R0L ; PDR5 の 6,7 ビット目はどうなっているかわからない。
+        cmp.b    #b'00111110,R0L ; SW0 を評価
+        beq      PAT0            ; SW0 が押されていたら PAT0 へジャンプ
+        cmp.b    #b'00111101,R0L ; SW1 を評価
+        beq      PAT1            ; SW1 が押されていたら PAT1 へジャンプ
+        cmp.b    #b'00111011,R0L ; SW2 を評価
+        beq      PAT2            ; SW2 が押されていたら PAT2 へジャンプ
+        cmp.b    #b'00110111,R0L ; SW3 を評価
+        beq      PAT3            ; SW3 が押されていたら PAT3 へジャンプ
+        cmp.b    #b'00101111,R0L ; SW4 を評価
+        beq      PAT4            ; SW4 が押されていたら PAT4 へジャンプ
+        cmp.b    #b'00011111,R0L ; SW5 を評価
+        beq      PAT5            ; SW5 が押されていたら PAT5 へジャンプ
+
+        mov.b    @PDR6,R0L       ; 負論理接続 SW（PDR6）の情報を R0L に格納
+        and.b    #b'11000000,R0L ; PDR6 の 6,7 ビット目以外は不要。
+        cmp.b    #b'10000000,R0L ; SW6 を評価
+        beq      PAT6            ; SW6 が押されていたら PAT6 へジャンプ
+        cmp.b    #b'01000000,R0L ; SW7 を評価
+        beq      PAT7            ; SW7 が押されていたら PAT7 へジャンプ
+
+        bra      loop            ; SW の状態をチェック
+
+PAT0:   mov.b    #b'00000011,R0L
         mov.b    R0L,@LED8_DATA
         jsr      @LED8_ON
+        bra      loop            ; 再度 SW の状態をチェック
 
-loop:   mov.b    @PDR5,R0L       ; ---- PDR5（SW0〜SW5）を判定 ----
-        btst     #0,R0L          ; SW0（P50）が押されている？（0 なら Z ＝ 1）
-        beq      sw0
-        btst     #1,R0L          ; SW1（P51）が押されている？（0 なら Z ＝ 1）
-        beq      sw1
-        btst     #2,R0L          ; SW2（P52）が押されている？（0 なら Z ＝ 1）
-        beq      sw2
-        btst     #3,R0L          ; SW3（P53）が押されている？（0 なら Z ＝ 1）
-        beq      sw3
-        btst     #4,R0L          ; SW4（P54）が押されている？（0 なら Z ＝ 1）
-        beq      sw4
-        btst     #5,R0L          ; SW5（P55）が押されている？（0 なら Z ＝ 1）
-        beq      sw5
-        mov.b    @PDR6,R0L       ; ---- PDR6（SW6・SW7）を判定 ----
-        btst     #6,R0L          ; SW6（P66）
-        beq      sw6
-        btst     #7,R0L          ; SW7（P67）
-        beq      sw7
-        bra      loop            ; どれも押されていない → 今の点灯のまま
-
-sw0:    mov.b    #h'03,R0L       ; SW0：LED0・LED1 を点灯
-        bra      disp
-sw1:    mov.b    #h'06,R0L       ; SW1：LED1・LED2 を点灯
-        bra      disp
-sw2:    mov.b    #h'0c,R0L       ; SW2：LED2・LED3 を点灯
-        bra      disp
-sw3:    mov.b    #h'18,R0L       ; SW3：LED3・LED4 を点灯
-        bra      disp
-sw4:    mov.b    #h'30,R0L       ; SW4：LED4・LED5 を点灯
-        bra      disp
-sw5:    mov.b    #h'60,R0L       ; SW5：LED5・LED6 を点灯
-        bra      disp
-sw6:    mov.b    #h'c0,R0L       ; SW6：LED6・LED7 を点灯
-        bra      disp
-sw7:    mov.b    #h'00,R0L       ; SW7：消灯
-disp:   mov.b    R0L,@LED8_DATA
+PAT1:   mov.b    #b'00000110,R0L
+        mov.b    R0L,@LED8_DATA
         jsr      @LED8_ON
-        bra      loop
+        bra      loop            ; 再度 SW の状態をチェック
 
-; ---- LED8_ON：asm03_led03.asm と同じ（全レジスタを退避・復帰） ----
+PAT2:   mov.b    #b'00001100,R0L
+        mov.b    R0L,@LED8_DATA
+        jsr      @LED8_ON
+        bra      loop            ; 再度 SW の状態をチェック
+
+PAT3:   mov.b    #b'00011000,R0L
+        mov.b    R0L,@LED8_DATA
+        jsr      @LED8_ON
+        bra      loop            ; 再度 SW の状態をチェック
+
+PAT4:   mov.b    #b'00110000,R0L
+        mov.b    R0L,@LED8_DATA
+        jsr      @LED8_ON
+        bra      loop            ; 再度 SW の状態をチェック
+
+PAT5:   mov.b    #b'01100000,R0L
+        mov.b    R0L,@LED8_DATA
+        jsr      @LED8_ON
+        bra      loop            ; 再度 SW の状態をチェック
+
+PAT6:   mov.b    #b'11000000,R0L
+        mov.b    R0L,@LED8_DATA
+        jsr      @LED8_ON
+        bra      loop            ; 再度 SW の状態をチェック
+
+PAT7:   mov.b    #b'00000000,R0L
+        mov.b    R0L,@LED8_DATA
+        jsr      @LED8_ON
+        bra      loop            ; 再度 SW の状態をチェック
+
 LED8_ON:
         push.l   ER0             ; 本来、定型で全レジスタの値をスタックに退避させる。
         push.l   ER1
@@ -109,5 +134,32 @@ LED8_ON:
         pop.l    ER1
         pop.l    ER0
         rts
-
         .end
+;
+; ポート 5 と 6 を使って 8 ビットデータを入力する
+;
+; レジスタ  ■■□□□□□□
+;           PPPPPPPP
+;           DDDDDDDD
+;           RRRRRRRR
+;           66555555
+;           76543210
+;
+; SW        ○○○○○○○○
+;           76543210
+;
+; ボード上で PDR74 が NMI に接続されているので、PDR74 を出力に設定すると、
+; その瞬間に PDR74 に出力が得られ、その信号で NMI がかかってしまう。
+; よって、PDR74 は入力に設定する必要がある。（設定値 1:出力／0:入力）
+;
+; PDR1 と PDR7 を使って 8 ビット出力をする
+;
+; レジスタ  □□□□■□□□
+;           PPPPPPPP
+;           DDDDDDDD
+;           RRRRRRRR
+;           11117111
+;           76540210
+;
+; LED       ○○○○○○○○
+;           76543210
