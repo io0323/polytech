@@ -21,7 +21,7 @@ H8/36064（H8/300H コア）を例に、マイコンの CPU・メモリ・I/O �
 | 10 | [スイッチ入力と論理演算](10_switch_input.md) | 入力電圧（VIL・VIH）、プルアップ抵抗と負論理 SW、SW0・SW2 の割当て、PCR5、AND・OR・NOT とビットマスク、asm02_sw01.asm（BLD・BST）、P50〜P57 の DC 特性（ハードウェアマニュアル）、ブレッドボード EIC-102B での配線、テスター（導通・抵抗・電圧）での確認、H8（CN5）とブレッドボードの配線ケース・抵抗の指定（4.7 kΩ・カラーコード）、配線図（全体・回路図・6 ステップの手順） |
 | 11 | [条件分岐でスイッチを判定する](11_switch_branch.md) | CMP と Z フラグ、BEQ・BNE、asm02_sw02（押すと点灯）、asm02_sw03（2 個の SW で点灯・消灯）、asm02_sw04（点滅の開始・停止）と実習の解答 |
 | 12 | [外付け LED とシフト命令](12_led_shift.md) | 外付け LED 8 灯の割当て（CN10、LED3 ＝ P70）と配線、SHLL・SHLR、4 灯（OR 0FH）・8 灯（点灯マスクと NOT）の順次点灯、8 ビットデータを PDR1・PDR7 へ出力、LED8_ON、asm03_led01〜03・012・013・03ex（配布ソース）と実習の解答、配線実習ヒントの解答（DC 特性・抵抗 10 kΩ・端子の対応） |
-| 13 | [複数のスイッチで LED を制御する](13_multi_switch.md) | SW0〜SW7 の割当て（P50〜P55・P66・P67）と配線、SW 2 個 ＝ SW0・SW2／3 個 ＝ SW0〜SW2 の割当て、asm04_sw01（方向切替え・マスク 05H・1 秒ごと）、asm04_sw01ex（マスク 07H、SW0 右・SW2 左・SW1 全消灯）、SW_SCAN、asm04_sw02・03（`jmp @loop` に修正）・ask_asm04_sw03 の穴埋めと解答例・asm04_sw04（8 種類の点灯パターン）の配布ソースとワークシートの解答（DC 特性・抵抗の計算）、分岐が届く範囲、SW を押しても点かないときの確認（test_sw8_monitor） |
+| 13 | [複数のスイッチで LED を制御する](13_multi_switch.md) | SW0〜SW7 の割当て（P50〜P55・P66・P67）と配線、SW 2 個 ＝ SW0・SW2／3 個 ＝ SW0〜SW2 の割当て、asm04_sw01（方向切替え・マスク 05H・1 秒ごと）、asm04_sw01ex（マスク 07H、SW0 右・SW2 左・SW1 全消灯）、SW_SCAN、asm04_sw02・03（`jmp @loop` に修正）・ask_asm04_sw03 の穴埋めと解答例・asm04_sw04（8 種類の点灯パターン）の配布ソースとワークシートの解答（DC 特性・抵抗の計算）、分岐が届く範囲、SW を押しても点かないときの確認（test_sw8_monitor）と SW0〜SW3 だけで動く修正版（fix2） |
 | 14 | [割込み処理](14_interrupt.md) | ポーリングと割込み、割込みの流れ、ウェイクアップ割込みの設定（ベクタ 0024H・PMR5・IEGR2・IWPR・IENR1・CCR）、RTS と RTE、asm05_int01（内蔵 LED の点滅中に SW0 で緑のみ 2 秒）の配布ソースとワークシートの解答、WKP0 のしきい値（2.97 V・0.33 V）、6 日間のまとめ |
 | 付録 | [プログラム別の配線図](15_wiring_by_program.md) | asm02_sw・asm03_led（4 灯・8 灯）・asm04_sw01／01ex／02〜04・asm05_int01 ごとのマイコン（CN5・CN10）〜ブレッドボードの配線図と接続表、部品の足し方 |
 
@@ -127,7 +127,7 @@ H8/36064（H8/300H コア）を例に、マイコンの CPU・メモリ・I/O �
 ├── 13_multi_switch.md
 ├── 14_interrupt.md
 ├── 15_wiring_by_program.md  ← 付録：プログラム別の配線図
-├── src/             ← ソース（配布：asm02_sw01〜04・asm03_led シリーズ、asm04_sw01〜04・ask_asm04_sw03（＋解答例）・asm05_int01、確認用：test_sw8_monitor、想定：asm02_led02〜04・laba5・laba6）
+├── src/             ← ソース（配布：asm02_sw01〜04・asm03_led シリーズ、asm04_sw01〜04・ask_asm04_sw03（＋解答例）・asm05_int01、確認用：test_sw8_monitor、修正版：asm04_sw02〜04_fix2、想定：asm02_led02〜04・laba5・laba6）
 ├── H8マイコン制御アセンブラ編〜HEW操作〜/  ← HEW・E8a の操作手順
 ├── 練習問題集/       ← 練習問題 42 問の解答・過程・フォロー
 ├── images/          ← 図解（SVG、65点）
