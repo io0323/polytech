@@ -7,7 +7,7 @@
 ---
 
 > **この章のソースについて**
-> asm04_sw01・asm04_sw01ex・asm04_sw02・asm04_sw03・ask_asm04_sw03・asm04_sw04 は、配布されたソースの全文に合わせています。動作は簡易シミュレータで確認しました（HEW でのビルドは未確認）。各節の「実習の解答」は、ワークシートの空欄を順に埋めたものです。
+> asm04_sw01・asm04_sw01ex・asm04_sw02・asm04_sw03・ask_asm04_sw03・asm04_sw04 は、配布されたソースの全文に合わせています。ただし **asm04_sw02・asm04_sw03 は、PAT の最後の `bra loop` を `jmp @loop` に直しています**（配布ソースのままだと分岐が loop まで届かず、アセンブルでエラーになるため。13-8 のフォロー参照）。動作は簡易シミュレータで確認しました（HEW でのビルドは未確認）。各節の「実習の解答」は、ワークシートの空欄を順に埋めたものです。
 
 | ソース | SW | 内容 |
 |---|---|---|
@@ -15,7 +15,7 @@
 | asm04_sw01ex | SW0・SW1・SW2 | asm04_sw01 に **SW1 で全消灯**を追加 |
 | asm04_sw02 | SW0〜SW7 | PDR5・PDR6 を**別々に**判定し、隣り合う 2 灯を点灯（SW7 は消灯） |
 | asm04_sw03 | SW0〜SW7 | **SW_SCAN** で 8 bit にまとめてから判定（点灯は asm04_sw02 と同じ） |
-| ask_asm04_sw03 | SW0〜SW7 | SW_SCAN の中身が空欄の穴埋め用 |
+| ask_asm04_sw03 | SW0〜SW7 | SW_SCAN の中身が空欄の穴埋め用（解答例 ask_asm04_sw03_answer もあり） |
 | asm04_sw04 | SW0〜SW7 | 同じ回路で **8 種類の点灯パターン**を切り替える |
 
 ## 13-1. 複数 SW の信号割当て
@@ -701,7 +701,7 @@ SW を離しても点灯は**そのまま保持**されます（次に SW を押
 
 ### asm04_sw02.asm
 
-同じファイルが [src/asm04_sw02.asm](src/asm04_sw02.asm) にあります。
+同じファイルが [src/asm04_sw02.asm](src/asm04_sw02.asm) にあります。PAT0〜PAT7 の最後は、配布ソースの `bra loop` を **`jmp @loop`** に直しています。
 
 ```asm
 ; asm04_sw02.asm
@@ -778,42 +778,42 @@ loop:   mov.b    @PDR5,R0L       ; 負論理接続 SW（PDR5）の情報を R0L 
 PAT0:   mov.b    #b'00000011,R0L
         mov.b    R0L,@LED8_DATA
         jsr      @LED8_ON
-        bra      loop            ; 再度 SW の状態をチェック
+        jmp      @loop           ; 再度 SW の状態をチェック
 
 PAT1:   mov.b    #b'00000110,R0L
         mov.b    R0L,@LED8_DATA
         jsr      @LED8_ON
-        bra      loop            ; 再度 SW の状態をチェック
+        jmp      @loop           ; 再度 SW の状態をチェック
 
 PAT2:   mov.b    #b'00001100,R0L
         mov.b    R0L,@LED8_DATA
         jsr      @LED8_ON
-        bra      loop            ; 再度 SW の状態をチェック
+        jmp      @loop           ; 再度 SW の状態をチェック
 
 PAT3:   mov.b    #b'00011000,R0L
         mov.b    R0L,@LED8_DATA
         jsr      @LED8_ON
-        bra      loop            ; 再度 SW の状態をチェック
+        jmp      @loop           ; 再度 SW の状態をチェック
 
 PAT4:   mov.b    #b'00110000,R0L
         mov.b    R0L,@LED8_DATA
         jsr      @LED8_ON
-        bra      loop            ; 再度 SW の状態をチェック
+        jmp      @loop           ; 再度 SW の状態をチェック
 
 PAT5:   mov.b    #b'01100000,R0L
         mov.b    R0L,@LED8_DATA
         jsr      @LED8_ON
-        bra      loop            ; 再度 SW の状態をチェック
+        jmp      @loop           ; 再度 SW の状態をチェック
 
 PAT6:   mov.b    #b'11000000,R0L
         mov.b    R0L,@LED8_DATA
         jsr      @LED8_ON
-        bra      loop            ; 再度 SW の状態をチェック
+        jmp      @loop           ; 再度 SW の状態をチェック
 
 PAT7:   mov.b    #b'00000000,R0L
         mov.b    R0L,@LED8_DATA
         jsr      @LED8_ON
-        bra      loop            ; 再度 SW の状態をチェック
+        jmp      @loop           ; 再度 SW の状態をチェック
 
 LED8_ON:
         push.l   ER0             ; 本来、定型で全レジスタの値をスタックに退避させる。
@@ -871,6 +871,14 @@ LED8_ON:
 ;           76543210
 ```
 
+> **フォロー：PAT の最後を `jmp @loop` にした理由（分岐が届かない）**
+> BRA・BEQ・BNE は「今の番地から何バイト先（後ろ）か」で飛び先を表し、ふつうは 8 ビットで **−128〜＋127 バイト**しか届きません。asm04_sw02 は loop の判定（約 46 バイト）の後ろに 12 バイトずつの PAT が 8 個並ぶので、後ろの PAT ほど loop から遠くなります。命令の長さから見積もると、`bra loop` で戻る距離は PAT5 で約 −118、**PAT6 で約 −130、PAT7 で約 −142 バイト**となり、範囲を越えます。このままではアセンブラが「分岐先が範囲外」のエラーを出し、プログラムを書き込めません。JMP は番地をそのまま指定するので距離の制限がなく、`jmp @loop` にすれば必ず戻れます（ask_asm04_sw03 と asm04_sw04 は、はじめから `jmp @loop` です）。
+>
+> | 命令 | 長さ（目安） |
+> |---|---|
+> | `mov.b #xx,R0L`・`and.b`・`cmp.b`・`beq`・`bra` | 2 バイト |
+> | `mov.b @PDR5,R0L`・`mov.b R0L,@LED8_DATA`・`jsr @LED8_ON`・`jmp @loop` | 4 バイト |
+
 > **フォロー：PDR5 の bit6・7 を AND で消す理由**
 > ソースのコメントにあるとおり、PDR5 の bit6・7（P56・P57）は出力に設定しているので、読んだときの値は SW と関係ありません。AND 0011 1111 で 0 にしてから比べないと、比較の値が決まりません。PDR6 も同じで、bit0・4 は内蔵 LED の出力なので AND 1100 0000 で消します。
 
@@ -879,7 +887,7 @@ LED8_ON:
 
 ---
 
-## 13-9. asm04_sw03・ask_asm04_sw03：SW_SCAN で 8 bit の入力にまとめる
+## 13-9. asm04_sw03：SW_SCAN で 8 bit の入力にまとめる
 
 ### 実習の解答 1：使用端子・方向
 
@@ -920,7 +928,7 @@ PAT6 の C0H は、LED8_ON の中の NOT で 3FH になり、PDR1 の bit6・7 �
 
 ### asm04_sw03.asm
 
-同じファイルが [src/asm04_sw03.asm](src/asm04_sw03.asm) にあります。
+同じファイルが [src/asm04_sw03.asm](src/asm04_sw03.asm) にあります。asm04_sw02 と同じく、PAT の最後は `jmp @loop` に直しています（配布ソースの `bra loop` のままだと、PAT7 から loop まで約 −138 バイトで届きません）。
 
 ```asm
 ; asm04_sw03.asm
@@ -995,44 +1003,44 @@ loop:   jsr      @SW_SCAN
 PAT0:   mov.b    #b'00000011,R0L
         mov.b    R0L,@LED8_DATA
         jsr      @LED8_ON
-        bra      loop            ; 再度 SW の状態をチェック
+        jmp      @loop           ; 再度 SW の状態をチェック
 
 PAT1:   mov.b    #b'00000110,R0L
         mov.b    R0L,@LED8_DATA
         jsr      @LED8_ON
-        bra      loop            ; 再度 SW の状態をチェック
+        jmp      @loop           ; 再度 SW の状態をチェック
 
 PAT2:   mov.b    #b'00001100,R0L
         mov.b    R0L,@LED8_DATA
         jsr      @LED8_ON
-        bra      loop            ; 再度 SW の状態をチェック
+        jmp      @loop           ; 再度 SW の状態をチェック
 
 PAT3:   mov.b    #b'00011000,R0L
         mov.b    R0L,@LED8_DATA
         jsr      @LED8_ON
-        bra      loop            ; 再度 SW の状態をチェック
+        jmp      @loop           ; 再度 SW の状態をチェック
 
 PAT4:   mov.b    #b'00110000,R0L
         mov.b    R0L,@LED8_DATA
         jsr      @LED8_ON
-        bra      loop            ; 再度 SW の状態をチェック
+        jmp      @loop           ; 再度 SW の状態をチェック
 
 PAT5:   mov.b    #b'01100000,R0L
         mov.b    R0L,@LED8_DATA
         jsr      @LED8_ON
-        bra      loop            ; 再度 SW の状態をチェック
+        jmp      @loop           ; 再度 SW の状態をチェック
 
 PAT6:   mov.b    #b'11000000,R0L
         mov.b    R0L,@LED8_DATA
         jsr      @LED8_ON
-        bra      loop            ; 再度 SW の状態をチェック
+        jmp      @loop           ; 再度 SW の状態をチェック
 
 PAT7:   mov.b    #b'00000000,R0L
         mov.b    R0L,@LED8_DATA
         jsr      @LED8_ON
-        bra      loop            ; 再度 SW の状態をチェック
+        jmp      @loop           ; 再度 SW の状態をチェック
 
-SW_SCAN: ; PDR50-55, PDR66-67 に接続された負論理接続 SW からの
+SW_SCAN:                         ; PDR50-55, PDR66-67 に接続された負論理接続 SW からの
                                  ; データを、SW8_DATA に正論理に変換して格納する。
         push.l   ER0             ; 本来、定型で全レジスタの値をスタックに退避させる。
         push.l   ER1
@@ -1115,9 +1123,26 @@ LED8_ON:
 ;           76543210
 ```
 
-### ask_asm04_sw03.asm（SW_SCAN が未完成）
+---
 
-同じファイルが [src/ask_asm04_sw03.asm](src/ask_asm04_sw03.asm) にあります。SW_SCAN のラベルの後が「★★★★ ここの部分を完成させてください ★★★★」になっていて、ほかは asm04_sw03 と同じです（PAT0〜PAT7 の戻りが `jmp @loop` になっている点だけ違います）。
+## 13-10. ask_asm04_sw03：SW_SCAN を完成させる
+
+ask_asm04_sw03 は、asm04_sw03 の **SW_SCAN の中身を空欄にした穴埋め用**のソースです。SW_SCAN のラベルの後が「★★★★ ここの部分を完成させてください ★★★★」になっていて、ほかは asm04_sw03 と同じです（PAT0〜PAT7 の戻りも、はじめから `jmp @loop` です）。
+
+### 導出：何を書けばよいか
+
+| 調べること | 見る場所 | 答え |
+|---|---|---|
+| PCR 設定 | ask の `_main`（PCR5 ＝ C0H、PCR6 ＝ 0001 0001） | 入力は P50〜P55 と P66・P67 |
+| 入力元 | 完成版 asm04_sw03 の SW_SCAN | **PDR5** と **PDR6** |
+| マスク | 同上 | PDR5 は **0011 1111**、PDR6 は **1100 0000** |
+| まとめ方 | 同上 | **OR** で 1 バイトにし、**NOT** で正論理（押した ＝ 1）に |
+| 保存先 | ask の `.equ` | **SW8_DATA**（FB81H） |
+| 出力（LED8_ON） | ask の LED8_ON | `mov.b R0L,@PDR1` と `mov.b R0L,@PDR7`（第12章と同じ） |
+
+### ask_asm04_sw03.asm（穴埋め前）
+
+同じファイルが [src/ask_asm04_sw03.asm](src/ask_asm04_sw03.asm) にあります。
 
 ```asm
 ; ask_asm04_sw03.asm
@@ -1229,7 +1254,7 @@ PAT7:   mov.b    #b'00000000,R0L
         jsr      @LED8_ON
         jmp      @loop           ; 再度 SW の状態をチェック
 
-SW_SCAN: ; PDR50-55, PDR66-67 に接続された負論理接続 SW からの
+SW_SCAN:                         ; PDR50-55, PDR66-67 に接続された負論理接続 SW からの
                                  ; データを、SW8_DATA に正論理に変換して格納する。
 
 ; ★★★★　ここの部分を完成させてください　★★★★
@@ -1290,6 +1315,10 @@ LED8_ON:
 ;           76543210
 ```
 
+### 解答
+
+SW_SCAN を完成させたファイルが [src/ask_asm04_sw03_answer.asm](src/ask_asm04_sw03_answer.asm) にあります（SW_SCAN 以外は ask_asm04_sw03 のまま）。シミュレータでは、asm04_sw03 と同じ動き（単独押下で 03・06・0C・18・30・60・C0・00、同時押しは変化なし）になりました。
+
 <details><summary>解答（SW_SCAN の完成形）</summary>
 
 完成版 asm04_sw03 の SW_SCAN と同じです。入力元は PDR5 と PDR6、マスクは 0011 1111 と 1100 0000、OR で結合して NOT で正論理にし、SW8_DATA へ保存します。
@@ -1340,7 +1369,7 @@ SW_SCAN:                         ; PDR50-55, PDR66-67 に接続された負論�
 
 ---
 
-## 13-10. asm04_sw04：同じ回路で点灯パターンを変更
+## 13-11. asm04_sw04：同じ回路で点灯パターンを変更
 
 asm04_sw04 は、asm04_sw03 と同じ回路・同じ SW_SCAN のまま、SW0〜SW7 で **8 種類の点灯パターン**を切り替えます。
 
@@ -1631,7 +1660,7 @@ PAT07:  mov.b    #b'11111111,R0L
         bra      PAT07
 exit07: jmp      @loop
 
-SW_SCAN: ; PDR50-55, PDR66-67 に接続された負論理接続 SW からの
+SW_SCAN:                         ; PDR50-55, PDR66-67 に接続された負論理接続 SW からの
                                  ; データを、SW8_DATA に正論理に変換して格納する。
         push.l   ER0             ; 本来、定型で全レジスタの値をスタックに退避させる。
         push.l   ER1
@@ -1820,7 +1849,14 @@ BEQ の飛び先は −128〜＋127 バイトの範囲に限られ、loop から
 ポート 6 には**プルアップ MOS（内蔵プルアップ）がない**ためです。抵抗がないと、離しているときの入力が浮いて値が決まりません。
 </details>
 
-**問10** 10 kΩ の LED 抵抗で、8 灯すべてを点灯したときの電流の合計（最大の見積り）を求めてください。
+**問10** asm04_sw02 の PAT7 の最後を配布ソースどおり `bra loop` にすると、アセンブルでエラーになります。なぜですか。どう直しますか。
+
+<details><summary>解答</summary>
+
+BRA の飛び先は −128〜＋127 バイトまでですが、PAT7 から loop までは約 142 バイト離れていて**届かない**ためです。番地を直接指定する **`jmp @loop`** に直します。
+</details>
+
+**問11** 10 kΩ の LED 抵抗で、8 灯すべてを点灯したときの電流の合計（最大の見積り）を求めてください。
 
 <details><summary>解答</summary>
 
