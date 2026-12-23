@@ -70,44 +70,44 @@ loop:   jsr      @SW_SCAN
 PAT0:   mov.b    #b'00000011,R0L
         mov.b    R0L,@LED8_DATA
         jsr      @LED8_ON
-        bra      loop            ; 再度 SW の状態をチェック
+        jmp      @loop           ; 再度 SW の状態をチェック
 
 PAT1:   mov.b    #b'00000110,R0L
         mov.b    R0L,@LED8_DATA
         jsr      @LED8_ON
-        bra      loop            ; 再度 SW の状態をチェック
+        jmp      @loop           ; 再度 SW の状態をチェック
 
 PAT2:   mov.b    #b'00001100,R0L
         mov.b    R0L,@LED8_DATA
         jsr      @LED8_ON
-        bra      loop            ; 再度 SW の状態をチェック
+        jmp      @loop           ; 再度 SW の状態をチェック
 
 PAT3:   mov.b    #b'00011000,R0L
         mov.b    R0L,@LED8_DATA
         jsr      @LED8_ON
-        bra      loop            ; 再度 SW の状態をチェック
+        jmp      @loop           ; 再度 SW の状態をチェック
 
 PAT4:   mov.b    #b'00110000,R0L
         mov.b    R0L,@LED8_DATA
         jsr      @LED8_ON
-        bra      loop            ; 再度 SW の状態をチェック
+        jmp      @loop           ; 再度 SW の状態をチェック
 
 PAT5:   mov.b    #b'01100000,R0L
         mov.b    R0L,@LED8_DATA
         jsr      @LED8_ON
-        bra      loop            ; 再度 SW の状態をチェック
+        jmp      @loop           ; 再度 SW の状態をチェック
 
 PAT6:   mov.b    #b'11000000,R0L
         mov.b    R0L,@LED8_DATA
         jsr      @LED8_ON
-        bra      loop            ; 再度 SW の状態をチェック
+        jmp      @loop           ; 再度 SW の状態をチェック
 
 PAT7:   mov.b    #b'00000000,R0L
         mov.b    R0L,@LED8_DATA
         jsr      @LED8_ON
-        bra      loop            ; 再度 SW の状態をチェック
+        jmp      @loop           ; 再度 SW の状態をチェック
 
-SW_SCAN: ; PDR50-55, PDR66-67 に接続された負論理接続 SW からの
+SW_SCAN:                         ; PDR50-55, PDR66-67 に接続された負論理接続 SW からの
                                  ; データを、SW8_DATA に正論理に変換して格納する。
         push.l   ER0             ; 本来、定型で全レジスタの値をスタックに退避させる。
         push.l   ER1

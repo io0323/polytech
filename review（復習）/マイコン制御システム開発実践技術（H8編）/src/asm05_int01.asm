@@ -30,7 +30,7 @@ IENR1     .equ   h'FFF4          ; 5bit 目がウェイクアップ割込要求�
 IEGR2     .equ   h'FFF3          ; WKP0-5 のエッジセレクト
 IWPR      .equ   h'FFF8          ; WKP0-5 のステータスフラグレジスタ
 
-_PowerON_Reset: ; ここが h'0400 番地
+_PowerON_Reset:                  ; ここが h'0400 番地
         mov.l    #h'FF80,sp      ; スタックポインタの設定
         ldc.b    #CCR_Init,ccr   ; CCR：コントロールコードレジスタの設定
         mov.b    #h'92,R0L       ; ウォッチドッグタイマを停止
@@ -69,7 +69,7 @@ loop:   mov.b    #h'00,R0L       ; オンボード LED2 個を 1 秒間隔で点
         jsr      @timer1s        ; 1s 時間待ち
         bra      loop
 
-timer1s: ; 1 秒タイマ
+timer1s:                         ; 1 秒タイマ
         push.l   ER0             ; 0.1 秒のタイマーサブルーチンを 10 回繰返す。
         mov.b    #d'10,R0L
 T1s:    jsr      @timer

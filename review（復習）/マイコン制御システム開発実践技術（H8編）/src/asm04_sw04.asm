@@ -218,7 +218,7 @@ PAT07:  mov.b    #b'11111111,R0L
         bra      PAT07
 exit07: jmp      @loop
 
-SW_SCAN: ; PDR50-55, PDR66-67 に接続された負論理接続 SW からの
+SW_SCAN:                         ; PDR50-55, PDR66-67 に接続された負論理接続 SW からの
                                  ; データを、SW8_DATA に正論理に変換して格納する。
         push.l   ER0             ; 本来、定型で全レジスタの値をスタックに退避させる。
         push.l   ER1
