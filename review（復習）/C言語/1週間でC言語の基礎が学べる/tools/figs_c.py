@@ -210,7 +210,82 @@ def c07_swap_ptr():
     s.save("c07_pointer_swap.svg")
 
 
-ALL = [c01_compile, c03_swap, c03_checker, c04_split, c05_copy, c06_argv, c06_malloc, c07_swap_ptr]
+def gate_and(s, x, y, w=90, h=60, label="AND"):
+    s.path(f"M {x} {y} L {x + w - h / 2} {y} A {h / 2} {h / 2} 0 0 1 {x + w - h / 2} {y + h} L {x} {y + h} Z",
+           color=GREEN, w=2, arrow=False, fill=LGREEN)
+    s.text(x + w / 2 - 8, y + h / 2, label, size=14, weight="bold", color=GREEN)
+    return (x, y + h * 0.3), (x, y + h * 0.7), (x + w, y + h / 2)
+
+
+def gate_or(s, x, y, w=95, h=64):
+    s.path(f"M {x} {y} Q {x + 25} {y + h / 2} {x} {y + h} Q {x + w * 0.6} {y + h} {x + w} {y + h / 2} "
+           f"Q {x + w * 0.6} {y} {x} {y} Z", color=BLUE, w=2, arrow=False, fill=LBLUE)
+    s.text(x + w / 2 + 4, y + h / 2, "OR", size=14, weight="bold", color=BLUE)
+    return (x + 14, y + h * 0.3), (x + 14, y + h * 0.7), (x + w, y + h / 2)
+
+
+def gate_not(s, x, y, w=60, h=40):
+    s.path(f"M {x} {y} L {x + w - 10} {y + h / 2} L {x} {y + h} Z", color=ORANGE, w=2, arrow=False, fill=LORANGE)
+    s.p.append(f'<circle cx="{x + w - 5}" cy="{y + h / 2}" r="5" fill="#fff" stroke="{ORANGE}" stroke-width="2"/>')
+    s.text(x + 20, y + h / 2, "NOT", size=11, weight="bold", color=ORANGE)
+    return (x, y + h / 2), (x + w, y + h / 2)
+
+
+def c01_half_adder():
+    s = SVG(960, 470, "半加算器（1 ビットの足し算を行う回路）")
+    s.text(480, 26, "半加算器：S ＝ A・B̄ ＋ Ā・B ＝ A ⊕ B（和）、C ＝ A・B（桁上がり）", size=16, weight="bold")
+    yA, yB = 88, 150
+    s.text(40, yA, "A", size=20, weight="bold"); s.text(40, yB, "B", size=20, weight="bold")
+    dot = lambda x, y: s.p.append(f'<circle cx="{x}" cy="{y}" r="5" fill="{INK}"/>')
+    # gates
+    a1i1, a1i2, a1o = gate_and(s, 380, 70)          # A・B̄
+    a2i1, a2i2, a2o = gate_and(s, 380, 210)         # Ā・B
+    a3i1, a3i2, a3o = gate_and(s, 380, 350)         # A・B
+    n1i, n1o = gate_not(s, 240, a1i2[1] - 20)       # NOT B
+    n2i, n2o = gate_not(s, 240, a2i1[1] - 20)       # NOT A
+    oi1, oi2, oo = gate_or(s, 620, 145)
+    # input rails
+    s.line(55, yA, 160, yA); s.line(55, yB, 140, yB)
+    # A: to AND1 in1, NOT A, AND3 in1
+    xa, xb = 160, 140
+    dot(xa, yA); s.line(xa, yA, xa, a3i1[1])
+    s.line(xa, yA, a1i1[0], yA, arrow=True)
+    s.line(xa, n2i[1], n2i[0], n2i[1], arrow=True); dot(xa, n2i[1])
+    s.line(xa, a3i1[1], a3i1[0], a3i1[1], arrow=True)
+    # B: to NOT B, AND2 in2, AND3 in2
+    dot(xb, yB); s.line(xb, n1i[1], xb, a3i2[1]); dot(xb, n1i[1])
+    s.line(xb, n1i[1], n1i[0], n1i[1], arrow=True)
+    s.line(xb, a2i2[1], a2i2[0], a2i2[1], arrow=True); dot(xb, a2i2[1])
+    s.line(xb, a3i2[1], a3i2[0], a3i2[1], arrow=True)
+    # NOT outputs
+    s.line(n1o[0], n1o[1], a1i2[0], a1i2[1], arrow=True)
+    s.line(n2o[0], n2o[1], a2i1[0], a2i1[1], arrow=True)
+    # to OR
+    s.path(f"M {a1o[0]} {a1o[1]} L 580 {a1o[1]} L 580 {oi1[1]} L {oi1[0]} {oi1[1]}", color=INK)
+    s.path(f"M {a2o[0]} {a2o[1]} L 580 {a2o[1]} L 580 {oi2[1]} L {oi2[0]} {oi2[1]}", color=INK)
+    s.line(oo[0], oo[1], oo[0] + 60, oo[1], arrow=True); s.text(oo[0] + 78, oo[1], "S", size=20, weight="bold")
+    s.line(a3o[0], a3o[1], a3o[0] + 60, a3o[1], arrow=True); s.text(a3o[0] + 78, a3o[1], "C", size=20, weight="bold")
+    # labels
+    s.text(a1o[0] + 40, a1o[1] - 14, "A・B̄", size=13, color=GREEN, weight="bold")
+    s.text(a2o[0] + 40, a2o[1] + 16, "Ā・B", size=13, color=GREEN, weight="bold")
+    s.text(n1o[0] + 10, n1o[1] + 18, "B̄", size=12, color=ORANGE)
+    s.text(n2o[0] + 10, n2o[1] - 16, "Ā", size=12, color=ORANGE)
+    # truth table
+    tx, ty = 780, 260
+    hdr = ["A", "B", "S", "C"]
+    rows = [("0", "0", "0", "0"), ("0", "1", "1", "0"), ("1", "0", "1", "0"), ("1", "1", "0", "1")]
+    for j, h in enumerate(hdr):
+        s.rect(tx + j * 40, ty, 40, 28, fill=LGRAY, rx=0, sw=1); s.text(tx + j * 40 + 20, ty + 14, h, size=14, weight="bold")
+    for i, r in enumerate(rows):
+        for j, v in enumerate(r):
+            s.rect(tx + j * 40, ty + 28 + i * 28, 40, 28, fill="#fff", rx=0, sw=1)
+            s.text(tx + j * 40 + 20, ty + 42 + i * 28, v, size=14, mono=True,
+                   color=RED if (j >= 2 and v == "1") else INK, weight="bold" if j >= 2 else "normal")
+    s.text(tx + 80, ty + 160, "1 ＋ 1 ＝ 10（2 進数）", size=13, color=RED)
+    s.save("c01_half_adder.svg")
+
+
+ALL = [c01_compile, c01_half_adder, c03_swap, c03_checker, c04_split, c05_copy, c06_argv, c06_malloc, c07_swap_ptr]
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     for f in ALL:
