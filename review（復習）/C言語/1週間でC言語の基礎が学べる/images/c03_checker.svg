@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 330" width="960" height="330" font-family="'Noto Sans CJK JP','Hiragino Sans','Yu Gothic',sans-serif">
+<title>(i + j) % 2 で □ と ■ を切り替える</title><rect width="960" height="330" fill="#fff"/>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker></defs>
+<text x="480" y="26" font-size="16" text-anchor="middle" fill="#1f2937" font-weight="bold" dominant-baseline="middle">外側 i（行）× 内側 j（列）の 2 重ループ。(i + j) が偶数なら □、奇数なら ■</text>
+<text x="123.0" y="58" font-size="12" text-anchor="middle" fill="#2563eb" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">j=0</text>
+<text x="169.0" y="58" font-size="12" text-anchor="middle" fill="#2563eb" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">j=1</text>
+<text x="215.0" y="58" font-size="12" text-anchor="middle" fill="#2563eb" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">j=2</text>
+<text x="261.0" y="58" font-size="12" text-anchor="middle" fill="#2563eb" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">j=3</text>
+<text x="307.0" y="58" font-size="12" text-anchor="middle" fill="#2563eb" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">j=4</text>
+<text x="353.0" y="58" font-size="12" text-anchor="middle" fill="#2563eb" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">j=5</text>
+<text x="399.0" y="58" font-size="12" text-anchor="middle" fill="#2563eb" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">j=6</text>
+<text x="445.0" y="58" font-size="12" text-anchor="middle" fill="#2563eb" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">j=7</text>
+<text x="86" y="93.0" font-size="12" text-anchor="end" fill="#ea580c" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">i=0</text>
+<rect x="100" y="70" width="46" height="46" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1"/>
+<text x="123.0" y="93.0" font-size="13" text-anchor="middle" fill="#6b7280" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">0</text>
+<rect x="146" y="70" width="46" height="46" rx="0" fill="#1f2937" stroke="#1f2937" stroke-width="1"/>
+<text x="169.0" y="93.0" font-size="13" text-anchor="middle" fill="#fff" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">1</text>
+<rect x="192" y="70" width="46" height="46" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1"/>
+<text x="215.0" y="93.0" font-size="13" text-anchor="middle" fill="#6b7280" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">2</text>
+<rect x="238" y="70" width="46" height="46" rx="0" fill="#1f2937" stroke="#1f2937" stroke-width="1"/>
+<text x="261.0" y="93.0" font-size="13" text-anchor="middle" fill="#fff" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">3</text>
+<rect x="284" y="70" width="46" height="46" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1"/>
+<text x="307.0" y="93.0" font-size="13" text-anchor="middle" fill="#6b7280" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">4</text>
+<rect x="330" y="70" width="46" height="46" rx="0" fill="#1f2937" stroke="#1f2937" stroke-width="1"/>
+<text x="353.0" y="93.0" font-size="13" text-anchor="middle" fill="#fff" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">5</text>
+<rect x="376" y="70" width="46" height="46" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1"/>
+<text x="399.0" y="93.0" font-size="13" text-anchor="middle" fill="#6b7280" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">6</text>
+<rect x="422" y="70" width="46" height="46" rx="0" fill="#1f2937" stroke="#1f2937" stroke-width="1"/>
+<text x="445.0" y="93.0" font-size="13" text-anchor="middle" fill="#fff" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">7</text>
+<text x="86" y="139.0" font-size="12" text-anchor="end" fill="#ea580c" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">i=1</text>
+<rect x="100" y="116" width="46" height="46" rx="0" fill="#1f2937" stroke="#1f2937" stroke-width="1"/>
+<text x="123.0" y="139.0" font-size="13" text-anchor="middle" fill="#fff" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">1</text>
+<rect x="146" y="116" width="46" height="46" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1"/>
+<text x="169.0" y="139.0" font-size="13" text-anchor="middle" fill="#6b7280" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">2</text>
+<rect x="192" y="116" width="46" height="46" rx="0" fill="#1f2937" stroke="#1f2937" stroke-width="1"/>
+<text x="215.0" y="139.0" font-size="13" text-anchor="middle" fill="#fff" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">3</text>
+<rect x="238" y="116" width="46" height="46" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1"/>
+<text x="261.0" y="139.0" font-size="13" text-anchor="middle" fill="#6b7280" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">4</text>
+<rect x="284" y="116" width="46" height="46" rx="0" fill="#1f2937" stroke="#1f2937" stroke-width="1"/>
+<text x="307.0" y="139.0" font-size="13" text-anchor="middle" fill="#fff" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">5</text>
+<rect x="330" y="116" width="46" height="46" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1"/>
+<text x="353.0" y="139.0" font-size="13" text-anchor="middle" fill="#6b7280" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">6</text>
+<rect x="376" y="116" width="46" height="46" rx="0" fill="#1f2937" stroke="#1f2937" stroke-width="1"/>
+<text x="399.0" y="139.0" font-size="13" text-anchor="middle" fill="#fff" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">7</text>
+<rect x="422" y="116" width="46" height="46" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1"/>
+<text x="445.0" y="139.0" font-size="13" text-anchor="middle" fill="#6b7280" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">8</text>
+<text x="86" y="185.0" font-size="12" text-anchor="end" fill="#ea580c" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">i=2</text>
+<rect x="100" y="162" width="46" height="46" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1"/>
+<text x="123.0" y="185.0" font-size="13" text-anchor="middle" fill="#6b7280" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">2</text>
+<rect x="146" y="162" width="46" height="46" rx="0" fill="#1f2937" stroke="#1f2937" stroke-width="1"/>
+<text x="169.0" y="185.0" font-size="13" text-anchor="middle" fill="#fff" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">3</text>
+<rect x="192" y="162" width="46" height="46" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1"/>
+<text x="215.0" y="185.0" font-size="13" text-anchor="middle" fill="#6b7280" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">4</text>
+<rect x="238" y="162" width="46" height="46" rx="0" fill="#1f2937" stroke="#1f2937" stroke-width="1"/>
+<text x="261.0" y="185.0" font-size="13" text-anchor="middle" fill="#fff" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">5</text>
+<rect x="284" y="162" width="46" height="46" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1"/>
+<text x="307.0" y="185.0" font-size="13" text-anchor="middle" fill="#6b7280" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">6</text>
+<rect x="330" y="162" width="46" height="46" rx="0" fill="#1f2937" stroke="#1f2937" stroke-width="1"/>
+<text x="353.0" y="185.0" font-size="13" text-anchor="middle" fill="#fff" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">7</text>
+<rect x="376" y="162" width="46" height="46" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1"/>
+<text x="399.0" y="185.0" font-size="13" text-anchor="middle" fill="#6b7280" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">8</text>
+<rect x="422" y="162" width="46" height="46" rx="0" fill="#1f2937" stroke="#1f2937" stroke-width="1"/>
+<text x="445.0" y="185.0" font-size="13" text-anchor="middle" fill="#fff" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">9</text>
+<text x="86" y="231.0" font-size="12" text-anchor="end" fill="#ea580c" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">i=3</text>
+<rect x="100" y="208" width="46" height="46" rx="0" fill="#1f2937" stroke="#1f2937" stroke-width="1"/>
+<text x="123.0" y="231.0" font-size="13" text-anchor="middle" fill="#fff" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">3</text>
+<rect x="146" y="208" width="46" height="46" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1"/>
+<text x="169.0" y="231.0" font-size="13" text-anchor="middle" fill="#6b7280" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">4</text>
+<rect x="192" y="208" width="46" height="46" rx="0" fill="#1f2937" stroke="#1f2937" stroke-width="1"/>
+<text x="215.0" y="231.0" font-size="13" text-anchor="middle" fill="#fff" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">5</text>
+<rect x="238" y="208" width="46" height="46" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1"/>
+<text x="261.0" y="231.0" font-size="13" text-anchor="middle" fill="#6b7280" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">6</text>
+<rect x="284" y="208" width="46" height="46" rx="0" fill="#1f2937" stroke="#1f2937" stroke-width="1"/>
+<text x="307.0" y="231.0" font-size="13" text-anchor="middle" fill="#fff" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">7</text>
+<rect x="330" y="208" width="46" height="46" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1"/>
+<text x="353.0" y="231.0" font-size="13" text-anchor="middle" fill="#6b7280" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">8</text>
+<rect x="376" y="208" width="46" height="46" rx="0" fill="#1f2937" stroke="#1f2937" stroke-width="1"/>
+<text x="399.0" y="231.0" font-size="13" text-anchor="middle" fill="#fff" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">9</text>
+<rect x="422" y="208" width="46" height="46" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1"/>
+<text x="445.0" y="231.0" font-size="13" text-anchor="middle" fill="#6b7280" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">10</text>
+<text x="86" y="277.0" font-size="12" text-anchor="end" fill="#ea580c" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">i=4</text>
+<rect x="100" y="254" width="46" height="46" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1"/>
+<text x="123.0" y="277.0" font-size="13" text-anchor="middle" fill="#6b7280" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">4</text>
+<rect x="146" y="254" width="46" height="46" rx="0" fill="#1f2937" stroke="#1f2937" stroke-width="1"/>
+<text x="169.0" y="277.0" font-size="13" text-anchor="middle" fill="#fff" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">5</text>
+<rect x="192" y="254" width="46" height="46" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1"/>
+<text x="215.0" y="277.0" font-size="13" text-anchor="middle" fill="#6b7280" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">6</text>
+<rect x="238" y="254" width="46" height="46" rx="0" fill="#1f2937" stroke="#1f2937" stroke-width="1"/>
+<text x="261.0" y="277.0" font-size="13" text-anchor="middle" fill="#fff" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">7</text>
+<rect x="284" y="254" width="46" height="46" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1"/>
+<text x="307.0" y="277.0" font-size="13" text-anchor="middle" fill="#6b7280" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">8</text>
+<rect x="330" y="254" width="46" height="46" rx="0" fill="#1f2937" stroke="#1f2937" stroke-width="1"/>
+<text x="353.0" y="277.0" font-size="13" text-anchor="middle" fill="#fff" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">9</text>
+<rect x="376" y="254" width="46" height="46" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1"/>
+<text x="399.0" y="277.0" font-size="13" text-anchor="middle" fill="#6b7280" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">10</text>
+<rect x="422" y="254" width="46" height="46" rx="0" fill="#1f2937" stroke="#1f2937" stroke-width="1"/>
+<text x="445.0" y="277.0" font-size="13" text-anchor="middle" fill="#fff" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">11</text>
+<text x="510" y="90" font-size="14" text-anchor="start" fill="#1f2937" font-weight="bold" dominant-baseline="middle">マスの数字</text>
+<text x="725" y="90" font-size="14" text-anchor="start" fill="#1f2937" font-weight="normal" dominant-baseline="middle">→ i + j の値</text>
+<text x="510" y="132" font-size="14" text-anchor="start" fill="#1f2937" font-weight="bold" dominant-baseline="middle">偶数（% 2 ＝ 0）</text>
+<text x="725" y="132" font-size="14" text-anchor="start" fill="#1f2937" font-weight="normal" dominant-baseline="middle">→ □ を表示</text>
+<text x="510" y="174" font-size="14" text-anchor="start" fill="#1f2937" font-weight="bold" dominant-baseline="middle">奇数（% 2 ＝ 1）</text>
+<text x="725" y="174" font-size="14" text-anchor="start" fill="#1f2937" font-weight="normal" dominant-baseline="middle">→ ■ を表示</text>
+<text x="510" y="216" font-size="14" text-anchor="start" fill="#1f2937" font-weight="bold" dominant-baseline="middle">内側の j ループが終わるたび</text>
+<text x="725" y="216" font-size="14" text-anchor="start" fill="#1f2937" font-weight="normal" dominant-baseline="middle">→ printf("\n") で改行</text>
+<text x="510" y="258" font-size="14" text-anchor="start" fill="#1f2937" font-weight="bold" dominant-baseline="middle">行の先頭の記号</text>
+<text x="725" y="258" font-size="14" text-anchor="start" fill="#1f2937" font-weight="normal" dominant-baseline="middle">→ i が偶数なら □、奇数なら ■</text>
+</svg>
