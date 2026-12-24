@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 330" width="960" height="330" font-family="'Noto Sans CJK JP','Hiragino Sans','Yu Gothic',sans-serif">
+<title>コマンドライン引数 argc と argv</title><rect width="960" height="330" fill="#fff"/>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker></defs>
+<text x="480" y="26" font-size="16" text-anchor="middle" fill="#1f2937" font-weight="bold" dominant-baseline="middle">./a.out 1 2 3 4 5 と実行したとき：argc ＝ 6、argv[0] はプログラム名</text>
+<text x="120" y="90" font-size="16" text-anchor="end" fill="#1f2937" font-weight="bold" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">argv</text>
+<rect x="140" y="70" width="100" height="40" rx="0" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+<text x="190" y="90" font-size="13" text-anchor="middle" fill="#1f2937" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">argv[0]</text>
+<line x1="190" y1="112" x2="190" y2="168" stroke="#6b7280" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="145" y="170" width="90" height="36" rx="6" fill="#fff" stroke="#6b7280" stroke-width="1.5"/>
+<text x="190" y="188" font-size="14" text-anchor="middle" fill="#1f2937" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">./a.out</text>
+<rect x="260" y="70" width="100" height="40" rx="0" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="310" y="90" font-size="13" text-anchor="middle" fill="#1f2937" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">argv[1]</text>
+<line x1="310" y1="112" x2="310" y2="168" stroke="#2563eb" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="265" y="170" width="90" height="36" rx="6" fill="#fff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="310" y="188" font-size="14" text-anchor="middle" fill="#1f2937" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">"1"</text>
+<text x="310" y="228" font-size="12" text-anchor="middle" fill="#16a34a" font-weight="normal" dominant-baseline="middle">atoi → 1</text>
+<rect x="380" y="70" width="100" height="40" rx="0" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="430" y="90" font-size="13" text-anchor="middle" fill="#1f2937" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">argv[2]</text>
+<line x1="430" y1="112" x2="430" y2="168" stroke="#2563eb" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="385" y="170" width="90" height="36" rx="6" fill="#fff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="430" y="188" font-size="14" text-anchor="middle" fill="#1f2937" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">"2"</text>
+<text x="430" y="228" font-size="12" text-anchor="middle" fill="#16a34a" font-weight="normal" dominant-baseline="middle">atoi → 2</text>
+<rect x="500" y="70" width="100" height="40" rx="0" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="550" y="90" font-size="13" text-anchor="middle" fill="#1f2937" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">argv[3]</text>
+<line x1="550" y1="112" x2="550" y2="168" stroke="#2563eb" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="505" y="170" width="90" height="36" rx="6" fill="#fff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="550" y="188" font-size="14" text-anchor="middle" fill="#1f2937" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">"3"</text>
+<text x="550" y="228" font-size="12" text-anchor="middle" fill="#16a34a" font-weight="normal" dominant-baseline="middle">atoi → 3</text>
+<rect x="620" y="70" width="100" height="40" rx="0" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="670" y="90" font-size="13" text-anchor="middle" fill="#1f2937" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">argv[4]</text>
+<line x1="670" y1="112" x2="670" y2="168" stroke="#2563eb" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="625" y="170" width="90" height="36" rx="6" fill="#fff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="670" y="188" font-size="14" text-anchor="middle" fill="#1f2937" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">"4"</text>
+<text x="670" y="228" font-size="12" text-anchor="middle" fill="#16a34a" font-weight="normal" dominant-baseline="middle">atoi → 4</text>
+<rect x="740" y="70" width="100" height="40" rx="0" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="790" y="90" font-size="13" text-anchor="middle" fill="#1f2937" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">argv[5]</text>
+<line x1="790" y1="112" x2="790" y2="168" stroke="#2563eb" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="745" y="170" width="90" height="36" rx="6" fill="#fff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="790" y="188" font-size="14" text-anchor="middle" fill="#1f2937" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">"5"</text>
+<text x="790" y="228" font-size="12" text-anchor="middle" fill="#16a34a" font-weight="normal" dominant-baseline="middle">atoi → 5</text>
+<text x="480" y="270" font-size="14" text-anchor="middle" fill="#1f2937" font-weight="normal" dominant-baseline="middle">argv[1]〜argv[argc − 1] は「文字列」。atoi で整数に変換してから足す</text>
+<text x="480" y="296" font-size="14" text-anchor="middle" fill="#dc2626" font-weight="normal" dominant-baseline="middle">for (i = 1; i &lt; argc; i++) と 1 から始めるのは、argv[0] がプログラム名だから</text>
+</svg>

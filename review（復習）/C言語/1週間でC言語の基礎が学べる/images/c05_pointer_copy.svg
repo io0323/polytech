@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" width="960" height="360" font-family="'Noto Sans CJK JP','Hiragino Sans','Yu Gothic',sans-serif">
+<title>ポインタで 1 文字ずつコピーする</title><rect width="960" height="360" fill="#fff"/>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker></defs>
+<text x="480" y="26" font-size="16" text-anchor="middle" fill="#1f2937" font-weight="bold" dominant-baseline="middle">cp1 が読む位置、cp2 が書く位置。1 文字コピーするたびに両方を ++ で 1 つ進める</text>
+<rect x="150" y="70" width="40" height="36" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1.2"/>
+<text x="170.0" y="88.0" font-size="14" text-anchor="middle" fill="#1f2937" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">A</text>
+<text x="170.0" y="119" font-size="11" text-anchor="middle" fill="#6b7280" font-weight="normal" dominant-baseline="middle">0</text>
+<rect x="190" y="70" width="40" height="36" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1.2"/>
+<text x="210.0" y="88.0" font-size="14" text-anchor="middle" fill="#1f2937" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">B</text>
+<text x="210.0" y="119" font-size="11" text-anchor="middle" fill="#6b7280" font-weight="normal" dominant-baseline="middle">1</text>
+<rect x="230" y="70" width="40" height="36" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1.2"/>
+<text x="250.0" y="88.0" font-size="14" text-anchor="middle" fill="#1f2937" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">C</text>
+<text x="250.0" y="119" font-size="11" text-anchor="middle" fill="#6b7280" font-weight="normal" dominant-baseline="middle">2</text>
+<rect x="270" y="70" width="40" height="36" rx="0" fill="#f3f4f6" stroke="#1f2937" stroke-width="1.2"/>
+<text x="290.0" y="88.0" font-size="14" text-anchor="middle" fill="#1f2937" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">\0</text>
+<text x="290.0" y="119" font-size="11" text-anchor="middle" fill="#6b7280" font-weight="normal" dominant-baseline="middle">3</text>
+<text x="138" y="88.0" font-size="15" text-anchor="end" fill="#1f2937" font-weight="bold" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">s1</text>
+<rect x="470" y="70" width="40" height="36" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1.2"/>
+<text x="490.0" y="88.0" font-size="14" text-anchor="middle" fill="#1f2937" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">D</text>
+<text x="490.0" y="119" font-size="11" text-anchor="middle" fill="#6b7280" font-weight="normal" dominant-baseline="middle">0</text>
+<rect x="510" y="70" width="40" height="36" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1.2"/>
+<text x="530.0" y="88.0" font-size="14" text-anchor="middle" fill="#1f2937" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">E</text>
+<text x="530.0" y="119" font-size="11" text-anchor="middle" fill="#6b7280" font-weight="normal" dominant-baseline="middle">1</text>
+<rect x="550" y="70" width="40" height="36" rx="0" fill="#fff" stroke="#1f2937" stroke-width="1.2"/>
+<text x="570.0" y="88.0" font-size="14" text-anchor="middle" fill="#1f2937" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">F</text>
+<text x="570.0" y="119" font-size="11" text-anchor="middle" fill="#6b7280" font-weight="normal" dominant-baseline="middle">2</text>
+<rect x="590" y="70" width="40" height="36" rx="0" fill="#f3f4f6" stroke="#1f2937" stroke-width="1.2"/>
+<text x="610.0" y="88.0" font-size="14" text-anchor="middle" fill="#1f2937" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">\0</text>
+<text x="610.0" y="119" font-size="11" text-anchor="middle" fill="#6b7280" font-weight="normal" dominant-baseline="middle">3</text>
+<text x="458" y="88.0" font-size="15" text-anchor="end" fill="#1f2937" font-weight="bold" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">s2</text>
+<rect x="150" y="230" width="40" height="36" rx="0" fill="#dbeafe" stroke="#1f2937" stroke-width="1.2"/>
+<text x="170.0" y="248.0" font-size="14" text-anchor="middle" fill="#1f2937" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">A</text>
+<text x="170.0" y="279" font-size="11" text-anchor="middle" fill="#6b7280" font-weight="normal" dominant-baseline="middle">0</text>
+<rect x="190" y="230" width="40" height="36" rx="0" fill="#dbeafe" stroke="#1f2937" stroke-width="1.2"/>
+<text x="210.0" y="248.0" font-size="14" text-anchor="middle" fill="#1f2937" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">B</text>
+<text x="210.0" y="279" font-size="11" text-anchor="middle" fill="#6b7280" font-weight="normal" dominant-baseline="middle">1</text>
+<rect x="230" y="230" width="40" height="36" rx="0" fill="#dbeafe" stroke="#1f2937" stroke-width="1.2"/>
+<text x="250.0" y="248.0" font-size="14" text-anchor="middle" fill="#1f2937" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">C</text>
+<text x="250.0" y="279" font-size="11" text-anchor="middle" fill="#6b7280" font-weight="normal" dominant-baseline="middle">2</text>
+<rect x="270" y="230" width="40" height="36" rx="0" fill="#dcfce7" stroke="#1f2937" stroke-width="1.2"/>
+<text x="290.0" y="248.0" font-size="14" text-anchor="middle" fill="#1f2937" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">D</text>
+<text x="290.0" y="279" font-size="11" text-anchor="middle" fill="#6b7280" font-weight="normal" dominant-baseline="middle">3</text>
+<rect x="310" y="230" width="40" height="36" rx="0" fill="#dcfce7" stroke="#1f2937" stroke-width="1.2"/>
+<text x="330.0" y="248.0" font-size="14" text-anchor="middle" fill="#1f2937" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">E</text>
+<text x="330.0" y="279" font-size="11" text-anchor="middle" fill="#6b7280" font-weight="normal" dominant-baseline="middle">4</text>
+<rect x="350" y="230" width="40" height="36" rx="0" fill="#dcfce7" stroke="#1f2937" stroke-width="1.2"/>
+<text x="370.0" y="248.0" font-size="14" text-anchor="middle" fill="#1f2937" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">F</text>
+<text x="370.0" y="279" font-size="11" text-anchor="middle" fill="#6b7280" font-weight="normal" dominant-baseline="middle">5</text>
+<rect x="390" y="230" width="40" height="36" rx="0" fill="#ffedd5" stroke="#1f2937" stroke-width="1.2"/>
+<text x="410.0" y="248.0" font-size="14" text-anchor="middle" fill="#1f2937" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">\0</text>
+<text x="410.0" y="279" font-size="11" text-anchor="middle" fill="#6b7280" font-weight="normal" dominant-baseline="middle">6</text>
+<text x="138" y="248.0" font-size="15" text-anchor="end" fill="#1f2937" font-weight="bold" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">s</text>
+<path d="M 170 108 C 170 160, 170 180, 170 228" stroke="#2563eb" stroke-width="1.5" fill="none" marker-end="url(#ar)"/>
+<path d="M 490 108 C 450 170, 310 180, 290 228" stroke="#16a34a" stroke-width="1.5" fill="none" marker-end="url(#ar)"/>
+<text x="620" y="160" font-size="13" text-anchor="start" fill="#2563eb" font-weight="normal" dominant-baseline="middle">① cp1 = s1; cp2 = s;  → A・B・C をコピー</text>
+<text x="620" y="184" font-size="13" text-anchor="start" fill="#16a34a" font-weight="normal" dominant-baseline="middle">② cp1 = s2;（cp2 はそのまま）→ D・E・F を続けて</text>
+<text x="620" y="208" font-size="13" text-anchor="start" fill="#ea580c" font-weight="normal" dominant-baseline="middle">③ 最後に *cp2 = '\0';</text>
+<text x="480" y="320" font-size="14" text-anchor="middle" fill="#dc2626" font-weight="normal" dominant-baseline="middle">while (*cp1 != '\0') の条件で止まるので、'\0' 自体はコピーされない → ③ で自分で付ける</text>
+</svg>

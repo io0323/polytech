@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 380" width="960" height="380" font-family="'Noto Sans CJK JP','Hiragino Sans','Yu Gothic',sans-serif">
+<title>ファイル分割：triangle.h・triangle.c・main.c</title><rect width="960" height="380" fill="#fff"/>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker></defs>
+<text x="480" y="26" font-size="15" text-anchor="middle" fill="#1f2937" font-weight="bold" dominant-baseline="middle">宣言はヘッダファイル、定義は .c ファイル。使う側は #include "triangle.h" で宣言だけを取り込む</text>
+<rect x="360" y="60" width="240" height="110" rx="6" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+<text x="480" y="82" font-size="14" text-anchor="middle" fill="#1f2937" font-weight="bold" dominant-baseline="middle">triangle.h（宣言だけ）</text>
+<text x="380" y="106" font-size="12" text-anchor="start" fill="#1f2937" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">#ifndef _TRIANGLE_H_</text>
+<text x="380" y="122" font-size="12" text-anchor="start" fill="#1f2937" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">#define _TRIANGLE_H_</text>
+<text x="380" y="138" font-size="12" text-anchor="start" fill="#1f2937" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">void showStars(int);</text>
+<text x="380" y="154" font-size="12" text-anchor="start" fill="#1f2937" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">void showTriangle(int);</text>
+<rect x="60" y="220" width="300" height="110" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="210" y="242" font-size="14" text-anchor="middle" fill="#1f2937" font-weight="bold" dominant-baseline="middle">triangle.c（定義）</text>
+<text x="80" y="268" font-size="12" text-anchor="start" fill="#1f2937" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">#include "triangle.h"</text>
+<text x="80" y="288" font-size="12" text-anchor="start" fill="#1f2937" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">void showStars(int n) {…}</text>
+<text x="80" y="308" font-size="12" text-anchor="start" fill="#1f2937" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">void showTriangle(int n) {…}</text>
+<rect x="600" y="220" width="300" height="110" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="750" y="242" font-size="14" text-anchor="middle" fill="#1f2937" font-weight="bold" dominant-baseline="middle">main.c（呼び出す側）</text>
+<text x="620" y="268" font-size="12" text-anchor="start" fill="#1f2937" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">#include "triangle.h"</text>
+<text x="620" y="288" font-size="12" text-anchor="start" fill="#1f2937" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">int main(…) {</text>
+<text x="620" y="308" font-size="12" text-anchor="start" fill="#1f2937" font-weight="normal" dominant-baseline="middle" font-family="'DejaVu Sans Mono','Consolas',monospace">    showTriangle(num); }</text>
+<path d="M 400 172 L 250 218" stroke="#ea580c" stroke-width="1.5" fill="none" marker-end="url(#ar)"/>
+<path d="M 560 172 L 710 218" stroke="#ea580c" stroke-width="1.5" fill="none" marker-end="url(#ar)"/>
+<text x="480" y="205" font-size="13" text-anchor="middle" fill="#ea580c" font-weight="normal" dominant-baseline="middle">#include で取り込む</text>
+<text x="480" y="355" font-size="14" text-anchor="middle" fill="#1f2937" font-weight="normal" dominant-baseline="middle">ビルド：gcc main.c triangle.c（2 つの .c を一緒にコンパイルしてリンク）</text>
+</svg>
