@@ -1,10 +1,10 @@
 # make ex         メンバーのソース（exercise）を全部採点
 # make ex ID=B    メンバーのソースの B 担当だけ採点
-# make one ID=B4  1 つの関数だけ採点（ほかの関数は完成版を使う）
-# make            完成版（src）を確認
-# make hew                 完成版を HEW 用に変換して hew/ に作る（Shift_JIS）
+# make one ID=B4  1 つの関数だけ採点（ほかの関数はプロトタイプを使う）
+# make            プロトタイプ（src）を確認
+# make hew                 プロトタイプを HEW 用に変換して hew/ に作る（Shift_JIS）
 # make hew FROM=exercise   メンバーのソースを HEW 用に変換する
-# make kit        答えの入っていない配布用 member_kit.zip を作る
+# make kit        中身を抜いた配布用 member_kit.zip を作る
 CC     = gcc
 CFLAGS = -std=c90 -pedantic -Wall -Wextra -DPC_TEST -Iinclude
 MODS   = pin output button song player app lamp
