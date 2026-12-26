@@ -6,6 +6,8 @@
 
 - [WBS](docs/05_wbs.md)：日程と担当。4 章から、自分の担当ページを開ける
 
+**表：担当割り当て表**
+
 | 担当 | 書くファイル | 担当ページ | 印刷用 |
 |---|---|---|---|
 | A 光と車輪 | `output.c` | [開く](docs/roles/a_output.md) | [PDF](docs/print/a_output.pdf) |
