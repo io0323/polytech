@@ -18,7 +18,7 @@ H8/36064 の走行体が、ボタンで選んだモールス信号に合わせ�
 1. [要件定義書](docs/01_requirements.md)
 2. [基本設計書](docs/02_basic_design.md)
 3. [関数の割り振り表](docs/03_function_assignment.md)：誰がどれを作るか
-4. [関数カード](docs/04_function_cards.md)：何のために、何を書くか
+4. [詳細設計書](docs/04_detailed_design.md)：関数ごとの入力・出力・手順、状態の動き
 5. [回路設計書](docs/05_circuit_design.md)：何 V・何 A だから何 kΩ か
 6. [発表資料](docs/06_presentation.md)：Markdown のまま読める。Marp を使うとスライドとして表示できる
 

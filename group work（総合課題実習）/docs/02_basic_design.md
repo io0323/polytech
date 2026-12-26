@@ -294,7 +294,7 @@ F 担当は新しい変数を作らない。B の `sw_old`、E の `app_state` �
 担当者が作るのは全部で 72 個。ソースは、完成版（`src/`）と、中身を抜いた配布用（`exercise/`）の 2 種類を用意する。このほか、組み立て役の `sw_check`（`button.c`）と `app_tick`（`app.c`）も完成済みで渡す。
 
 - 誰がどれを作るか：[関数の割り振り表](03_function_assignment.md)
-- 何を書くか：[関数カード](04_function_cards.md)
+- 何を書くか：[詳細設計書](04_detailed_design.md)
 
 ---
 

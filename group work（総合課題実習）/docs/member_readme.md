@@ -5,7 +5,7 @@
 ## 読む順番
 
 1. [関数の割り振り表](docs/03_function_assignment.md)：自分の担当と、作る手順
-2. [関数カード](docs/04_function_cards.md)：何のために、何を書くか
+2. [詳細設計書](docs/04_detailed_design.md)：何のために、何を書くか
 
 ## 書く場所
 
