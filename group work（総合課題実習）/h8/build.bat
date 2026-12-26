@@ -2,10 +2,12 @@
 rem Build for H8/36064 with H8 gcc
 rem   build.bat            -> src
 rem   build.bat exercise   -> exercise
-rem Change CROSS if the gcc name is different.
+rem Change CROSS if the gcc name is different (example: h8300-hms-).
 setlocal
-cd /d %~dp0
-set CROSS=h8300-elf-
+cd /d "%~dp0"
+if "%CROSS%"=="" set CROSS=h8300-elf-
+%CROSS%gcc --version >nul 2>nul
+if errorlevel 1 goto nogcc
 set LIBS=-lgcc
 if "%CROSS%"=="h8300-hms-" set LIBS=
 set FROM=%1
@@ -17,6 +19,9 @@ if errorlevel 1 goto failed
 %CROSS%objcopy -O srec %OUT%.elf %OUT%.mot
 %CROSS%objcopy -O binary %OUT%.elf %OUT%.bin
 echo OK: %OUT%.mot %OUT%.bin
+goto end
+:nogcc
+echo NG: %CROSS%gcc was not found. Add its folder to PATH, or change CROSS.
 goto end
 :failed
 echo NG: build failed

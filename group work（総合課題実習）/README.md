@@ -26,6 +26,8 @@ H8/36064 の走行体が、ボタンで選んだモールス信号に合わせ�
 5. [WBS](docs/05_wbs.md)：担当ごとのページと、印刷用 PDF はここから開ける
 6. [発表資料](docs/06_presentation.md)
 
+開発環境は Windows。PC でのテストは Visual Studio 2022、実機用のビルドは H8 用の gcc で行う。
+
 ## ソースは 2 種類
 
 **表：フォルダ構成表**
@@ -44,19 +46,15 @@ H8/36064 の走行体が、ボタンで選んだモールス信号に合わせ�
 | `include/` | 定数・関数の一覧。両方で共通。勝手に変えない |
 | `test/` | 採点プログラム |
 | `vs2022/` | Visual Studio 2022 用。`exercise.sln` はメンバー用、`prototype.sln` はまとめ役用 |
-| `h8/` | 実機用のビルド（H8 用の gcc） |
+| `h8/` | 実機用のビルド（H8 用の gcc、`build.bat`） |
 | `docs/roles/`・`docs/print/` | 担当ごとのページと、その印刷用 PDF |
-| `tools/` | 1 関数ずつの採点、配布用の作成 |
+| `tools/` | 1 関数ずつの採点（`one.bat`）、配布用の作成（`kit.bat`） |
 
 変数の型は `short` に統一し、環境で大きさが変わる `int` は使わない（基本設計書 4 章）。
 
 ## メンバーに渡す
 
-```sh
-make kit
-```
-
-中身を抜いた `member_kit.zip` ができるので、これを渡す。`exercise/` に実装が書き込まれていると、エラーになって作られない。
+`tools/kit.bat` をダブルクリックする。中身を抜いた `member_kit.zip` ができるので、これを渡す。`exercise/` に実装が書き込まれていると、エラーになって作られない。
 
 ## PC で採点する（Visual Studio 2022）
 
@@ -70,27 +68,24 @@ make kit
 
 ### 1 つの関数だけを確かめる（まとめ役）
 
-`make` と gcc が使える Mac・Linux では、ほかの関数にプロトタイプを使って、1 つの関数だけの合否が分かる。
+`tools/one.bat` をダブルクリックし、番号（例：`B4`）を入力する。ほかの関数にはプロトタイプを使うので、全員分がそろう前でも、その関数だけの合否が分かる。
 
-```sh
-make one ID=B4   # 1 つの関数だけ
-make ex ID=B     # exercise の B 担当だけ
-make ex          # exercise の全部
-make             # プロトタイプの確認
-```
+- メンバーから受け取ったファイルを `exercise/` に入れてから実行する。
+- コンパイルには Visual Studio 2022 を自動で探して使う。
+- 担当ごと、または全員分の採点は、`exercise.sln` で行う。
 
 ## 実機用にビルドする（H8 用の gcc）
 
-PC 用の gcc や Visual Studio 2022 では、H8 で動くファイルは作れない。**H8 用の gcc**（名前の例：`h8300-elf-gcc`）を使う。
+Visual Studio 2022 では、H8 で動くファイルは作れない。Windows に **H8 用の gcc**（名前の例：`h8300-elf-gcc`）を入れ、そのフォルダを `PATH` に加えて使う。
 
-```sh
-cd h8
-make                       # プロトタイプ
-make FROM=exercise         # メンバーのソース
-make CROSS=h8300-hms-      # gcc の名前が違うとき
-```
+**表：コマンド一覧表**
 
-`make` がない Windows では `build.bat`（メンバーのソースは `build.bat exercise`）を使う。gcc の名前が違うときは、中の `CROSS` を直す。
+| 作るもの | コマンドプロンプトでの使い方 |
+|---|---|
+| プロトタイプ | `h8\build.bat`（ダブルクリックでもよい） |
+| メンバーのソース | `h8\build.bat exercise` |
+
+gcc の名前が違うとき（例：`h8300-hms-gcc`）は、`build.bat` の中の `CROSS` を直す。
 
 **表：ファイル一覧表**
 
