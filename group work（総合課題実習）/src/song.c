@@ -1,0 +1,166 @@
+/* song.c : C 担当「曲」
+ * モールス信号の並びと、点や線の長さを用意する */
+#include "functions.h"
+
+/* [C1] Lv1  SOS の並びを書く
+ *   目的   : 信号 1 の中身。短点 3、長点 3、短点 3
+ *   ないと : SW0 を押しても走らない
+ *   例     : ... --- ... → 部品は 17 個
+ */
+static const int SOS_DATA[] = {
+    /* [C1] ここから */
+    DOT, GAP, DOT, GAP, DOT,
+    CHAR_GAP,
+    DASH, GAP, DASH, GAP, DASH,
+    CHAR_GAP,
+    DOT, GAP, DOT, GAP, DOT
+    /* [C1] ここまで */
+};
+
+/* [C2] Lv1  OK の並びを書く
+ *   目的   : 信号 2 の中身。O は長・長・長、K は長・短・長
+ *   ないと : SW1 を押しても走らない
+ *   例     : --- -.- → 部品は 11 個
+ */
+static const int OK_DATA[] = {
+    /* [C2] ここから */
+    DASH, GAP, DASH, GAP, DASH,
+    CHAR_GAP,
+    DASH, GAP, DOT, GAP, DASH
+    /* [C2] ここまで */
+};
+
+/* [C3] Lv1  SOS と OK をつなげて書く
+ *   目的   : 信号 1 ＋ 2 の中身。1 本につなげるので、特別な処理がいらない
+ *   ないと : SW2 を押しても走らない
+ *   例     : SOS、信号の間、OK → 部品は 29 個
+ */
+static const int BOTH_DATA[] = {
+    /* [C3] ここから */
+    DOT, GAP, DOT, GAP, DOT,
+    CHAR_GAP,
+    DASH, GAP, DASH, GAP, DASH,
+    CHAR_GAP,
+    DOT, GAP, DOT, GAP, DOT,
+    SONG_GAP,
+    DASH, GAP, DASH, GAP, DASH,
+    CHAR_GAP,
+    DASH, GAP, DOT, GAP, DASH
+    /* [C3] ここまで */
+};
+
+/* 完成済み（変更しない）：並べた部品の数を自動で数える */
+#define SOS_LENGTH  ((int)(sizeof(SOS_DATA) / sizeof(SOS_DATA[0])))
+#define OK_LENGTH   ((int)(sizeof(OK_DATA) / sizeof(OK_DATA[0])))
+#define BOTH_LENGTH ((int)(sizeof(BOTH_DATA) / sizeof(BOTH_DATA[0])))
+
+/* [C4] Lv3  曲の部品の数を返す
+ *   目的   : どこまで進んだら曲が終わりかを知るため
+ *   ないと : 曲が終わらない
+ *   例     : SONG_SOS → 17、SONG_NONE → 0
+ */
+int song_length(int song)
+{
+    /* [C4] ここから */
+    if (song == SONG_SOS) {
+        return SOS_LENGTH;
+    }
+    if (song == SONG_OK) {
+        return OK_LENGTH;
+    }
+    if (song == SONG_BOTH) {
+        return BOTH_LENGTH;
+    }
+    return 0;
+    /* [C4] ここまで */
+}
+
+/* [C5] Lv3  曲の n 番目の部品を返す
+ *   目的   : 再生する人が「次は何？」と聞けるようにする
+ *   ないと : 次に何を出すか分からない
+ *   例     : song_part(SONG_SOS, 0) → DOT
+ */
+int song_part(int song, int n)
+{
+    /* [C5] ここから */
+    if (song == SONG_SOS) {
+        return SOS_DATA[n];
+    }
+    if (song == SONG_OK) {
+        return OK_DATA[n];
+    }
+    if (song == SONG_BOTH) {
+        return BOTH_DATA[n];
+    }
+    return GAP;
+    /* [C5] ここまで */
+}
+
+/* [C6] Lv3  部品の長さを返す
+ *   目的   : モールス信号の決まり。長点は短点の 3 倍の長さ
+ *   ないと : 点と線の区別がつかない
+ *   例     : DOT → 1、DASH → 3、SONG_GAP → 7
+ */
+int part_units(int part)
+{
+    /* [C6] ここから */
+    if (part == DASH) {
+        return 3;
+    }
+    if (part == CHAR_GAP) {
+        return 3;
+    }
+    if (part == SONG_GAP) {
+        return 7;
+    }
+    return 1;
+    /* [C6] ここまで */
+}
+
+/* [C7] Lv1  部品の長さを時間に直す
+ *   目的   : プログラムは 0.01 秒ごとに動く。「何回分か」に直して使う
+ *   ないと : 一瞬で曲が終わる
+ *   例     : DOT → 20 回（0.2 秒）、DASH → 60 回（0.6 秒）
+ */
+int part_ticks(int part)
+{
+    /* [C7] ここから */
+    return part_units(part) * UNIT_TICKS;
+    /* [C7] ここまで */
+}
+
+/* [C8] Lv3  光る部品か調べる
+ *   目的   : 短点と長点は「走って光る」、ほかは「止まって消える」
+ *   ないと : 休みの間も走り続ける
+ *   例     : DOT → 1、DASH → 1、GAP → 0
+ */
+int part_is_light(int part)
+{
+    /* [C8] ここから */
+    if (part == DOT) {
+        return 1;
+    }
+    if (part == DASH) {
+        return 1;
+    }
+    return 0;
+    /* [C8] ここまで */
+}
+
+/* [C9] Lv4  曲全体の長さを足し算する
+ *   目的   : C1〜C3 の並べ間違いを見つける点検用。走行には使わない
+ *   ないと : 並べ間違いに、走らせるまで気付かない
+ *   例     : SONG_SOS → 27、SONG_OK → 23、SONG_BOTH → 57
+ */
+int song_total_units(int song)
+{
+    int n;
+    int total = 0;
+
+    /* [C9] ここから */
+    for (n = 0; n < song_length(song); n++) {
+        total = total + part_units(song_part(song, n));
+    }
+    return total;
+    /* [C9] ここまで */
+}

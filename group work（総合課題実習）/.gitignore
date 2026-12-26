@@ -1,0 +1,11 @@
+test_src
+test_ex
+*.exe
+*.o
+*.obj
+*.abs
+*.mot
+Debug/
+Release/
+build_one/
+hew/
