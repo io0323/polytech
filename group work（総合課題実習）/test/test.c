@@ -7,7 +7,7 @@
 #include "functions.h"
 #include "reg.h"
 
-volatile unsigned char PDR3, PDR5, PDR6, PCR3, PCR5, PCR6, PMR5, TCSRWD;
+volatile unsigned char PDR1, PDR3, PDR5, PDR6, PDR7, PCR1, PCR3, PCR5, PCR6, PCR7, PMR5, TCSRWD;
 
 static const char *want_id = "";
 static char cur[8], msg[4000];
@@ -32,6 +32,11 @@ static void end(const char *name)
 }
 
 static int P(int port, int bit) { return ((port == 3 ? PDR3 : PDR6) >> bit) & 1; }
+static int lamp(int no) { return ((PDR1 >> (4 + no)) & 1) == 0; }   /* SW の LED。1 = 点灯 */
+static int dot(void) { return ((PDR1 >> 1) & 1) == 0; }
+static int dash(void) { return (PDR7 & 1) == 0; }
+static void lamps_dark(void) { PDR1 = 0xFF; PDR7 = 0xFF; }
+static void lamps_lit(void) { PDR1 = 0; PDR7 = 0; }
 static int power(void) { return P(6, 1) + P(6, 2); }        /* 0 = 停止、2 = 両輪 */
 static int orange(void) { return P(6, 0) == 0; }
 static int green(void) { return P(6, 4) == 0; }
@@ -56,7 +61,7 @@ static void test_a(void)
     eq("P30", 0, P(3, 0)); eq("P31", 0, P(3, 1)); eq("P32", 0, P(3, 2)); eq("P33", 0, P(3, 3)); end("motor_set_free");
     begin("A10"); PDR3 = 0; PDR6 = 0; motor_forward(); eq("向き P33〜P30", FWD, PDR3 & 15); eq("力が入っているモータの数", 2, power()); end("motor_forward");
     begin("A11"); PDR3 = 0xFF; PDR6 = 0xFF; motor_stop(); eq("向き P33〜P30", 0, PDR3 & 15); eq("力が入っているモータの数", 0, power()); end("motor_stop");
-    begin("A12"); PDR3 = 0x0F; PDR6 = 0x06; show_stop(); LOOK(0, 0, 0); end("show_stop");
+    begin("A12"); PDR3 = 0x0F; PDR6 = 0x06; lamps_lit(); show_stop(); LOOK(0, 0, 0); eq("短点の LED", 0, dot()); eq("長点の LED", 0, dash()); end("show_stop");
     begin("A13"); PDR3 = 0x0F; PDR6 = 0x16; show_wait(); LOOK(0, 1, 0); end("show_wait");
     begin("A14"); PDR3 = 0; PDR6 = 0x01; show_run(); LOOK(1, 0, 2); eq("向き P33〜P30", FWD, PDR3 & 15); end("show_run");
 }
@@ -140,7 +145,7 @@ static void test_d(void)
     begin("D8"); set_play(0, 3, 5, 0); play_next_if_done(); eq("残り 5 のときの play_pos", 3, play_pos); play_left = 0; play_next_if_done(); eq("残り 0 のときの play_pos", 4, play_pos); end("play_next_if_done");
     begin("D9"); set_play(SONG_OK, 10, 0, 0); eq("10 番目", 0, play_is_end()); play_pos = 11; eq("11 番目", 1, play_is_end()); end("play_is_end");
     begin("D10"); play_time = MAX_PLAY_TICKS - 1; eq("1499", 0, play_is_too_long()); play_time = MAX_PLAY_TICKS; eq("1500", 1, play_is_too_long()); end("play_is_too_long");
-    begin("D11"); hw_init(); set_play(SONG_SOS, 0, 0, 0); play_show(); LOOK(1, 0, 2); play_pos = 1; play_show(); LOOK(0, 0, 0); end("play_show");
+    begin("D11"); hw_init(); set_play(SONG_SOS, 0, 0, 0); play_show(); LOOK(1, 0, 2); eq("短点の LED", 1, dot()); play_pos = 1; play_show(); LOOK(0, 0, 0); eq("短点の LED", 0, dot()); end("play_show");
     begin("D12"); hw_init(); set_play(SONG_SOS, 0, 0, 0); play_tick(); LOOK(1, 0, 2); eq("play_left", UNIT_TICKS - 1, play_left);
     for (i = 1; i < UNIT_TICKS; i++) play_tick();
     eq("20 回後の play_pos", 1, play_pos); eq("play_time", UNIT_TICKS, play_time);
@@ -169,6 +174,27 @@ static void test_e(void)
     begin("E12"); hw_init(); set_app(STATE_PLAY, 0, SONG_SOS); set_play(SONG_SOS, 0, 0, 0); do_play(SW_NONE); LOOK(1, 0, 2); eq("再生を続ける", STATE_PLAY, app_state);
     do_play(SW_STOP); LOOK(0, 0, 0); eq("停止ボタン", STATE_WAIT, app_state); end("do_play");
     begin("E13"); wait_tick(); if (want_id[0] == '\0' || want_id[0] == 'E') printf("--  E13  wait_tick（実機で時間を測る）\n");
+}
+
+static void test_f(void)
+{
+    int i;
+    begin("F1"); lamps_dark(); dot_lamp_on(); eq("短点の LED", 1, dot()); eq("長点の LED は変えない", 0, dash()); end("dot_lamp_on");
+    begin("F2"); lamps_lit(); dot_lamp_off(); eq("短点の LED", 0, dot()); eq("長点の LED は変えない", 1, dash()); end("dot_lamp_off");
+    begin("F3"); lamps_dark(); dash_lamp_on(); eq("長点の LED", 1, dash()); eq("短点の LED は変えない", 0, dot()); end("dash_lamp_on");
+    begin("F4"); lamps_lit(); dash_lamp_off(); eq("長点の LED", 0, dash()); eq("短点の LED は変えない", 1, dot()); end("dash_lamp_off");
+    begin("F5"); lamps_lit(); morse_lamps_off(); eq("短点の LED", 0, dot()); eq("長点の LED", 0, dash()); end("morse_lamps_off");
+    begin("F6"); for (i = 0; i < 4; i++) { lamps_dark(); sw_lamp_on(i); eq("LED4〜7", 0xFF - (16 << i), PDR1); } end("sw_lamp_on");
+    begin("F7"); for (i = 0; i < 4; i++) { lamps_lit(); sw_lamp_off(i); eq("LED4〜7", 16 << i, PDR1); } end("sw_lamp_off");
+    begin("F8"); sw_old[2] = 1; eq("押している", 1, is_sw_down(2)); sw_old[2] = 0; eq("離している", 0, is_sw_down(2)); end("is_sw_down");
+    begin("F9"); set_app(STATE_PLAY, 0, SONG_OK); eq("OK の再生中の SW1", 1, is_song_chosen(1)); eq("OK の再生中の SW0", 0, is_song_chosen(0)); eq("OK の再生中の SW3", 0, is_song_chosen(3));
+    app_state = STATE_READY; eq("準備中の SW1", 1, is_song_chosen(1)); app_state = STATE_WAIT; eq("待機中の SW1", 0, is_song_chosen(1)); end("is_song_chosen");
+    for (i = 0; i < 4; i++) sw_old[i] = 0;
+    begin("F10"); set_app(STATE_PLAY, 0, SONG_SOS); eq("選ばれている", 1, sw_lamp_must_on(0)); eq("どちらでもない", 0, sw_lamp_must_on(3)); sw_old[3] = 1; eq("押している", 1, sw_lamp_must_on(3)); end("sw_lamp_must_on");
+    begin("F11"); lamps_dark(); sw_lamp_show(0); eq("選ばれている", 1, lamp(0)); lamps_lit(); sw_lamp_show(2); eq("どちらでもない", 0, lamp(2)); end("sw_lamp_show");
+    begin("F12"); lamps_dark(); PDR1 = 0xDF; sw_lamps_show(); eq("SW0", 1, lamp(0)); eq("SW1", 0, lamp(1)); eq("SW2", 0, lamp(2)); eq("SW3", 1, lamp(3)); end("sw_lamps_show");
+    begin("F13"); lamps_dark(); morse_lamps_show(DOT); eq("DOT で短点", 1, dot()); eq("DOT で長点", 0, dash()); morse_lamps_show(DASH); eq("DASH で短点", 0, dot()); eq("DASH で長点", 1, dash());
+    morse_lamps_show(GAP); eq("GAP で短点", 0, dot()); eq("GAP で長点", 0, dash()); end("morse_lamps_show");
 }
 
 /* ---- Z：全員の関数をつないだ全体の動き ---- */
@@ -201,12 +227,22 @@ static void test_z(void)
     } eq("止まらなかった回数", 0, bad); end("SW3 で 0.05 秒以内に停止");
     begin("Z6"); boot(); push(0); to_play(); push(1); eq("状態", STATE_PLAY, app_state); eq("曲", SONG_SOS, play_song); end("再生中の SW0〜SW2 は無視");
     begin("Z7"); PDR5 = 0xF0; hw_init(); app_init(); n = 0; for (i = 0; i < 1000; i++) { app_tick(); n += power(); } eq("動いた回数", 0, n); eq("状態", STATE_WAIT, app_state); end("押したまま電源を入れても走らない");
+    begin("Z8"); boot(); push(2); to_play(); n = k = bad = 0;
+    for (i = 0; i < 2000 && app_state == STATE_PLAY; i++) {
+        app_tick(); n += dot(); k += dash(); if (dot() + dash() != orange()) bad++;
+        if (app_state == STATE_PLAY && lamp(0) * 1 + lamp(1) * 2 + lamp(2) * 4 + lamp(3) * 8 != 4) bad++;
+    }
+    eq("短点が光った長さ", 7 * UNIT_TICKS, n); eq("長点が光った長さ", 8 * 3 * UNIT_TICKS, k); eq("橙や SW の LED と合わなかった回数", 0, bad);
+    ticks(1); eq("終わったら SW2 の LED は消える", 0, lamp(2)); end("SW2 の再生中、LED が符号と曲に合う");
+    begin("Z9"); boot(); for (i = 0; i < 4; i++) eq("待機中は消灯", 0, lamp(i));
+    PDR5 = 0xF7; ticks(5); eq("SW3 を押している間", 1, lamp(3)); PDR5 = 0xFF; ticks(5); eq("SW3 を離したあと", 0, lamp(3));
+    PDR5 = 0xFD; ticks(5); eq("SW1 を押している間", 1, lamp(1)); PDR5 = 0xFF; ticks(5); eq("SW1 を離しても、選ばれているので点灯", 1, lamp(1)); end("SW を押すと LED が光る");
 }
 
 int main(int argc, char **argv)
 {
     if (argc > 1) want_id = argv[1];
-    test_a(); test_b(); test_c(); test_d(); test_e();
+    test_a(); test_b(); test_c(); test_d(); test_e(); test_f();
     if (want_id[0] == '\0' || want_id[0] == 'Z') test_z();
     printf("---- %d 個中 %d 個 OK\n", total, total - ng);
     return ng != 0;

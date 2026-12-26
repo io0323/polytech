@@ -47,6 +47,11 @@
 #define PIN_M1_POWER 61        /* モータ M1 の力（1 で回る） */
 #define PIN_M2_POWER 62        /* モータ M2 の力（1 で回る） */
 
+/* ---- ブレッドボードの LED（CN10。0 で点灯） ---- */
+#define PIN_DOT      11        /* LED1：短点 */
+#define PIN_DASH     70        /* LED3：長点 */
+#define PIN_LAMP0    14        /* LED4（SW0 用）。LED5〜LED7 は 15、16、17 */
+
 /* ---- 前進の組み合わせ。初日に実機で確認して直す ---- */
 #define FORWARD_M1_A 1
 #define FORWARD_M1_B 0

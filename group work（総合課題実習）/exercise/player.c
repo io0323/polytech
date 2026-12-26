@@ -149,13 +149,14 @@ int play_is_too_long(void)
 /* [D11] Lv2  今の部品に合わせて、光と車輪を動かす
  *   目的   : 点と線なら走って光る。休みなら止まって消える
  *   ないと : 曲は進むのに、見た目が変わらない
- *   例     : 今が DOT → 前進して橙が点灯
+ *   例     : 今が DOT → 前進して、橙と短点の LED が点灯
  */
 void play_show(void)
 {
     /* [D11] ここから */
     /* 手順 1 : もし part_is_light(play_now_part()) が 1 なら、show_run を呼ぶ */
     /* 手順 2 : そうでなければ、show_stop を呼ぶ */
+    /* 手順 3 : morse_lamps_show(play_now_part()) を呼ぶ（短点か長点の LED） */
 
     /* [D11] ここまで */
 }

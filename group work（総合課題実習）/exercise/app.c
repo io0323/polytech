@@ -216,4 +216,5 @@ void app_tick(void)
         show_stop();
         go_wait();
     }
+    sw_lamps_show();
 }

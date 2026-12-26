@@ -4,14 +4,14 @@
 ID="$1"
 case "$ID" in
 E13) echo "E13 は実機で時間を測る関数です"; exit 2 ;;
-[A-E][1-9]|[A-E]1[0-9]) ;;
+[A-F][1-9]|[A-F]1[0-9]) ;;
 *) echo "使い方: make one ID=B4"; exit 2 ;;
 esac
 grep -q "\[$ID\] ここから" exercise/*.c || { echo "$ID という番号はありません"; exit 2; }
 OUT=build_one
 mkdir -p "$OUT"
 FILES=""
-for m in output button song player app; do
+for m in output button song player app lamp; do
     awk -v id="$ID" '
         BEGIN { s = "/* [" id "] ここから */"; e = "/* [" id "] ここまで */" }
         NR == FNR { if (index($0, e)) on = 0

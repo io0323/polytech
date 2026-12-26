@@ -5,7 +5,7 @@
 # make hew        HEW に入れる一式を hew/ に作る（Shift_JIS）
 CC     = gcc
 CFLAGS = -std=c90 -pedantic -Wall -Wextra -DPC_TEST -Iinclude
-MODS   = output button song player app
+MODS   = output button song player app lamp
 ID     =
 
 all: test_src

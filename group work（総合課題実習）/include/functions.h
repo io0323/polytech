@@ -79,4 +79,19 @@ void do_ready(int button);            /* E11 */
 void do_play(int button);             /* E12 */
 void wait_tick(void);                 /* E13 */
 
+/* lamp.c : ランプ */
+void dot_lamp_on(void);               /* F1 */
+void dot_lamp_off(void);              /* F2 */
+void dash_lamp_on(void);              /* F3 */
+void dash_lamp_off(void);             /* F4 */
+void morse_lamps_off(void);           /* F5 */
+void sw_lamp_on(int no);              /* F6 */
+void sw_lamp_off(int no);             /* F7 */
+int  is_sw_down(int no);              /* F8 */
+int  is_song_chosen(int no);          /* F9 */
+int  sw_lamp_must_on(int no);         /* F10 */
+void sw_lamp_show(int no);            /* F11 */
+void sw_lamps_show(void);             /* F12 */
+void morse_lamps_show(int part);      /* F13 */
+
 #endif
