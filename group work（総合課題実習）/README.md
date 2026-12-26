@@ -18,7 +18,7 @@ H8/36064 の走行体が、ボタンで選んだモールス信号に合わせ�
 1. [要件定義書](docs/01_requirements.md)
 2. [基本設計書](docs/02_basic_design.md)
 3. [詳細設計書](docs/03_detailed_design.md)
-4. [回路設計書](docs/04_circuit_design.md)
+4. [回路設計書](docs/04_circuit_design.md)：回路図、配線図、設計説明。[印刷用 PDF](docs/print/circuit_design.pdf)
 5. [WBS](docs/05_wbs.md)：担当ごとのページと、印刷用 PDF はここから開ける
 6. [発表資料](docs/06_presentation.md)
 

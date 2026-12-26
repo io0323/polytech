@@ -12,7 +12,7 @@ for f in docs/0[1-5]_*.md; do    # 06（発表資料）はプロトタイプの�
     # 一式の外にあるノートへのリンクは、文字だけにする
     sed 's/\[\([^]]*\)\](\.\.\/\.\.\/.*\.md)/\1/; s/ ｜ \[次の文書：発表資料 →\](06_presentation.md)//' "$f" > "$KIT/$f"
 done
-cp docs/images/wiring.svg "$KIT/docs/images/"
+cp docs/images/*.svg "$KIT/docs/images/"
 cp docs/member_readme.md "$KIT/README.md"
 
 # 念のため、中身を抜いた関数の数を数えて、プロトタイプの実装が混ざっていないか確かめる
