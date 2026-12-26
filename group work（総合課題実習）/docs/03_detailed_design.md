@@ -1,6 +1,6 @@
 # 詳細設計書：モールス信号ジュークボックス走行体
 
-[← 前の文書：関数の割り振り表](03_function_assignment.md) ｜ [目次](../README.md) ｜ [次の文書：回路設計書 →](05_circuit_design.md)
+[← 前の文書：基本設計書](02_basic_design.md) ｜ [目次](../README.md) ｜ [次の文書：回路設計書 →](04_circuit_design.md)
 
 版：v1.0
 
@@ -1721,4 +1721,4 @@ void morse_lamps_show(short part)
 
 ---
 
-[← 前の文書：関数の割り振り表](03_function_assignment.md) ｜ [目次](../README.md) ｜ [次の文書：回路設計書 →](05_circuit_design.md)
+[← 前の文書：基本設計書](02_basic_design.md) ｜ [目次](../README.md) ｜ [次の文書：回路設計書 →](04_circuit_design.md)

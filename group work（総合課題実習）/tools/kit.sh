@@ -8,7 +8,7 @@ cp -r exercise include test tools Makefile "$KIT/"
 rm -f "$KIT/tools/kit.sh"
 for f in docs/0[1-5]_*.md; do    # 06（発表資料）は答えの例を含むので入れない
     # 一式の外にあるノートへのリンクは、文字だけにする
-    sed 's/\[\([^]]*\)\](\.\.\/\.\.\/.*\.md)/\1/' "$f" > "$KIT/$f"
+    sed 's/\[\([^]]*\)\](\.\.\/\.\.\/.*\.md)/\1/; s/ ｜ \[次の文書：発表資料 →\](06_presentation.md)//' "$f" > "$KIT/$f"
 done
 cp docs/images/wiring.svg "$KIT/docs/images/"
 cp docs/member_readme.md "$KIT/README.md"

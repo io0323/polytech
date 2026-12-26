@@ -1,9 +1,3 @@
----
-marp: true
-paginate: true
-style: "section { font-size: 26px; padding: 50px 70px; } table { font-size: 24px; }"
----
-
 # モールス信号ジュークボックス走行体
 
 ボタンで選んだモールス信号に合わせて、光りながら走る
@@ -47,7 +41,7 @@ S  ■□■□■
 
 ## 回路説明：ボタン 4 個と LED 6 個をマイコンにつないだ
 
-![w:700 配線図](images/wiring.svg)
+![配線図](images/wiring.svg)
 
 - **ボタン**：SW0〜SW3 → CN5。押すと 0 になる
 - **LED**：LED1 は短点、LED3 は長点、LED4〜7 は SW0〜SW3 用

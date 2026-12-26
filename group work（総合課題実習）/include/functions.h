@@ -1,4 +1,4 @@
-/* functions.h : 関数の一覧。番号は割り振り表の番号 */
+/* functions.h : 関数の一覧。番号は WBS と詳細設計書の番号 */
 #ifndef FUNCTIONS_H
 #define FUNCTIONS_H
 #include "config.h"

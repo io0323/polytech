@@ -1,6 +1,6 @@
 # 基本設計書：モールス信号ジュークボックス走行体
 
-[← 前の文書：要件定義書](01_requirements.md) ｜ [目次](../README.md) ｜ [次の文書：関数の割り振り表 →](03_function_assignment.md)
+[← 前の文書：要件定義書](01_requirements.md) ｜ [目次](../README.md) ｜ [次の文書：詳細設計書 →](03_detailed_design.md)
 
 版：v3.3
 
@@ -84,7 +84,7 @@ LED0（P10）と LED2（P12）は使わない。拡張基板のモータ制御�
 - 端子が 0 のとき点灯する。抵抗は LED 1 個に 1 本ずつ使う。
 - 端子に流せる電流が小さいので、10 kΩ にする。流れる電流は 0.09〜0.13 mA（LED の電圧を 2.0 V とした場合）で、**光は控えめ**。明るくするために抵抗を小さくしない。
 
-4.7 kΩ と 10 kΩ に決めた計算の過程は、[回路設計書](05_circuit_design.md)にまとめる。
+4.7 kΩ と 10 kΩ に決めた計算の過程は、[回路設計書](04_circuit_design.md)にまとめる。
 
 **穴の番号**（ブレッドボード EIC-102B。図と同じ位置）
 
@@ -293,8 +293,8 @@ F 担当は新しい変数を作らない。B の `sw_old`、E の `app_state` �
 
 担当者が作るのは全部で 72 個。ソースは、完成版（`src/`）と、中身を抜いた配布用（`exercise/`）の 2 種類を用意する。このほか、組み立て役の `sw_check`（`button.c`）と `app_tick`（`app.c`）も完成済みで渡す。
 
-- 誰がどれを作るか：[関数の割り振り表](03_function_assignment.md)
-- 何を書くか：[詳細設計書](04_detailed_design.md)
+- 誰がどれを作るか：[WBS](05_wbs.md)
+- 何を書くか：[詳細設計書](03_detailed_design.md)
 
 ---
 
@@ -335,4 +335,4 @@ F 担当は新しい変数を作らない。B の `sw_old`、E の `app_state` �
 
 ---
 
-[← 前の文書：要件定義書](01_requirements.md) ｜ [目次](../README.md) ｜ [次の文書：関数の割り振り表 →](03_function_assignment.md)
+[← 前の文書：要件定義書](01_requirements.md) ｜ [目次](../README.md) ｜ [次の文書：詳細設計書 →](03_detailed_design.md)
