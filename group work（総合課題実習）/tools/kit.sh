@@ -6,7 +6,7 @@ rm -rf "$KIT" "$KIT.zip"
 mkdir -p "$KIT/docs/images"
 cp -r exercise include test tools Makefile "$KIT/"
 rm -f "$KIT/tools/kit.sh"
-for f in docs/0*.md; do
+for f in docs/0[1-5]_*.md; do    # 06（発表資料）は答えの例を含むので入れない
     # 一式の外にあるノートへのリンクは、文字だけにする
     sed 's/\[\([^]]*\)\](\.\.\/\.\.\/.*\.md)/\1/' "$f" > "$KIT/$f"
 done
