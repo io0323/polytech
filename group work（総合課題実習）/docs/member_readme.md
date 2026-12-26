@@ -2,51 +2,29 @@
 
 ボタンで選んだモールス信号に合わせて、走行体が光りながら走るプログラムを、みんなで分けて作る。
 
-## 読む順番
+## 読むもの
 
-1. [WBS](docs/05_wbs.md)：日程、自分の担当、作る手順
-2. [詳細設計書](docs/03_detailed_design.md)：何のために、何を書くか
+- [WBS](docs/05_wbs.md)：日程と担当。4 章から、自分の担当ページを開ける
 
-## 書く場所
-
-`exercise/` フォルダの、自分の担当ファイル 1 つだけ。
-
-| 担当 | ファイル |
-|---|---|
-| A 光と車輪 | `output.c` |
-| B ボタン | `button.c` |
-| C 曲 | `song.c` |
-| D 再生 | `player.c` |
-| E 進行 | `app.c` |
-| F ランプ | `lamp.c` |
-
-`pin.c`・`main.c`・`include/`・`test/` は完成済み。変更しない。
+| 担当 | 書くファイル | 担当ページ | 印刷用 |
+|---|---|---|---|
+| A 光と車輪 | `output.c` | [開く](docs/roles/a_output.md) | [PDF](docs/print/a_output.pdf) |
+| B ボタン | `button.c` | [開く](docs/roles/b_button.md) | [PDF](docs/print/b_button.pdf) |
+| C モールス信号 | `song.c` | [開く](docs/roles/c_song.md) | [PDF](docs/print/c_song.pdf) |
+| D 再生 | `player.c` | [開く](docs/roles/d_player.md) | [PDF](docs/print/d_player.pdf) |
+| E 進行 | `app.c` | [開く](docs/roles/e_app.md) | [PDF](docs/print/e_app.pdf) |
+| F ランプ | `lamp.c` | [開く](docs/roles/f_lamp.md) | [PDF](docs/print/f_lamp.pdf) |
+| G 回路・配線 | − | [開く](docs/roles/g_circuit.md) | [PDF](docs/print/g_circuit.pdf) |
 
 ## 約束
 
-- 「ここから」と「ここまで」の間だけに書く。
+- 書くのは `exercise/` の自分のファイルだけ。「ここから」と「ここまで」の間に書く。
+- `pin.c`・`main.c`・`include/`・`test/` は完成済み。変更しない。
 - 変数の型は `short`。`int` は使わない（PC とマイコンで大きさが変わるため）。
 - 関数の名前と `( )` の中は変えない。
 
-## 自分で採点する
+## 採点する
 
-```sh
-make ex ID=D     # D 担当の場合
-```
-
-`make` がない PC では、次の 2 行。最後の文字を自分の担当に変える。
-
-```sh
-gcc -std=c90 -DPC_TEST -Iinclude -o test_ex test/test.c exercise/pin.c exercise/output.c exercise/button.c exercise/song.c exercise/player.c exercise/app.c exercise/lamp.c
-./test_ex D
-```
-
-次の番号は、**ほかの担当の関数も使う**ので、正しく書いても、全員分がそろうまで NG になる。まとめ役に採点してもらう。
-
-| 担当 | 番号 |
-|---|---|
-| A | A12 |
-| B・C | なし |
-| D | D4、D5、D7、D9、D11、D12 |
-| E | E4、E5、E8〜E12 |
-| F | F9〜F12 |
+1. `vs2022/exercise.sln` を Visual Studio 2022 で開く。
+2. Ctrl ＋ F5 で実行する。
+3. 番号を入力する（例：`D8`、D 担当の全部なら `D`）。

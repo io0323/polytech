@@ -3,10 +3,17 @@
  *   ./test B     B 担当だけ
  *   ./test B4    B4 だけ
  * PC だけで使う。main の int は C 言語の決まりなので、ここだけ残す */
+#ifdef _WIN32
+#define _CRT_SECURE_NO_WARNINGS
+#endif
 #include <stdio.h>
 #include <string.h>
 #include "functions.h"
 #include "reg.h"
+
+#ifdef _WIN32
+__declspec(dllimport) int __stdcall SetConsoleOutputCP(unsigned int);
+#endif
 
 volatile unsigned char PDR1, PDR3, PDR5, PDR6, PDR7, PCR1, PCR3, PCR5, PCR6, PCR7, PMR5, TCSRWD;
 
@@ -165,8 +172,8 @@ static void test_e(void)
     begin("E6"); app_timer = READY_TICKS - 1; eq("99", 0, ready_is_over()); app_timer = READY_TICKS; eq("100", 1, ready_is_over()); end("ready_is_over");
     begin("E7"); app_timer = 0; eq("0", 1, blink_is_on()); app_timer = 9; eq("9", 1, blink_is_on()); app_timer = 10; eq("10", 0, blink_is_on()); app_timer = 19; eq("19", 0, blink_is_on()); app_timer = 20; eq("20", 1, blink_is_on()); end("blink_is_on");
     begin("E8"); hw_init(); app_timer = 0; show_ready(); LOOK(0, 1, 0); app_timer = 10; show_ready(); LOOK(0, 0, 0); end("show_ready");
-    begin("E9"); set_play(SONG_SOS, 3, 5, 10); eq("曲の途中", 0, play_must_stop(SW_NONE)); eq("SW0 は無視", 0, play_must_stop(0)); eq("停止ボタン", 1, play_must_stop(SW_STOP));
-    play_pos = 17; eq("曲の終わり", 1, play_must_stop(SW_NONE)); set_play(SONG_SOS, 3, 5, MAX_PLAY_TICKS); eq("15 秒", 1, play_must_stop(SW_NONE)); end("play_must_stop");
+    begin("E9"); set_play(SONG_SOS, 3, 5, 10); eq("モールス信号の途中", 0, play_must_stop(SW_NONE)); eq("SW0 は無視", 0, play_must_stop(0)); eq("停止ボタン", 1, play_must_stop(SW_STOP));
+    play_pos = 17; eq("モールス信号の終わり", 1, play_must_stop(SW_NONE)); set_play(SONG_SOS, 3, 5, MAX_PLAY_TICKS); eq("15 秒", 1, play_must_stop(SW_NONE)); end("play_must_stop");
     begin("E10"); hw_init(); set_app(STATE_WAIT, 0, SONG_NONE); do_wait(SW_NONE); LOOK(0, 1, 0); eq("何も押さない", STATE_WAIT, app_state); do_wait(SW_STOP); eq("停止ボタン", STATE_WAIT, app_state);
     do_wait(SW_OK); eq("SW1 を押した", STATE_READY, app_state); eq("app_song", SONG_OK, app_song); end("do_wait");
     begin("E11"); hw_init(); set_app(STATE_READY, 0, SONG_SOS); do_ready(SW_NONE); LOOK(0, 1, 0); eq("app_timer", 1, app_timer); eq("まだ準備", STATE_READY, app_state);
@@ -226,7 +233,7 @@ static void test_z(void)
         PDR5 = 0xF7; ticks(5); if (power()) bad++;
         for (k = 0; k < 300; k++) { app_tick(); if (power()) bad++; }
     } eq("止まらなかった回数", 0, bad); end("SW3 で 0.05 秒以内に停止");
-    begin("Z6"); boot(); push(0); to_play(); push(1); eq("状態", STATE_PLAY, app_state); eq("曲", SONG_SOS, play_song); end("再生中の SW0〜SW2 は無視");
+    begin("Z6"); boot(); push(0); to_play(); push(1); eq("状態", STATE_PLAY, app_state); eq("モールス信号", SONG_SOS, play_song); end("再生中の SW0〜SW2 は無視");
     begin("Z7"); PDR5 = 0xF0; hw_init(); app_init(); n = 0; for (i = 0; i < 1000; i++) { app_tick(); n += power(); } eq("動いた回数", 0, n); eq("状態", STATE_WAIT, app_state); end("押したまま電源を入れても走らない");
     begin("Z8"); boot(); push(2); to_play(); n = k = bad = 0;
     for (i = 0; i < 2000 && app_state == STATE_PLAY; i++) {
@@ -234,7 +241,7 @@ static void test_z(void)
         if (app_state == STATE_PLAY && lamp(0) * 1 + lamp(1) * 2 + lamp(2) * 4 + lamp(3) * 8 != 4) bad++;
     }
     eq("短点が光った長さ", 7 * UNIT_TICKS, n); eq("長点が光った長さ", 8 * 3 * UNIT_TICKS, k); eq("橙や SW の LED と合わなかった回数", 0, bad);
-    ticks(1); eq("終わったら SW2 の LED は消える", 0, lamp(2)); end("SW2 の再生中、LED が符号と曲に合う");
+    ticks(1); eq("終わったら SW2 の LED は消える", 0, lamp(2)); end("SW2 の再生中、LED が符号とモールス信号に合う");
     begin("Z9"); boot(); for (i = 0; i < 4; i++) eq("待機中は消灯", 0, lamp(i));
     PDR5 = 0xF7; ticks(5); eq("SW3 を押している間", 1, lamp(3)); PDR5 = 0xFF; ticks(5); eq("SW3 を離したあと", 0, lamp(3));
     PDR5 = 0xFD; ticks(5); eq("SW1 を押している間", 1, lamp(1)); PDR5 = 0xFF; ticks(5); eq("SW1 を離しても、選ばれているので点灯", 1, lamp(1)); end("SW を押すと LED が光る");
@@ -243,6 +250,20 @@ static void test_z(void)
 int main(int argc, char **argv)
 {
     if (argc > 1) want_id = argv[1];
+#ifdef _WIN32
+    /* Visual Studio から実行したときは、採点する番号を入力してもらう */
+    SetConsoleOutputCP(65001U);
+    if (argc <= 1) {
+        static char line[16];
+        printf("採点する番号（例：D8、D 担当の全部なら D、全員分なら何も入れずに Enter）: ");
+        fflush(stdout);
+        if (fgets(line, sizeof(line), stdin) != NULL) {
+            line[strcspn(line, "\r\n")] = '\0';
+            if (line[0] >= 'a' && line[0] <= 'z') line[0] = (char)(line[0] - 'a' + 'A');
+            want_id = line;
+        }
+    }
+#endif
     test_a(); test_b(); test_c(); test_d(); test_e(); test_f();
     if (want_id[0] == '\0' || want_id[0] == 'Z') test_z();
     printf("---- %d 個中 %d 個 OK\n", total, total - ng);

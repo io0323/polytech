@@ -8,6 +8,11 @@ test_ex
 Debug/
 Release/
 build_one/
-hew/
 member_kit/
 member_kit.zip
+.vs/
+x64/
+*.vcxproj.user
+*.elf
+*.bin
+*.map

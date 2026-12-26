@@ -1,4 +1,4 @@
-/* song.c : C 担当「曲」
+/* song.c : C 担当「モールス信号」
  * モールス信号の並びと、点や線の長さを用意する */
 #include "functions.h"
 
@@ -54,9 +54,9 @@ static const short BOTH_DATA[] = {
 #define OK_LENGTH   ((short)(sizeof(OK_DATA) / sizeof(OK_DATA[0])))
 #define BOTH_LENGTH ((short)(sizeof(BOTH_DATA) / sizeof(BOTH_DATA[0])))
 
-/* [C4] Lv3  曲の部品の数を返す
- *   目的   : どこまで進んだら曲が終わりかを知るため
- *   ないと : 曲が終わらない
+/* [C4] Lv3  モールス信号の部品の数を返す
+ *   目的   : どこまで進んだらモールス信号が終わりかを知るため
+ *   ないと : モールス信号が終わらない
  *   例     : SONG_SOS → 17、SONG_NONE → 0
  */
 short song_length(short song)
@@ -75,7 +75,7 @@ short song_length(short song)
     /* [C4] ここまで */
 }
 
-/* [C5] Lv3  曲の n 番目の部品を返す
+/* [C5] Lv3  モールス信号の n 番目の部品を返す
  *   目的   : 再生する人が「次は何？」と聞けるようにする
  *   ないと : 次に何を出すか分からない
  *   例     : song_part(SONG_SOS, 0) → DOT
@@ -119,7 +119,7 @@ short part_units(short part)
 
 /* [C7] Lv1  部品の長さを時間に直す
  *   目的   : プログラムは 0.01 秒ごとに動く。「何回分か」に直して使う
- *   ないと : 一瞬で曲が終わる
+ *   ないと : 一瞬でモールス信号が終わる
  *   例     : DOT → 20 回（0.2 秒）、DASH → 60 回（0.6 秒）
  */
 short part_ticks(short part)
@@ -147,7 +147,7 @@ short part_is_light(short part)
     /* [C8] ここまで */
 }
 
-/* [C9] Lv4  曲全体の長さを足し算する
+/* [C9] Lv4  モールス信号全体の長さを足し算する
  *   目的   : C1〜C3 の並べ間違いを見つける点検用。走行には使わない
  *   ないと : 並べ間違いに、走らせるまで気付かない
  *   例     : SONG_SOS → 27、SONG_OK → 23、SONG_BOTH → 57

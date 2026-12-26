@@ -4,8 +4,10 @@
 KIT=member_kit
 rm -rf "$KIT" "$KIT.zip"
 mkdir -p "$KIT/docs/images"
-cp -r exercise include test tools Makefile "$KIT/"
-rm -f "$KIT/tools/kit.sh"
+cp -r exercise include test "$KIT/"
+mkdir -p "$KIT/vs2022"
+cp vs2022/exercise.sln vs2022/exercise.vcxproj "$KIT/vs2022/"
+cp -r docs/roles docs/print "$KIT/docs/"
 for f in docs/0[1-5]_*.md; do    # 06（発表資料）はプロトタイプの一部を含むので入れない
     # 一式の外にあるノートへのリンクは、文字だけにする
     sed 's/\[\([^]]*\)\](\.\.\/\.\.\/.*\.md)/\1/; s/ ｜ \[次の文書：発表資料 →\](06_presentation.md)//' "$f" > "$KIT/$f"

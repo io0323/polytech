@@ -39,7 +39,7 @@ short is_play_button(short no);          /* B9 */
 void  sw_init(void);                     /* B10 */
 short sw_find(void);                     /* B11 */
 
-/* song.c : 曲 */
+/* song.c : モールス信号 */
 short song_length(short song);           /* C4 */
 short song_part(short song, short n);    /* C5 */
 short part_units(short part);            /* C6 */

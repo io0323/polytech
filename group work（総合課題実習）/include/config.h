@@ -25,13 +25,13 @@ typedef char check_short_is_16bit[(sizeof(short) == 2) ? 1 : -1];
 #define SW_STOP   3            /* SW3：停止 */
 #define SW_NONE   (-9)         /* 何も押されていない */
 
-/* ---- 曲の番号 ---- */
+/* ---- モールス信号の番号 ---- */
 #define SONG_SOS  0
 #define SONG_OK   1
 #define SONG_BOTH 2
-#define SONG_NONE (-9)         /* 曲がない */
+#define SONG_NONE (-9)         /* モールス信号がない */
 
-/* ---- 曲の部品 ---- */
+/* ---- モールス信号の部品 ---- */
 #define DOT       0            /* 短点 */
 #define DASH      1            /* 長点 */
 #define GAP       2            /* 点と点の間 */
@@ -59,7 +59,7 @@ typedef char check_short_is_16bit[(sizeof(short) == 2) ? 1 : -1];
 #define PIN_DASH     70        /* LED3：長点 */
 #define PIN_LAMP0    14        /* LED4（SW0 用）。LED5〜LED7 は 15、16、17 */
 
-/* ---- 前進の組み合わせ。2 日目に実機で確認して直す ---- */
+/* ---- 前進の組み合わせ。実機の確認で調べて直す ---- */
 #define FORWARD_M1_A 1
 #define FORWARD_M1_B 0
 #define FORWARD_M2_A 1
