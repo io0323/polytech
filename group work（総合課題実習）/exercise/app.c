@@ -2,9 +2,9 @@
  * 待つ → 準備する → 再生する、の順番を決める */
 #include "functions.h"
 
-int app_state;    /* 今の状態（待機・準備・再生） */
-int app_timer;    /* 準備を始めてからの時間 */
-int app_song;     /* 選ばれた曲 */
+short app_state;    /* 今の状態（待機・準備・再生） */
+short app_timer;    /* 準備を始めてからの時間 */
+short app_song;     /* 選ばれた曲 */
 
 /* [E1] Lv1  タイマを 1 増やす
  *   目的   : 準備を始めてからの時間を数える
@@ -81,7 +81,7 @@ void app_init(void)
  *   ないと : 準備のまま、走り出さない
  *   例     : app_timer が 100 → 1、99 → 0
  */
-int ready_is_over(void)
+short ready_is_over(void)
 {
     /* [E6] ここから */
     /* 手順 1 : もし app_timer が READY_TICKS 以上なら、1 を返す */
@@ -96,7 +96,7 @@ int ready_is_over(void)
  *   ないと : 点滅せず、走り出す合図が分からない
  *   例     : app_timer が 0〜9 → 1、10〜19 → 0、20〜29 → 1
  */
-int blink_is_on(void)
+short blink_is_on(void)
 {
     /* [E7] ここから */
     /* 手順 1 : もし (app_timer / BLINK_TICKS) % 2 が 0 なら、1 を返す */
@@ -125,7 +125,7 @@ void show_ready(void)
  *   ないと : 停止ボタンを押しても止まらない
  *   例     : 停止ボタン → 1、曲の途中で何もなし → 0
  */
-int play_must_stop(int button)
+short play_must_stop(short button)
 {
     /* [E9] ここから */
     /* 手順 1 : もし is_stop_button(button) が 1 なら、1 を返す（停止ボタン） */
@@ -142,7 +142,7 @@ int play_must_stop(int button)
  *   ないと : ボタンを押しても、何も起きない
  *   例     : SW1 → 曲を OK にして、準備へ
  */
-void do_wait(int button)
+void do_wait(short button)
 {
     /* [E10] ここから */
     /* 手順 1 : show_wait を呼ぶ */
@@ -158,7 +158,7 @@ void do_wait(int button)
  *   ないと : 準備中にやめられない
  *   例     : 停止ボタン → 待機へ、1 秒たった → 再生へ
  */
-void do_ready(int button)
+void do_ready(short button)
 {
     /* [E11] ここから */
     /* 手順 1 : show_ready を呼ぶ */
@@ -174,7 +174,7 @@ void do_ready(int button)
  *   ないと : 曲が始まらない、または終わらない
  *   例     : 停止ボタン → 止まって待機へ
  */
-void do_play(int button)
+void do_play(short button)
 {
     /* [E12] ここから */
     /* 手順 1 : もし play_must_stop(button) が 1 なら、次の 2 つをする */
@@ -192,7 +192,7 @@ void do_play(int button)
  */
 void wait_tick(void)
 {
-    volatile int i;
+    volatile short i;
 
     /* [E13] ここから */
     /* 手順 1 : i を 0 から始めて、WAIT_LOOP より小さい間くり返す（中身は ; だけ） */
@@ -204,7 +204,7 @@ void wait_tick(void)
  * 0.01 秒に 1 回呼ばれる。ボタンを調べて、今の状態の仕事をする */
 void app_tick(void)
 {
-    int button = sw_find();
+    short button = sw_find();
 
     if (app_state == STATE_WAIT) {
         do_wait(button);

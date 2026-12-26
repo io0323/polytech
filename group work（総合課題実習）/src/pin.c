@@ -22,7 +22,7 @@ void hw_init(void)
 }
 
 /* 今の値 old のうち、1 ビットだけを value に変えた値を作る */
-static unsigned char put_bit(unsigned char old, int bit, int value)
+static unsigned char put_bit(unsigned char old, short bit, short value)
 {
     unsigned char mask = (unsigned char)(1 << bit);
 
@@ -34,9 +34,9 @@ static unsigned char put_bit(unsigned char old, int bit, int value)
 
 /* 端子に 0 か 1 を出す。
  * 使えるのは P11、P14〜P17、P30〜P33、P60〜P62、P64、P70 */
-void pin_write(int pin, int value)
+void pin_write(short pin, short value)
 {
-    int bit = pin % 10;
+    short bit = pin % 10;
 
     switch (pin / 10) {
     case 1:
@@ -57,7 +57,7 @@ void pin_write(int pin, int value)
 }
 
 /* 端子の 0 か 1 を読む。使えるのは P50〜P53。それ以外は 1（押していない） */
-int pin_read(int pin)
+short pin_read(short pin)
 {
     if (pin / 10 == 5) {
         return (PDR5 >> (pin % 10)) & 1;

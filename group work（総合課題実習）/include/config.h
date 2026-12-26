@@ -2,6 +2,13 @@
 #ifndef CONFIG_H
 #define CONFIG_H
 
+/* ---- 変数の型 ----
+ * int は H8 で 16 ビット、PC で 32 ビットと大きさが変わるので使わない。
+ * 変数と戻り値は short（どちらも 16 ビット、-32768 〜 32767）にする。
+ * レジスタは unsigned char（8 ビット）。
+ * short が 16 ビットでない環境では、次の行がエラーになってビルドが止まる */
+typedef char check_short_is_16bit[(sizeof(short) == 2) ? 1 : -1];
+
 /* ---- 時間（1 回 = 0.01 秒） ---- */
 #define UNIT_TICKS     20      /* 短点の長さ：0.2 秒。テンポはここで変える（26 以下） */
 #define READY_TICKS    100     /* 押してから走り出すまで：1 秒 */

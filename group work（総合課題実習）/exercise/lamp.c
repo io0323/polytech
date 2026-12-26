@@ -73,7 +73,7 @@ void morse_lamps_off(void)
  *   ないと : 同じような関数を 4 つ書くことになる
  *   例     : sw_lamp_on(0) → LED4、sw_lamp_on(3) → LED7 が点く
  */
-void sw_lamp_on(int no)
+void sw_lamp_on(short no)
 {
     /* [F6] ここから */
     /* 手順 1 : 端子 PIN_LAMP0 + no に 0 を出す（0 で点く） */
@@ -86,7 +86,7 @@ void sw_lamp_on(int no)
  *   ないと : 前に選んだ曲の LED が残る
  *   例     : sw_lamp_off(1) → LED5 が消える
  */
-void sw_lamp_off(int no)
+void sw_lamp_off(short no)
 {
     /* [F7] ここから */
     /* 手順 1 : 端子 PIN_LAMP0 + no に 1 を出す（1 で消える） */
@@ -99,7 +99,7 @@ void sw_lamp_off(int no)
  *   ないと : ボタンが効いたのか分からない
  *   例     : sw_old[2] が 1 → 1、0 → 0
  */
-int is_sw_down(int no)
+short is_sw_down(short no)
 {
     /* [F8] ここから */
     /* 手順 1 : もし sw_old[no] が 1 なら、1 を返す */
@@ -114,7 +114,7 @@ int is_sw_down(int no)
  *   ないと : 何の曲が流れているか分からない
  *   例     : OK を再生中 → SW1 は 1、SW0 は 0。待機中はどれも 0
  */
-int is_song_chosen(int no)
+short is_song_chosen(short no)
 {
     /* [F9] ここから */
     /* 手順 1 : もし app_state が STATE_WAIT なら、0 を返す（待機中は曲がない） */
@@ -130,7 +130,7 @@ int is_song_chosen(int no)
  *   ないと : 押したときか、再生中か、片方しか光らない
  *   例     : 押している → 1、選ばれている → 1、どちらでもない → 0
  */
-int sw_lamp_must_on(int no)
+short sw_lamp_must_on(short no)
 {
     /* [F10] ここから */
     /* 手順 1 : もし is_sw_down(no) が 1 なら、1 を返す */
@@ -146,7 +146,7 @@ int sw_lamp_must_on(int no)
  *   ないと : 調べただけで、光が変わらない
  *   例     : 理由がある → 点く、ない → 消える
  */
-void sw_lamp_show(int no)
+void sw_lamp_show(short no)
 {
     /* [F11] ここから */
     /* 手順 1 : もし sw_lamp_must_on(no) が 1 なら、sw_lamp_on(no) を呼ぶ */
@@ -162,7 +162,7 @@ void sw_lamp_show(int no)
  */
 void sw_lamps_show(void)
 {
-    int i;
+    short i;
 
     /* [F12] ここから */
     /* 手順 1 : i を 0 から始めて、SW_COUNT より小さい間くり返す */
@@ -176,7 +176,7 @@ void sw_lamps_show(void)
  *   ないと : 短点と長点の LED が光らない
  *   例     : DOT → LED1、DASH → LED3、GAP → 両方消える
  */
-void morse_lamps_show(int part)
+void morse_lamps_show(short part)
 {
     /* [F13] ここから */
     /* 手順 1 : morse_lamps_off を呼ぶ（まず両方消す） */

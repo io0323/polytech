@@ -2,17 +2,17 @@
  * 曲を先頭から 1 つずつ進める */
 #include "functions.h"
 
-int play_song;    /* 再生中の曲 */
-int play_pos;     /* 何番目の部品か */
-int play_left;    /* 今の部品の残り時間 */
-int play_time;    /* 始めてからの時間 */
+short play_song;    /* 再生中の曲 */
+short play_pos;     /* 何番目の部品か */
+short play_left;    /* 今の部品の残り時間 */
+short play_time;    /* 始めてからの時間 */
 
 /* [D1] Lv1  再生する曲を覚える
  *   目的   : どの曲を再生中かを、ほかの関数が見られるようにする
  *   ないと : いつも同じ曲になる
  *   例     : play_set_song(SONG_OK) → play_song が SONG_OK
  */
-void play_set_song(int song)
+void play_set_song(short song)
 {
     /* [D1] ここから */
     play_song = song;
@@ -38,7 +38,7 @@ void play_reset(void)
  *   ないと : 片方を忘れると、違う曲や途中から始まる
  *   例     : play_start(SONG_SOS) → SOS の先頭になる
  */
-void play_start(int song)
+void play_start(short song)
 {
     /* [D3] ここから */
     play_set_song(song);
@@ -51,7 +51,7 @@ void play_start(int song)
  *   ないと : 今、光るべきか分からない
  *   例     : SOS の先頭なら DOT
  */
-int play_now_part(void)
+short play_now_part(void)
 {
     /* [D4] ここから */
     return song_part(play_song, play_pos);
@@ -116,7 +116,7 @@ void play_next_if_done(void)
  *   ないと : 曲の外まで読んでしまい、おかしな動きをする
  *   例     : OK（11 個）で play_pos が 11 → 1、10 → 0
  */
-int play_is_end(void)
+short play_is_end(void)
 {
     /* [D9] ここから */
     if (play_pos >= song_length(play_song)) {
@@ -131,7 +131,7 @@ int play_is_end(void)
  *   ないと : 間違いがあると、壁にぶつかるまで走る
  *   例     : play_time が 1500 → 1、1499 → 0
  */
-int play_is_too_long(void)
+short play_is_too_long(void)
 {
     /* [D10] ここから */
     if (play_time >= MAX_PLAY_TICKS) {

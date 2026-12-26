@@ -2,15 +2,15 @@
  * どのボタンが押されたかを見分ける */
 #include "functions.h"
 
-int sw_old[SW_COUNT];      /* 覚えている状態（1 = 押している） */
-int sw_count[SW_COUNT];    /* 違う状態が続いた回数 */
+short sw_old[SW_COUNT];      /* 覚えている状態（1 = 押している） */
+short sw_count[SW_COUNT];    /* 違う状態が続いた回数 */
 
 /* [B1] Lv1  数えた回数を 0 に戻す
  *   目的   : ボタンは押した瞬間に ON と OFF が細かく揺れる。続いた回数を数え直すために使う
  *   ないと : 前に数えた分が残り、揺れを「押した」と間違える
  *   例     : sw_count_clear(2) → sw_count[2] が 0
  */
-void sw_count_clear(int no)
+void sw_count_clear(short no)
 {
     /* [B1] ここから */
     /* 手順 1 : sw_count[no] に 0 を入れる */
@@ -23,7 +23,7 @@ void sw_count_clear(int no)
  *   ないと : いつまでも「押した」と決められない
  *   例     : sw_count[1] が 2 → 呼ぶと 3
  */
-void sw_count_up(int no)
+void sw_count_up(short no)
 {
     /* [B2] ここから */
     /* 手順 1 : sw_count[no] を 1 増やす */
@@ -36,7 +36,7 @@ void sw_count_up(int no)
  *   ないと : 押しっぱなしを、何度も「押した」と数える
  *   例     : sw_save(3, 1) → sw_old[3] が 1
  */
-void sw_save(int no, int now)
+void sw_save(short no, short now)
 {
     /* [B3] ここから */
     /* 手順 1 : sw_old[no] に now を入れる */
@@ -49,7 +49,7 @@ void sw_save(int no, int now)
  *   ないと : ほかの人が 0 と 1 を取り違える
  *   例     : SW2 を押しているとき、sw_read(2) → 1
  */
-int sw_read(int no)
+short sw_read(short no)
 {
     /* [B4] ここから */
     /* 手順 1 : もし pin_read(PIN_SW0 + no) が 0 なら、1 を返す */
@@ -64,7 +64,7 @@ int sw_read(int no)
  *   ないと : 押した瞬間が分からない
  *   例     : 覚えた値が 0、now が 1 → 1（変わった）
  */
-int sw_is_changed(int no, int now)
+short sw_is_changed(short no, short now)
 {
     /* [B5] ここから */
     /* 手順 1 : もし now と sw_old[no] が違うなら、1 を返す */
@@ -79,7 +79,7 @@ int sw_is_changed(int no, int now)
  *   ないと : 1 回押しただけで、何回も反応する
  *   例     : sw_count[0] が 3 → 1、2 → 0
  */
-int sw_is_steady(int no)
+short sw_is_steady(short no)
 {
     /* [B6] ここから */
     /* 手順 1 : もし sw_count[no] が STEADY_COUNT 以上なら、1 を返す */
@@ -94,7 +94,7 @@ int sw_is_steady(int no)
  *   ないと : 走り出したら止められない
  *   例     : 3 → 1、0 → 0
  */
-int is_stop_button(int no)
+short is_stop_button(short no)
 {
     /* [B7] ここから */
     /* 手順 1 : もし no が SW_STOP と等しいなら、1 を返す */
@@ -109,7 +109,7 @@ int is_stop_button(int no)
  *   ないと : ボタンを押しても、曲が決まらない
  *   例     : 0 → SONG_SOS、3 → SONG_NONE
  */
-int sw_to_song(int no)
+short sw_to_song(short no)
 {
     /* [B8] ここから */
     /* 手順 1 : もし no が SW_SOS なら、SONG_SOS を返す */
@@ -126,7 +126,7 @@ int sw_to_song(int no)
  *   ないと : 停止ボタンや「押していない」でも走り出す
  *   例     : 0 → 1、3 → 0、SW_NONE → 0
  */
-int is_play_button(int no)
+short is_play_button(short no)
 {
     /* [B9] ここから */
     /* 手順 1 : もし sw_to_song(no) が SONG_NONE と等しいなら、0 を返す */
@@ -143,7 +143,7 @@ int is_play_button(int no)
  */
 void sw_init(void)
 {
-    int i;
+    short i;
 
     /* [B10] ここから */
     /* 手順 1 : i を 0 から始めて、SW_COUNT より小さい間くり返す */
@@ -155,9 +155,9 @@ void sw_init(void)
 
 /* 完成済み（変更しない）
  * ボタン 1 個を調べて、「押した瞬間」だけ 1 を返す */
-int sw_check(int no)
+short sw_check(short no)
 {
-    int now = sw_read(no);
+    short now = sw_read(no);
 
     if (sw_is_changed(no, now) == 0) {
         sw_count_clear(no);
@@ -177,10 +177,10 @@ int sw_check(int no)
  *   ないと : ボタンを押しても、誰も気付かない
  *   例     : SW1 を押した瞬間 → 1、何もなし → SW_NONE
  */
-int sw_find(void)
+short sw_find(void)
 {
-    int i;
-    int result = SW_NONE;
+    short i;
+    short result = SW_NONE;
 
     /* [B11] ここから */
     /* 手順 1 : i を 0 から始めて、SW_COUNT より小さい間くり返す */

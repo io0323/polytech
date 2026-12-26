@@ -1,7 +1,8 @@
 /* test.c : PC で動かす採点プログラム
  *   ./test       全部
  *   ./test B     B 担当だけ
- *   ./test B4    B4 だけ                         */
+ *   ./test B4    B4 だけ
+ * PC だけで使う。main の int は C 言語の決まりなので、ここだけ残す */
 #include <stdio.h>
 #include <string.h>
 #include "functions.h"
@@ -11,11 +12,11 @@ volatile unsigned char PDR1, PDR3, PDR5, PDR6, PDR7, PCR1, PCR3, PCR5, PCR6, PCR
 
 static const char *want_id = "";
 static char cur[8], msg[4000];
-static int total = 0, ng = 0;
+static short total = 0, ng = 0;
 
 static void begin(const char *id) { strcpy(cur, id); msg[0] = '\0'; }
 /* 期待と実際を比べ、違えばメモしておく */
-static void eq(const char *what, int want, int got)
+static void eq(const char *what, short want, short got)
 {
     char line[300];
     if (want == got) return;
@@ -31,15 +32,15 @@ static void end(const char *name)
     printf("%s  %-4s %s\n%s", msg[0] ? "NG" : "OK", cur, name, msg);
 }
 
-static int P(int port, int bit) { return ((port == 3 ? PDR3 : PDR6) >> bit) & 1; }
-static int lamp(int no) { return ((PDR1 >> (4 + no)) & 1) == 0; }   /* SW の LED。1 = 点灯 */
-static int dot(void) { return ((PDR1 >> 1) & 1) == 0; }
-static int dash(void) { return (PDR7 & 1) == 0; }
+static short P(short port, short bit) { return ((port == 3 ? PDR3 : PDR6) >> bit) & 1; }
+static short lamp(short no) { return ((PDR1 >> (4 + no)) & 1) == 0; }   /* SW の LED。1 = 点灯 */
+static short dot(void) { return ((PDR1 >> 1) & 1) == 0; }
+static short dash(void) { return (PDR7 & 1) == 0; }
 static void lamps_dark(void) { PDR1 = 0xFF; PDR7 = 0xFF; }
 static void lamps_lit(void) { PDR1 = 0; PDR7 = 0; }
-static int power(void) { return P(6, 1) + P(6, 2); }        /* 0 = 停止、2 = 両輪 */
-static int orange(void) { return P(6, 0) == 0; }
-static int green(void) { return P(6, 4) == 0; }
+static short power(void) { return P(6, 1) + P(6, 2); }        /* 0 = 停止、2 = 両輪 */
+static short orange(void) { return P(6, 0) == 0; }
+static short green(void) { return P(6, 4) == 0; }
 #define FWD (FORWARD_M1_A + FORWARD_M1_B * 2 + FORWARD_M2_A * 4 + FORWARD_M2_B * 8)
 
 #define LOOK(o, g, p) (eq("橙（1 = 点灯）", o, orange()), eq("緑（1 = 点灯）", g, green()), \
@@ -67,16 +68,16 @@ static void test_a(void)
 }
 
 /* n 回 sw_find を呼び、最後に見つかったボタンを返す */
-static int find_loop(int n)
+static short find_loop(short n)
 {
-    int r = SW_NONE;
-    while (n-- > 0) { int x = sw_find(); if (x != SW_NONE) r = x; }
+    short r = SW_NONE;
+    while (n-- > 0) { short x = sw_find(); if (x != SW_NONE) r = x; }
     return r;
 }
 
 static void test_b(void)
 {
-    int i;
+    short i;
     begin("B1"); sw_count[2] = 9; sw_count[1] = 5; sw_count_clear(2); eq("sw_count[2]", 0, sw_count[2]); eq("sw_count[1] は変えない", 5, sw_count[1]); end("sw_count_clear");
     begin("B2"); sw_count[1] = 2; sw_count_up(1); eq("sw_count[1]", 3, sw_count[1]); end("sw_count_up");
     begin("B3"); sw_old[3] = 0; sw_save(3, 1); eq("sw_old[3]", 1, sw_old[3]); sw_save(3, 0); eq("sw_old[3]", 0, sw_old[3]); end("sw_save");
@@ -99,12 +100,12 @@ static void test_b(void)
 }
 
 /* 並びを文字列と比べる。. - は点と線、空白は文字の間、/ は信号の間 */
-static void data(int song, const char *s)
+static void data(short song, const char *s)
 {
-    int n = 0, mark = 0;
+    short n = 0, mark = 0;
     char w[40];
     for (; *s; s++) {
-        int v = *s == '.' ? DOT : *s == '-' ? DASH : *s == ' ' ? CHAR_GAP : SONG_GAP;
+        short v = *s == '.' ? DOT : *s == '-' ? DASH : *s == ' ' ? CHAR_GAP : SONG_GAP;
         if (v == DOT || v == DASH) {
             if (mark) { if (n < song_length(song)) { sprintf(w, "%d 番目", n); eq(w, GAP, song_part(song, n)); } n++; }
             mark = 1;
@@ -129,12 +130,12 @@ static void test_c(void)
     begin("C9"); eq("SOS", 27, song_total_units(SONG_SOS)); eq("OK", 23, song_total_units(SONG_OK)); eq("SOS + OK", 57, song_total_units(SONG_BOTH)); end("song_total_units");
 }
 
-static void set_play(int song, int pos, int left, int time)
+static void set_play(short song, short pos, short left, short time)
 { play_song = song; play_pos = pos; play_left = left; play_time = time; }
 
 static void test_d(void)
 {
-    int i;
+    short i;
     begin("D1"); play_song = 0; play_set_song(SONG_OK); eq("play_song", SONG_OK, play_song); end("play_set_song");
     begin("D2"); set_play(1, 7, 7, 7); play_reset(); eq("play_pos", 0, play_pos); eq("play_left", 0, play_left); eq("play_time", 0, play_time); end("play_reset");
     begin("D3"); set_play(1, 7, 7, 7); play_start(SONG_BOTH); eq("play_song", SONG_BOTH, play_song); eq("play_pos", 0, play_pos); eq("play_left", 0, play_left); end("play_start");
@@ -152,7 +153,7 @@ static void test_d(void)
     play_tick(); LOOK(0, 0, 0); end("play_tick");
 }
 
-static void set_app(int s, int t, int song) { app_state = s; app_timer = t; app_song = song; }
+static void set_app(short s, short t, short song) { app_state = s; app_timer = t; app_song = song; }
 
 static void test_e(void)
 {
@@ -178,7 +179,7 @@ static void test_e(void)
 
 static void test_f(void)
 {
-    int i;
+    short i;
     begin("F1"); lamps_dark(); dot_lamp_on(); eq("短点の LED", 1, dot()); eq("長点の LED は変えない", 0, dash()); end("dot_lamp_on");
     begin("F2"); lamps_lit(); dot_lamp_off(); eq("短点の LED", 0, dot()); eq("長点の LED は変えない", 1, dash()); end("dot_lamp_off");
     begin("F3"); lamps_dark(); dash_lamp_on(); eq("長点の LED", 1, dash()); eq("短点の LED は変えない", 0, dot()); end("dash_lamp_on");
@@ -198,14 +199,14 @@ static void test_f(void)
 }
 
 /* ---- Z：全員の関数をつないだ全体の動き ---- */
-static void ticks(int n) { while (n-- > 0) app_tick(); }
+static void ticks(short n) { while (n-- > 0) app_tick(); }
 static void boot(void) { PDR5 = 0xFF; app_state = play_song = -1; hw_init(); app_init(); ticks(10); }
-static void push(int no) { PDR5 = (unsigned char)(0xFF - (1 << no)); ticks(8); PDR5 = 0xFF; ticks(8); }
-static void to_play(void) { int i; for (i = 0; i < 500 && app_state != STATE_PLAY; i++) app_tick(); }
+static void push(short no) { PDR5 = (unsigned char)(0xFF - (1 << no)); ticks(8); PDR5 = 0xFF; ticks(8); }
+static void to_play(void) { short i; for (i = 0; i < 500 && app_state != STATE_PLAY; i++) app_tick(); }
 
-static void song_run(const char *id, int no, int time, int run, const char *name)
+static void song_run(const char *id, short no, short time, short run, const char *name)
 {
-    int t = 0, r = 0, g = 0, i, again = 0;
+    short t = 0, r = 0, g = 0, i, again = 0;
     begin(id); boot(); push(no); to_play();
     while (app_state == STATE_PLAY && g++ < 5000) { app_tick(); if (app_state == STATE_PLAY) t++; r += power() == 2; }
     for (i = 0; i < 6000; i++) { app_tick(); again += power(); }
@@ -215,11 +216,11 @@ static void song_run(const char *id, int no, int time, int run, const char *name
 
 static void test_z(void)
 {
-    int i, k, n, bad = 0;
+    short i, k, n, bad = 0;
     song_run("Z1", 0, 540, 300, "SW0 で SOS を 1 回（5.4 秒）");
     song_run("Z2", 1, 460, 320, "SW1 で OK を 1 回（4.6 秒）");
     song_run("Z3", 2, 1140, 620, "SW2 で SOS + OK を 1 回（11.4 秒）");
-    begin("Z4"); boot(); n = 0; for (i = 0; i < 60000; i++) { app_tick(); n += power(); } eq("動いた回数", 0, n); eq("緑が点灯", 1, green()); end("10 分放置しても走らない");
+    begin("Z4"); boot(); n = 0; for (i = 0; i < 60; i++) for (k = 0; k < 1000; k++) { app_tick(); if (power()) n = 1; } eq("動いたら 1", 0, n); eq("緑が点灯", 1, green()); end("10 分放置しても走らない");
     begin("Z5"); for (i = 0; i < 1140; i += 7) {
         boot(); push(2); to_play(); ticks(i); if (app_state != STATE_PLAY) bad++;
         PDR5 = 0xF7; ticks(5); if (power()) bad++;

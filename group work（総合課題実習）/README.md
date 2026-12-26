@@ -21,37 +21,56 @@ H8/36064 の走行体が、ボタンで選んだモールス信号に合わせ�
 4. [関数カード](docs/04_function_cards.md)：何のために、何を書くか
 5. [回路設計書](docs/05_circuit_design.md)：何 V・何 A だから何 kΩ か
 
-## フォルダ
+## ソースは 2 種類
 
-| フォルダ | 内容 |
+| フォルダ | 内容 | 渡す相手 |
+|---|---|---|
+| `src/` | **完成版**。すべての答えが入っている | まとめ役だけ |
+| `exercise/` | **配布用**。72 項目の中身を抜き、日本語の手順だけにしてある | メンバー |
+
+どちらも `pin.c` と `main.c` は完成済みで入っていて、ファイルの名前も数も同じ。
+
+| そのほか | 内容 |
 |---|---|
-| `exercise/` | **練習用**。中身は日本語の手順だけ。担当者はここに書く |
-| `src/` | 完成版（答え）。採点と結合に使う |
-| `include/` | 定数・型・関数の一覧。全員で共有し、勝手に変えない |
-| `test/`・`tools/` | PC での採点 |
+| `include/` | 定数・関数の一覧。両方で共通。勝手に変えない |
+| `test/`・`tools/` | PC での採点、配布用の作成 |
+
+変数の型は `short` に統一し、環境で大きさが変わる `int` は使わない（基本設計書 4 章）。
+
+## メンバーに渡す
+
+```sh
+make kit
+```
+
+答えの入っていない `member_kit.zip` ができるので、これを渡す。`exercise/` に答えが書き込まれていると、エラーになって作られない。
 
 ## PC で採点する
 
+メンバーから受け取ったファイルを `exercise/` に入れてから行う。
+
 ```sh
-make one ID=B4   # 1 つの関数だけ
-make ex ID=B     # 練習用の B 担当だけ
-make ex          # 練習用の全部（Z1〜Z9 は、つないだ全体の動き）
+make one ID=B4   # 1 つの関数だけ（ほかの関数は完成版を使う）
+make ex ID=B     # B 担当だけ
+make ex          # 全部（Z1〜Z9 は、つないだ全体の動き）
 make             # 完成版の確認
 ```
 
-`make one` は、ほかの関数に完成版を使うので、自分の分だけで合否が分かる。`make ex` は、書き終わっていない関数があると、それを使う関数も NG になる。
+`make one` は、自分の分だけで合否が分かる。`make ex` は、書き終わっていない関数があると、それを使う関数も NG になる。
 
-`make` がない PC では、次の 1 行で練習用の全部を採点できる。
+`make` がない PC では、次の 2 行で `exercise/` を全部採点できる。
 
 ```sh
-gcc -std=c90 -DPC_TEST -Iinclude -o test_ex test/test.c src/pin.c exercise/output.c exercise/button.c exercise/song.c exercise/player.c exercise/app.c exercise/lamp.c
+gcc -std=c90 -DPC_TEST -Iinclude -o test_ex test/test.c exercise/pin.c exercise/output.c exercise/button.c exercise/song.c exercise/player.c exercise/app.c exercise/lamp.c
 ./test_ex
 ```
 
 ## 実機に書き込む
 
 1. PC のテストがすべて OK であることを確かめる。
-2. 全員の答えを `src/` に入れ、`make hew` を実行する。`hew/` フォルダに、文字コードを Shift_JIS にしたファイルができる（UTF-8 のままでは、HEW で日本語のコメントが文字化けすることがある）。
+2. HEW 用のファイルを作る。`hew/` フォルダに、文字コードを Shift_JIS にしたファイルができる（UTF-8 のままでは、HEW で日本語のコメントが文字化けすることがある）。
+   - 完成版：`make hew`
+   - メンバーが作ったもの：`make hew FROM=exercise`
 3. HEW で新しいプロジェクトを作る。種類は **Application**（C 言語用。起動処理も作られる）、CPU は 300H の 36064。
 4. 自動で作られた `main` のファイルをプロジェクトから外し、`hew/` の `.c` ファイル 8 個を追加する。
 5. ビルドし、**車輪を浮かせて**から書き込む。

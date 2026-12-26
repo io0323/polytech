@@ -262,7 +262,7 @@ void show_run(void)
 ### B1　数えた回数を 0 に戻す（Lv1）
 
 ```c
-void sw_count_clear(int no)
+void sw_count_clear(short no)
 ```
 
 | | |
@@ -278,7 +278,7 @@ void sw_count_clear(int no)
 ### B2　数えた回数を 1 増やす（Lv1）
 
 ```c
-void sw_count_up(int no)
+void sw_count_up(short no)
 ```
 
 | | |
@@ -294,7 +294,7 @@ void sw_count_up(int no)
 ### B3　今の状態を覚える（Lv1）
 
 ```c
-void sw_save(int no, int now)
+void sw_save(short no, short now)
 ```
 
 | | |
@@ -310,7 +310,7 @@ void sw_save(int no, int now)
 ### B4　ボタンが押されているか読む（Lv2）
 
 ```c
-int sw_read(int no)
+short sw_read(short no)
 ```
 
 | | |
@@ -327,7 +327,7 @@ int sw_read(int no)
 ### B5　前と変わったか調べる（Lv2）
 
 ```c
-int sw_is_changed(int no, int now)
+short sw_is_changed(short no, short now)
 ```
 
 | | |
@@ -344,7 +344,7 @@ int sw_is_changed(int no, int now)
 ### B6　十分に続いたか調べる（Lv2）
 
 ```c
-int sw_is_steady(int no)
+short sw_is_steady(short no)
 ```
 
 | | |
@@ -361,7 +361,7 @@ int sw_is_steady(int no)
 ### B7　停止ボタンか調べる（Lv2）
 
 ```c
-int is_stop_button(int no)
+short is_stop_button(short no)
 ```
 
 | | |
@@ -378,7 +378,7 @@ int is_stop_button(int no)
 ### B8　ボタンの番号を曲に直す（Lv3）
 
 ```c
-int sw_to_song(int no)
+short sw_to_song(short no)
 ```
 
 | | |
@@ -397,7 +397,7 @@ int sw_to_song(int no)
 ### B9　曲のボタンか調べる（Lv2）
 
 ```c
-int is_play_button(int no)
+short is_play_button(short no)
 ```
 
 | | |
@@ -432,7 +432,7 @@ void sw_init(void)
 ### B11　押されたボタンの番号を探す（Lv4）
 
 ```c
-int sw_find(void)
+short sw_find(void)
 ```
 
 | | |
@@ -456,7 +456,7 @@ int sw_find(void)
 ### C1　SOS の並びを書く（Lv1）
 
 ```c
-const int SOS_DATA[]
+const short SOS_DATA[]
 ```
 
 | | |
@@ -476,7 +476,7 @@ const int SOS_DATA[]
 ### C2　OK の並びを書く（Lv1）
 
 ```c
-const int OK_DATA[]
+const short OK_DATA[]
 ```
 
 | | |
@@ -494,7 +494,7 @@ const int OK_DATA[]
 ### C3　SOS と OK をつなげて書く（Lv1）
 
 ```c
-const int BOTH_DATA[]
+const short BOTH_DATA[]
 ```
 
 | | |
@@ -512,7 +512,7 @@ const int BOTH_DATA[]
 ### C4　曲の部品の数を返す（Lv3）
 
 ```c
-int song_length(int song)
+short song_length(short song)
 ```
 
 | | |
@@ -531,7 +531,7 @@ int song_length(int song)
 ### C5　曲の n 番目の部品を返す（Lv3）
 
 ```c
-int song_part(int song, int n)
+short song_part(short song, short n)
 ```
 
 | | |
@@ -550,7 +550,7 @@ int song_part(int song, int n)
 ### C6　部品の長さを返す（Lv3）
 
 ```c
-int part_units(int part)
+short part_units(short part)
 ```
 
 | | |
@@ -569,7 +569,7 @@ int part_units(int part)
 ### C7　部品の長さを時間に直す（Lv1）
 
 ```c
-int part_ticks(int part)
+short part_ticks(short part)
 ```
 
 | | |
@@ -585,7 +585,7 @@ int part_ticks(int part)
 ### C8　光る部品か調べる（Lv3）
 
 ```c
-int part_is_light(int part)
+short part_is_light(short part)
 ```
 
 | | |
@@ -603,7 +603,7 @@ int part_is_light(int part)
 ### C9　曲全体の長さを足し算する（Lv4）
 
 ```c
-int song_total_units(int song)
+short song_total_units(short song)
 ```
 
 | | |
@@ -627,7 +627,7 @@ int song_total_units(int song)
 ### D1　再生する曲を覚える（Lv1）
 
 ```c
-void play_set_song(int song)
+void play_set_song(short song)
 ```
 
 | | |
@@ -661,7 +661,7 @@ void play_reset(void)
 ### D3　再生を始める準備をする（Lv1）
 
 ```c
-void play_start(int song)
+void play_start(short song)
 ```
 
 | | |
@@ -678,7 +678,7 @@ void play_start(int song)
 ### D4　今の部品を返す（Lv1）
 
 ```c
-int play_now_part(void)
+short play_now_part(void)
 ```
 
 | | |
@@ -759,7 +759,7 @@ void play_next_if_done(void)
 ### D9　曲が終わったか調べる（Lv2）
 
 ```c
-int play_is_end(void)
+short play_is_end(void)
 ```
 
 | | |
@@ -776,7 +776,7 @@ int play_is_end(void)
 ### D10　長すぎないか調べる（Lv2）
 
 ```c
-int play_is_too_long(void)
+short play_is_too_long(void)
 ```
 
 | | |
@@ -921,7 +921,7 @@ void app_init(void)
 ### E6　準備の 1 秒が終わったか調べる（Lv2）
 
 ```c
-int ready_is_over(void)
+short ready_is_over(void)
 ```
 
 | | |
@@ -938,7 +938,7 @@ int ready_is_over(void)
 ### E7　点滅の「点く番」か調べる（Lv2）
 
 ```c
-int blink_is_on(void)
+short blink_is_on(void)
 ```
 
 | | |
@@ -972,7 +972,7 @@ void show_ready(void)
 ### E9　再生を止める理由があるか調べる（Lv3）
 
 ```c
-int play_must_stop(int button)
+short play_must_stop(short button)
 ```
 
 | | |
@@ -991,7 +991,7 @@ int play_must_stop(int button)
 ### E10　待機中の仕事をする（Lv2）
 
 ```c
-void do_wait(int button)
+void do_wait(short button)
 ```
 
 | | |
@@ -1010,7 +1010,7 @@ void do_wait(int button)
 ### E11　準備中の仕事をする（Lv3）
 
 ```c
-void do_ready(int button)
+void do_ready(short button)
 ```
 
 | | |
@@ -1029,7 +1029,7 @@ void do_ready(int button)
 ### E12　再生中の仕事をする（Lv2）
 
 ```c
-void do_play(int button)
+void do_play(short button)
 ```
 
 | | |
@@ -1151,7 +1151,7 @@ void morse_lamps_off(void)
 ### F6　ボタンの LED を点ける（Lv1）
 
 ```c
-void sw_lamp_on(int no)
+void sw_lamp_on(short no)
 ```
 
 | | |
@@ -1167,7 +1167,7 @@ void sw_lamp_on(int no)
 ### F7　ボタンの LED を消す（Lv1）
 
 ```c
-void sw_lamp_off(int no)
+void sw_lamp_off(short no)
 ```
 
 | | |
@@ -1183,7 +1183,7 @@ void sw_lamp_off(int no)
 ### F8　ボタンが今押されているか調べる（Lv2）
 
 ```c
-int is_sw_down(int no)
+short is_sw_down(short no)
 ```
 
 | | |
@@ -1200,7 +1200,7 @@ int is_sw_down(int no)
 ### F9　そのボタンの曲が選ばれているか調べる（Lv3）
 
 ```c
-int is_song_chosen(int no)
+short is_song_chosen(short no)
 ```
 
 | | |
@@ -1218,7 +1218,7 @@ int is_song_chosen(int no)
 ### F10　ボタンの LED を点ける理由があるか調べる（Lv3）
 
 ```c
-int sw_lamp_must_on(int no)
+short sw_lamp_must_on(short no)
 ```
 
 | | |
@@ -1236,7 +1236,7 @@ int sw_lamp_must_on(int no)
 ### F11　ボタン 1 個分の LED を、点けるか消すかする（Lv2）
 
 ```c
-void sw_lamp_show(int no)
+void sw_lamp_show(short no)
 ```
 
 | | |
@@ -1270,7 +1270,7 @@ void sw_lamps_show(void)
 ### F13　部品に合わせて、短点か長点の LED を点ける（Lv3）
 
 ```c
-void morse_lamps_show(int part)
+void morse_lamps_show(short part)
 ```
 
 | | |

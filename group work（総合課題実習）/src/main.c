@@ -1,7 +1,8 @@
 /* main.c : 完成済み（変更しない）。実機の入口 */
+/* 実機では main から戻る先がないので、戻り値は void にする */
 #include "functions.h"
 
-int main(void)
+void main(void)
 {
     hw_init();
     app_init();

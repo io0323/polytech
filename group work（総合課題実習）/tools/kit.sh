@@ -1,0 +1,28 @@
+#!/bin/sh
+# 答えの入っていない配布用一式を作る。使い方：make kit
+# exercise を配布用の元にするので、誰かの答えが入る前の状態で実行する
+KIT=member_kit
+rm -rf "$KIT" "$KIT.zip"
+mkdir -p "$KIT/docs/images"
+cp -r exercise include test tools Makefile "$KIT/"
+rm -f "$KIT/tools/kit.sh"
+for f in docs/0*.md; do
+    # 一式の外にあるノートへのリンクは、文字だけにする
+    sed 's/\[\([^]]*\)\](\.\.\/\.\.\/.*\.md)/\1/' "$f" > "$KIT/$f"
+done
+cp docs/images/wiring.svg "$KIT/docs/images/"
+cp docs/member_readme.md "$KIT/README.md"
+
+# 念のため、中身を抜いた関数の数を数えて、答えが混ざっていないか確かめる
+WANT=$(grep -h "ここから" exercise/*.c | wc -l | tr -d ' ')
+BLANK=$(awk '/ここから/ { on = 1; code = 0; next }
+             /ここまで/ { if (!code) n++; on = 0; next }
+             on && !/^ *\/\*/ && !/この行を消す/ && NF { code = 1 }
+             END { print n + 0 }' exercise/*.c)
+if [ "$WANT" != "$BLANK" ]; then
+    echo "exercise に答えが入っています（空 $BLANK 個 / 全部 $WANT 個）。配布用は作りません"
+    rm -rf "$KIT"
+    exit 1
+fi
+zip -qr "$KIT.zip" "$KIT" && rm -rf "$KIT"
+echo "$KIT.zip を作りました（中身を抜いた項目 $BLANK 個）"

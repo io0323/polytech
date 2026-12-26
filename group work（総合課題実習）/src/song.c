@@ -7,7 +7,7 @@
  *   ないと : SW0 を押しても走らない
  *   例     : ... --- ... → 部品は 17 個
  */
-static const int SOS_DATA[] = {
+static const short SOS_DATA[] = {
     /* [C1] ここから */
     DOT, GAP, DOT, GAP, DOT,
     CHAR_GAP,
@@ -22,7 +22,7 @@ static const int SOS_DATA[] = {
  *   ないと : SW1 を押しても走らない
  *   例     : --- -.- → 部品は 11 個
  */
-static const int OK_DATA[] = {
+static const short OK_DATA[] = {
     /* [C2] ここから */
     DASH, GAP, DASH, GAP, DASH,
     CHAR_GAP,
@@ -35,7 +35,7 @@ static const int OK_DATA[] = {
  *   ないと : SW2 を押しても走らない
  *   例     : SOS、信号の間、OK → 部品は 29 個
  */
-static const int BOTH_DATA[] = {
+static const short BOTH_DATA[] = {
     /* [C3] ここから */
     DOT, GAP, DOT, GAP, DOT,
     CHAR_GAP,
@@ -50,16 +50,16 @@ static const int BOTH_DATA[] = {
 };
 
 /* 完成済み（変更しない）：並べた部品の数を自動で数える */
-#define SOS_LENGTH  ((int)(sizeof(SOS_DATA) / sizeof(SOS_DATA[0])))
-#define OK_LENGTH   ((int)(sizeof(OK_DATA) / sizeof(OK_DATA[0])))
-#define BOTH_LENGTH ((int)(sizeof(BOTH_DATA) / sizeof(BOTH_DATA[0])))
+#define SOS_LENGTH  ((short)(sizeof(SOS_DATA) / sizeof(SOS_DATA[0])))
+#define OK_LENGTH   ((short)(sizeof(OK_DATA) / sizeof(OK_DATA[0])))
+#define BOTH_LENGTH ((short)(sizeof(BOTH_DATA) / sizeof(BOTH_DATA[0])))
 
 /* [C4] Lv3  曲の部品の数を返す
  *   目的   : どこまで進んだら曲が終わりかを知るため
  *   ないと : 曲が終わらない
  *   例     : SONG_SOS → 17、SONG_NONE → 0
  */
-int song_length(int song)
+short song_length(short song)
 {
     /* [C4] ここから */
     if (song == SONG_SOS) {
@@ -80,7 +80,7 @@ int song_length(int song)
  *   ないと : 次に何を出すか分からない
  *   例     : song_part(SONG_SOS, 0) → DOT
  */
-int song_part(int song, int n)
+short song_part(short song, short n)
 {
     /* [C5] ここから */
     if (song == SONG_SOS) {
@@ -101,7 +101,7 @@ int song_part(int song, int n)
  *   ないと : 点と線の区別がつかない
  *   例     : DOT → 1、DASH → 3、SONG_GAP → 7
  */
-int part_units(int part)
+short part_units(short part)
 {
     /* [C6] ここから */
     if (part == DASH) {
@@ -122,7 +122,7 @@ int part_units(int part)
  *   ないと : 一瞬で曲が終わる
  *   例     : DOT → 20 回（0.2 秒）、DASH → 60 回（0.6 秒）
  */
-int part_ticks(int part)
+short part_ticks(short part)
 {
     /* [C7] ここから */
     return part_units(part) * UNIT_TICKS;
@@ -134,7 +134,7 @@ int part_ticks(int part)
  *   ないと : 休みの間も走り続ける
  *   例     : DOT → 1、DASH → 1、GAP → 0
  */
-int part_is_light(int part)
+short part_is_light(short part)
 {
     /* [C8] ここから */
     if (part == DOT) {
@@ -152,10 +152,10 @@ int part_is_light(int part)
  *   ないと : 並べ間違いに、走らせるまで気付かない
  *   例     : SONG_SOS → 27、SONG_OK → 23、SONG_BOTH → 57
  */
-int song_total_units(int song)
+short song_total_units(short song)
 {
-    int n;
-    int total = 0;
+    short n;
+    short total = 0;
 
     /* [C9] ここから */
     for (n = 0; n < song_length(song); n++) {
