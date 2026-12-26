@@ -45,8 +45,8 @@ typedef char check_short_is_16bit[(sizeof(short) == 2) ? 1 : -1];
 
 /* ---- 端子の番号（60 = P60） ---- */
 #define PIN_SW0      50        /* SW1〜SW3 は 51、52、53 */
-#define PIN_ORANGE   60        /* 橙の LED（0 で点灯） */
-#define PIN_GREEN    64        /* 緑の LED（0 で点灯） */
+#define PIN_ORANGE   60        /* 橙の LED（H8マイコン備え付け）。0 で点灯 */
+#define PIN_GREEN    64        /* 緑の LED（H8マイコン備え付け）。0 で点灯 */
 #define PIN_M1_A     30        /* モータ M1 の向き */
 #define PIN_M1_B     31
 #define PIN_M2_A     32        /* モータ M2 の向き */
@@ -59,7 +59,7 @@ typedef char check_short_is_16bit[(sizeof(short) == 2) ? 1 : -1];
 #define PIN_DASH     70        /* LED3：長点 */
 #define PIN_LAMP0    14        /* LED4（SW0 用）。LED5〜LED7 は 15、16、17 */
 
-/* ---- 前進の組み合わせ。初日に実機で確認して直す ---- */
+/* ---- 前進の組み合わせ。2 日目に実機で確認して直す ---- */
 #define FORWARD_M1_A 1
 #define FORWARD_M1_B 0
 #define FORWARD_M2_A 1
