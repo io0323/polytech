@@ -12,7 +12,9 @@ polytech/
 │   │   ├── 01_control_functions/   # 制御文と関数
 │   │   ├── 02_arrays_pointers/     # 配列とポインタ
 │   │   ├── 03_structures_unions/   # 構造体と共用体
-│   │   └── 04_file_operations/     # ファイル操作
+│   │   ├── 04_file_operations/     # ファイル操作
+│   │   ├── 21st Century C， 2nd Edition/  # 書籍の要約・チートシート
+│   │   └── Cクイックリファレンス 第2版/    # 言語・標準ライブラリのリファレンス
 │   ├── electronics（電子回路）/    # 電子回路スタディノート
 │   │   ├── 01_electrical_theory/            # 電気理論
 │   │   ├── 02_digital_circuits/             # デジタル回路
