@@ -12,9 +12,7 @@ short app_song;     /* 選ばれたモールス信号 */
  */
 void app_timer_up(void)
 {
-    /* [E1] ここから */
     app_timer++;
-    /* [E1] ここまで */
 }
 
 /* [E2] Lv1  「待機」に切り替える
@@ -23,10 +21,8 @@ void app_timer_up(void)
  */
 void go_wait(void)
 {
-    /* [E2] ここから */
     app_state = STATE_WAIT;
     app_timer = 0;
-    /* [E2] ここまで */
 }
 
 /* [E3] Lv1  「準備」に切り替える
@@ -35,10 +31,8 @@ void go_wait(void)
  */
 void go_ready(void)
 {
-    /* [E3] ここから */
     app_state = STATE_READY;
     app_timer = 0;
-    /* [E3] ここまで */
 }
 
 /* [E4] Lv1  「再生」に切り替える
@@ -47,11 +41,9 @@ void go_ready(void)
  */
 void go_play(void)
 {
-    /* [E4] ここから */
     play_start(app_song);
     app_state = STATE_PLAY;
     app_timer = 0;
-    /* [E4] ここまで */
 }
 
 /* [E5] Lv1  電源を入れた直後の準備をする
@@ -60,10 +52,8 @@ void go_play(void)
  */
 void app_init(void)
 {
-    /* [E5] ここから */
     sw_init();
     go_wait();
-    /* [E5] ここまで */
 }
 
 /* [E6] Lv2  準備の 1 秒が終わったか調べる
@@ -72,12 +62,10 @@ void app_init(void)
  */
 short ready_is_over(void)
 {
-    /* [E6] ここから */
     if (app_timer >= READY_TICKS) {
         return 1;
     }
     return 0;
-    /* [E6] ここまで */
 }
 
 /* [E7] Lv2  点滅の「点く番」か調べる
@@ -86,12 +74,10 @@ short ready_is_over(void)
  */
 short blink_is_on(void)
 {
-    /* [E7] ここから */
     if ((app_timer / BLINK_TICKS) % 2 == 0) {
         return 1;
     }
     return 0;
-    /* [E7] ここまで */
 }
 
 /* [E8] Lv2  準備中の点滅を見せる
@@ -100,13 +86,11 @@ short blink_is_on(void)
  */
 void show_ready(void)
 {
-    /* [E8] ここから */
     if (blink_is_on() == 1) {
         show_wait();
     } else {
         show_stop();
     }
-    /* [E8] ここまで */
 }
 
 /* [E9] Lv3  再生を止める理由があるか調べる
@@ -115,7 +99,6 @@ void show_ready(void)
  */
 short play_must_stop(short button)
 {
-    /* [E9] ここから */
     if (is_stop_button(button) == 1) {
         return 1;
     }
@@ -126,7 +109,6 @@ short play_must_stop(short button)
         return 1;
     }
     return 0;
-    /* [E9] ここまで */
 }
 
 /* [E10] Lv3  待機中の仕事をする
@@ -135,7 +117,6 @@ short play_must_stop(short button)
  */
 void do_wait(short button)
 {
-    /* [E10] ここから */
     show_wait();
     if (is_play_button(button) == 1) {
         app_song = sw_to_song(button);
@@ -144,7 +125,6 @@ void do_wait(short button)
     if (is_stage_button(button) == 1) {
         stage_next();
     }
-    /* [E10] ここまで */
 }
 
 /* [E11] Lv3  準備中の仕事をする
@@ -153,7 +133,6 @@ void do_wait(short button)
  */
 void do_ready(short button)
 {
-    /* [E11] ここから */
     show_ready();
     app_timer_up();
     if (ready_is_over() == 1) {
@@ -162,7 +141,6 @@ void do_ready(short button)
     if (is_stop_button(button) == 1) {
         go_wait();
     }
-    /* [E11] ここまで */
 }
 
 /* [E12] Lv2  再生中の仕事をする
@@ -171,14 +149,12 @@ void do_ready(short button)
  */
 void do_play(short button)
 {
-    /* [E12] ここから */
     if (play_must_stop(button) == 1) {
         show_stop();
         go_wait();
     } else {
         play_tick();
     }
-    /* [E12] ここまで */
 }
 
 /* [E13] Lv4  0.01 秒待つ
@@ -189,11 +165,9 @@ void wait_tick(void)
 {
     volatile short i;
 
-    /* [E13] ここから */
     for (i = 0; i < WAIT_LOOP; i++) {
         ;
     }
-    /* [E13] ここまで */
 }
 
 /* 完成済み（変更しない）

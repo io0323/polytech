@@ -9,7 +9,6 @@ short song_round;    /* 何回終わったか（0〜10） */
  *   目的 : SW0 で流すモールス信号を用意する
  */
 static const short SOS_DATA[] = {
-    /* [C1] ここから */
     /* 手順 1 : S を並べる：DOT, GAP, DOT, GAP, DOT, */
     /* 手順 2 : 文字の間を入れる：CHAR_GAP, */
     /* 手順 3 : O を並べる：DASH, GAP, DASH, GAP, DASH, */
@@ -18,7 +17,6 @@ static const short SOS_DATA[] = {
     /* 手順 6 : 最後に、次の回までの間を入れる：SONG_GAP（カンマなし） */
 
     GAP    /* 書けたら、この行を消す */
-    /* [C1] ここまで */
 };
 
 /* [C2] Lv1  OK の並びを書く
@@ -26,14 +24,12 @@ static const short SOS_DATA[] = {
  *   目的 : SW1 で流すモールス信号を用意する
  */
 static const short OK_DATA[] = {
-    /* [C2] ここから */
     /* 手順 1 : O を並べる（C1 と同じ） */
     /* 手順 2 : 文字の間を入れる：CHAR_GAP, */
     /* 手順 3 : K を並べる：DASH, GAP, DOT, GAP, DASH, */
     /* 手順 4 : 最後に、次の回までの間を入れる：SONG_GAP（カンマなし） */
 
     GAP    /* 書けたら、この行を消す */
-    /* [C2] ここまで */
 };
 
 /* [C3] Lv1  くり返しの回数を 0 に戻す
@@ -42,10 +38,8 @@ static const short OK_DATA[] = {
  */
 void round_reset(void)
 {
-    /* [C3] ここから */
     /* 手順 1 : song_round に 0 を入れる */
 
-    /* [C3] ここまで */
 }
 
 /* 完成済み（変更しない）：並べた部品の数を自動で数える */
@@ -58,13 +52,11 @@ void round_reset(void)
  */
 short song_length(short song)
 {
-    /* [C4] ここから */
     /* 手順 1 : もし song が SONG_SOS なら、SOS_LENGTH を返す */
     /* 手順 2 : もし song が SONG_OK なら、OK_LENGTH を返す */
     /* 手順 3 : どちらでもなければ、0 を返す */
 
     return -1;    /* 書けたら、この行を消す */
-    /* [C4] ここまで */
 }
 
 /* [C5] Lv3  モールス信号の n 番目の部品を返す
@@ -73,13 +65,11 @@ short song_length(short song)
  */
 short song_part(short song, short n)
 {
-    /* [C5] ここから */
     /* 手順 1 : もし song が SONG_SOS なら、SOS_DATA[n] を返す */
     /* 手順 2 : もし song が SONG_OK なら、OK_DATA[n] を返す */
     /* 手順 3 : どちらでもなければ、GAP を返す */
 
     return -1;    /* 書けたら、この行を消す */
-    /* [C5] ここまで */
 }
 
 /* [C6] Lv3  部品の長さを返す
@@ -88,14 +78,12 @@ short song_part(short song, short n)
  */
 short part_units(short part)
 {
-    /* [C6] ここから */
     /* 手順 1 : もし part が DASH なら、3 を返す */
     /* 手順 2 : もし part が CHAR_GAP なら、3 を返す */
     /* 手順 3 : もし part が SONG_GAP なら、7 を返す */
     /* 手順 4 : どれでもなければ（DOT と GAP）、1 を返す */
 
     return -1;    /* 書けたら、この行を消す */
-    /* [C6] ここまで */
 }
 
 /* [C7] Lv1  部品の長さを時間に直す
@@ -104,11 +92,9 @@ short part_units(short part)
  */
 short part_ticks(short part)
 {
-    /* [C7] ここから */
     /* 手順 1 : part_units(part) に UNIT_TICKS を掛けた値を返す */
 
     return -1;    /* 書けたら、この行を消す */
-    /* [C7] ここまで */
 }
 
 /* [C8] Lv3  光る部品か調べる
@@ -117,13 +103,11 @@ short part_ticks(short part)
  */
 short part_is_light(short part)
 {
-    /* [C8] ここから */
     /* 手順 1 : もし part が DOT なら、1 を返す */
     /* 手順 2 : もし part が DASH なら、1 を返す */
     /* 手順 3 : どちらでもなければ、0 を返す */
 
     return -1;    /* 書けたら、この行を消す */
-    /* [C8] ここまで */
 }
 
 /* [C9] Lv4  モールス信号全体の長さを足し算する
@@ -135,13 +119,11 @@ short song_total_units(short song)
     short n;
     short total = 0;
 
-    /* [C9] ここから */
     /* 手順 1 : n を 0 から始めて、song_length(song) より小さい間くり返す */
     /*        くり返しの中で、total に part_units(song_part(song, n)) を足す */
     /* 手順 2 : くり返しが終わったら、total を返す */
 
     return -1;    /* 書けたら、この行を消す */
-    /* [C9] ここまで */
 }
 
 /* [C10] Lv1  くり返しの回数を 1 増やす
@@ -150,10 +132,8 @@ short song_total_units(short song)
  */
 void round_up(void)
 {
-    /* [C10] ここから */
     /* 手順 1 : song_round を 1 増やす */
 
-    /* [C10] ここまで */
 }
 
 /* [C11] Lv2  10 回終わったか調べる
@@ -162,12 +142,10 @@ void round_up(void)
  */
 short round_is_end(void)
 {
-    /* [C11] ここから */
     /* 手順 1 : もし song_round が REPEAT_COUNT 以上なら、1 を返す */
     /* 手順 2 : そうでなければ、0 を返す */
 
     return -1;    /* 書けたら、この行を消す */
-    /* [C11] ここまで */
 }
 
 /* [C12] Lv2  後ろへ走るモールス信号か調べる
@@ -176,10 +154,8 @@ short round_is_end(void)
  */
 short song_is_back(short song)
 {
-    /* [C12] ここから */
     /* 手順 1 : もし song が SONG_OK なら、1 を返す */
     /* 手順 2 : そうでなければ、0 を返す */
 
     return -1;    /* 書けたら、この行を消す */
-    /* [C12] ここまで */
 }

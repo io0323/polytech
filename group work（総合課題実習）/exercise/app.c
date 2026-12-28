@@ -12,10 +12,8 @@ short app_song;     /* 選ばれたモールス信号 */
  */
 void app_timer_up(void)
 {
-    /* [E1] ここから */
     /* 手順 1 : app_timer を 1 増やす */
 
-    /* [E1] ここまで */
 }
 
 /* [E2] Lv1  「待機」に切り替える
@@ -24,11 +22,9 @@ void app_timer_up(void)
  */
 void go_wait(void)
 {
-    /* [E2] ここから */
     /* 手順 1 : app_state に STATE_WAIT を入れる */
     /* 手順 2 : app_timer に 0 を入れる */
 
-    /* [E2] ここまで */
 }
 
 /* [E3] Lv1  「準備」に切り替える
@@ -37,11 +33,9 @@ void go_wait(void)
  */
 void go_ready(void)
 {
-    /* [E3] ここから */
     /* 手順 1 : app_state に STATE_READY を入れる */
     /* 手順 2 : app_timer に 0 を入れる */
 
-    /* [E3] ここまで */
 }
 
 /* [E4] Lv1  「再生」に切り替える
@@ -50,12 +44,10 @@ void go_ready(void)
  */
 void go_play(void)
 {
-    /* [E4] ここから */
     /* 手順 1 : play_start(app_song) を呼ぶ */
     /* 手順 2 : app_state に STATE_PLAY を入れる */
     /* 手順 3 : app_timer に 0 を入れる */
 
-    /* [E4] ここまで */
 }
 
 /* [E5] Lv1  電源を入れた直後の準備をする
@@ -64,11 +56,9 @@ void go_play(void)
  */
 void app_init(void)
 {
-    /* [E5] ここから */
     /* 手順 1 : sw_init を呼ぶ */
     /* 手順 2 : go_wait を呼ぶ */
 
-    /* [E5] ここまで */
 }
 
 /* [E6] Lv2  準備の 1 秒が終わったか調べる
@@ -77,12 +67,10 @@ void app_init(void)
  */
 short ready_is_over(void)
 {
-    /* [E6] ここから */
     /* 手順 1 : もし app_timer が READY_TICKS 以上なら、1 を返す */
     /* 手順 2 : そうでなければ、0 を返す */
 
     return -1;    /* 書けたら、この行を消す */
-    /* [E6] ここまで */
 }
 
 /* [E7] Lv2  点滅の「点く番」か調べる
@@ -91,12 +79,10 @@ short ready_is_over(void)
  */
 short blink_is_on(void)
 {
-    /* [E7] ここから */
     /* 手順 1 : もし (app_timer / BLINK_TICKS) % 2 が 0 なら、1 を返す */
     /* 手順 2 : そうでなければ、0 を返す */
 
     return -1;    /* 書けたら、この行を消す */
-    /* [E7] ここまで */
 }
 
 /* [E8] Lv2  準備中の点滅を見せる
@@ -105,11 +91,9 @@ short blink_is_on(void)
  */
 void show_ready(void)
 {
-    /* [E8] ここから */
     /* 手順 1 : もし blink_is_on() が 1 なら、show_wait を呼ぶ（緑が点く） */
     /* 手順 2 : そうでなければ、show_stop を呼ぶ（消える） */
 
-    /* [E8] ここまで */
 }
 
 /* [E9] Lv3  再生を止める理由があるか調べる
@@ -118,14 +102,12 @@ void show_ready(void)
  */
 short play_must_stop(short button)
 {
-    /* [E9] ここから */
     /* 手順 1 : もし is_stop_button(button) が 1 なら、1 を返す（停止ボタン） */
     /* 手順 2 : もし round_is_end() が 1 なら、1 を返す（10 回の終わり） */
     /* 手順 3 : もし play_is_too_long() が 1 なら、1 を返す（長すぎ） */
     /* 手順 4 : どれでもなければ、0 を返す */
 
     return -1;    /* 書けたら、この行を消す */
-    /* [E9] ここまで */
 }
 
 /* [E10] Lv3  待機中の仕事をする
@@ -134,14 +116,12 @@ short play_must_stop(short button)
  */
 void do_wait(short button)
 {
-    /* [E10] ここから */
     /* 手順 1 : show_wait を呼ぶ */
     /* 手順 2 : もし is_play_button(button) が 1 なら、次の 2 つをする */
     /*        app_song に sw_to_song(button) の値を入れる */
     /*        go_ready を呼ぶ */
     /* 手順 3 : もし is_stage_button(button) が 1 なら、stage_next を呼ぶ */
 
-    /* [E10] ここまで */
 }
 
 /* [E11] Lv3  準備中の仕事をする
@@ -150,13 +130,11 @@ void do_wait(short button)
  */
 void do_ready(short button)
 {
-    /* [E11] ここから */
     /* 手順 1 : show_ready を呼ぶ */
     /* 手順 2 : app_timer_up を呼ぶ */
     /* 手順 3 : もし ready_is_over() が 1 なら、go_play を呼ぶ */
     /* 手順 4 : もし is_stop_button(button) が 1 なら、go_wait を呼ぶ（停止を優先するので最後に書く） */
 
-    /* [E11] ここまで */
 }
 
 /* [E12] Lv2  再生中の仕事をする
@@ -165,13 +143,11 @@ void do_ready(short button)
  */
 void do_play(short button)
 {
-    /* [E12] ここから */
     /* 手順 1 : もし play_must_stop(button) が 1 なら、次の 2 つをする */
     /*        show_stop を呼ぶ */
     /*        go_wait を呼ぶ */
     /* 手順 2 : そうでなければ、play_tick を呼ぶ */
 
-    /* [E12] ここまで */
 }
 
 /* [E13] Lv4  0.01 秒待つ
@@ -182,10 +158,8 @@ void wait_tick(void)
 {
     volatile short i;
 
-    /* [E13] ここから */
     /* 手順 1 : i を 0 から始めて、WAIT_LOOP より小さい間くり返す（中身は ; だけ） */
 
-    /* [E13] ここまで */
 }
 
 /* 完成済み（変更しない）

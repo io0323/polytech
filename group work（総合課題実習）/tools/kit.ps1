@@ -13,12 +13,17 @@ $want = 0
 $blank = 0
 foreach ($f in Get-ChildItem -LiteralPath 'exercise' -Filter '*.c') {
     if ($f.Name -like 'member*') { continue }    # ステージには仮実装を入れて配る
-    $on = $false
+    $on = $false      # 番号のコメントを見つけて、} がまだ来ていない
+    $in = $false      # { と } の間
     $code = $false
     foreach ($line in [IO.File]::ReadAllLines($f.FullName, $utf8)) {
-        if ($line.Contains('ここから')) { $want++; $on = $true; $code = $false; continue }
-        if ($line.Contains('ここまで')) { if (-not $code) { $blank++ }; $on = $false; continue }
-        if ($on -and $line.Trim() -and $line -notmatch '^ */\*' -and -not $line.Contains('この行を消す')) { $code = $true }
+        if ($line -match '^/\* \[[A-F][0-9]+\] ') { $want++; $on = $true; $in = $false; $code = $false; continue }
+        if (-not $on) { continue }
+        if (-not $in) { if ($line -match '\{\s*$') { $in = $true }; continue }
+        if ($line.StartsWith('}')) { if (-not $code) { $blank++ }; $on = $false; continue }
+        # 空行、コメント、最初から書いてある変数の宣言、仮の行は、実装と数えない
+        if (-not $line.Trim() -or $line -match '^\s*/\*' -or $line -match '^\s+(volatile )?short \w+( = \w+)?;\s*$' -or $line.Contains('この行を消す')) { continue }
+        $code = $true
     }
 }
 if ($want -eq 0 -or $want -ne $blank) {

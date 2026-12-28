@@ -11,10 +11,8 @@ short sw_count[SW_COUNT];    /* 違う状態が続いた回数 */
  */
 void sw_count_clear(short no)
 {
-    /* [B1] ここから */
     /* 手順 1 : sw_count[no] に 0 を入れる */
 
-    /* [B1] ここまで */
 }
 
 /* [B2] Lv1  数えた回数を 1 増やす
@@ -23,10 +21,8 @@ void sw_count_clear(short no)
  */
 void sw_count_up(short no)
 {
-    /* [B2] ここから */
     /* 手順 1 : sw_count[no] を 1 増やす */
 
-    /* [B2] ここまで */
 }
 
 /* [B3] Lv1  今の状態を覚える
@@ -35,10 +31,8 @@ void sw_count_up(short no)
  */
 void sw_save(short no, short now)
 {
-    /* [B3] ここから */
     /* 手順 1 : sw_old[no] に now を入れる */
 
-    /* [B3] ここまで */
 }
 
 /* [B4] Lv2  ボタンが押されているか読む
@@ -47,12 +41,10 @@ void sw_save(short no, short now)
  */
 short sw_read(short no)
 {
-    /* [B4] ここから */
     /* 手順 1 : もし pin_read(PIN_SW0 + no) が 0 なら、1 を返す */
     /* 手順 2 : そうでなければ、0 を返す */
 
     return -1;    /* 書けたら、この行を消す */
-    /* [B4] ここまで */
 }
 
 /* [B5] Lv2  前と変わったか調べる
@@ -61,12 +53,10 @@ short sw_read(short no)
  */
 short sw_is_changed(short no, short now)
 {
-    /* [B5] ここから */
     /* 手順 1 : もし now と sw_old[no] が違うなら、1 を返す */
     /* 手順 2 : そうでなければ、0 を返す */
 
     return -1;    /* 書けたら、この行を消す */
-    /* [B5] ここまで */
 }
 
 /* [B6] Lv2  十分に続いたか調べる
@@ -75,12 +65,10 @@ short sw_is_changed(short no, short now)
  */
 short sw_is_steady(short no)
 {
-    /* [B6] ここから */
     /* 手順 1 : もし sw_count[no] が STEADY_COUNT 以上なら、1 を返す */
     /* 手順 2 : そうでなければ、0 を返す */
 
     return -1;    /* 書けたら、この行を消す */
-    /* [B6] ここまで */
 }
 
 /* [B7] Lv2  停止ボタンか調べる
@@ -89,12 +77,10 @@ short sw_is_steady(short no)
  */
 short is_stop_button(short no)
 {
-    /* [B7] ここから */
     /* 手順 1 : もし no が SW_STOP と等しいなら、1 を返す */
     /* 手順 2 : そうでなければ、0 を返す */
 
     return -1;    /* 書けたら、この行を消す */
-    /* [B7] ここまで */
 }
 
 /* [B8] Lv3  ボタンの番号をモールス信号に直す
@@ -103,13 +89,11 @@ short is_stop_button(short no)
  */
 short sw_to_song(short no)
 {
-    /* [B8] ここから */
     /* 手順 1 : もし no が SW_SOS なら、SONG_SOS を返す */
     /* 手順 2 : もし no が SW_OK なら、SONG_OK を返す */
     /* 手順 3 : どちらでもなければ、SONG_NONE を返す */
 
     return -1;    /* 書けたら、この行を消す */
-    /* [B8] ここまで */
 }
 
 /* [B9] Lv2  モールス信号のボタンか調べる
@@ -118,12 +102,10 @@ short sw_to_song(short no)
  */
 short is_play_button(short no)
 {
-    /* [B9] ここから */
     /* 手順 1 : もし sw_to_song(no) が SONG_NONE と等しいなら、0 を返す */
     /* 手順 2 : そうでなければ、1 を返す */
 
     return -1;    /* 書けたら、この行を消す */
-    /* [B9] ここまで */
 }
 
 /* [B10] Lv4  4 個のボタンを最初の状態にする
@@ -134,12 +116,10 @@ void sw_init(void)
 {
     short i;
 
-    /* [B10] ここから */
     /* 手順 1 : i を 0 から始めて、SW_COUNT より小さい間くり返す */
     /*        くり返しの中で、sw_save(i, 1) を呼ぶ */
     /*        くり返しの中で、sw_count_clear(i) を呼ぶ */
 
-    /* [B10] ここまで */
 }
 
 /* 完成済み（変更しない）
@@ -170,13 +150,11 @@ short sw_find(void)
     short i;
     short result = SW_NONE;
 
-    /* [B11] ここから */
     /* 手順 1 : i を 0 から始めて、SW_COUNT より小さい間くり返す */
     /*        くり返しの中で、もし sw_check(i) が 1 なら、result に i を入れる */
     /* 手順 2 : くり返しが終わったら、result を返す（途中で返さない） */
 
     return -1;    /* 書けたら、この行を消す */
-    /* [B11] ここまで */
 }
 
 /* [B12] Lv2  ステージのボタンか調べる
@@ -185,10 +163,8 @@ short sw_find(void)
  */
 short is_stage_button(short no)
 {
-    /* [B12] ここから */
     /* 手順 1 : もし no が SW_STAGE と等しいなら、1 を返す */
     /* 手順 2 : そうでなければ、0 を返す */
 
     return -1;    /* 書けたら、この行を消す */
-    /* [B12] ここまで */
 }

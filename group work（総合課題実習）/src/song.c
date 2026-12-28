@@ -9,14 +9,12 @@ short song_round;    /* 何回終わったか（0〜10） */
  *   目的 : SW0 で流すモールス信号を用意する
  */
 static const short SOS_DATA[] = {
-    /* [C1] ここから */
     DOT, GAP, DOT, GAP, DOT,
     CHAR_GAP,
     DASH, GAP, DASH, GAP, DASH,
     CHAR_GAP,
     DOT, GAP, DOT, GAP, DOT,
     SONG_GAP
-    /* [C1] ここまで */
 };
 
 /* [C2] Lv1  OK の並びを書く
@@ -24,12 +22,10 @@ static const short SOS_DATA[] = {
  *   目的 : SW1 で流すモールス信号を用意する
  */
 static const short OK_DATA[] = {
-    /* [C2] ここから */
     DASH, GAP, DASH, GAP, DASH,
     CHAR_GAP,
     DASH, GAP, DOT, GAP, DASH,
     SONG_GAP
-    /* [C2] ここまで */
 };
 
 /* [C3] Lv1  くり返しの回数を 0 に戻す
@@ -38,9 +34,7 @@ static const short OK_DATA[] = {
  */
 void round_reset(void)
 {
-    /* [C3] ここから */
     song_round = 0;
-    /* [C3] ここまで */
 }
 
 /* 完成済み（変更しない）：並べた部品の数を自動で数える */
@@ -53,7 +47,6 @@ void round_reset(void)
  */
 short song_length(short song)
 {
-    /* [C4] ここから */
     if (song == SONG_SOS) {
         return SOS_LENGTH;
     }
@@ -61,7 +54,6 @@ short song_length(short song)
         return OK_LENGTH;
     }
     return 0;
-    /* [C4] ここまで */
 }
 
 /* [C5] Lv3  モールス信号の n 番目の部品を返す
@@ -70,7 +62,6 @@ short song_length(short song)
  */
 short song_part(short song, short n)
 {
-    /* [C5] ここから */
     if (song == SONG_SOS) {
         return SOS_DATA[n];
     }
@@ -78,7 +69,6 @@ short song_part(short song, short n)
         return OK_DATA[n];
     }
     return GAP;
-    /* [C5] ここまで */
 }
 
 /* [C6] Lv3  部品の長さを返す
@@ -87,7 +77,6 @@ short song_part(short song, short n)
  */
 short part_units(short part)
 {
-    /* [C6] ここから */
     if (part == DASH) {
         return 3;
     }
@@ -98,7 +87,6 @@ short part_units(short part)
         return 7;
     }
     return 1;
-    /* [C6] ここまで */
 }
 
 /* [C7] Lv1  部品の長さを時間に直す
@@ -107,9 +95,7 @@ short part_units(short part)
  */
 short part_ticks(short part)
 {
-    /* [C7] ここから */
     return part_units(part) * UNIT_TICKS;
-    /* [C7] ここまで */
 }
 
 /* [C8] Lv3  光る部品か調べる
@@ -118,7 +104,6 @@ short part_ticks(short part)
  */
 short part_is_light(short part)
 {
-    /* [C8] ここから */
     if (part == DOT) {
         return 1;
     }
@@ -126,7 +111,6 @@ short part_is_light(short part)
         return 1;
     }
     return 0;
-    /* [C8] ここまで */
 }
 
 /* [C9] Lv4  モールス信号全体の長さを足し算する
@@ -138,12 +122,10 @@ short song_total_units(short song)
     short n;
     short total = 0;
 
-    /* [C9] ここから */
     for (n = 0; n < song_length(song); n++) {
         total = total + part_units(song_part(song, n));
     }
     return total;
-    /* [C9] ここまで */
 }
 
 /* [C10] Lv1  くり返しの回数を 1 増やす
@@ -152,9 +134,7 @@ short song_total_units(short song)
  */
 void round_up(void)
 {
-    /* [C10] ここから */
     song_round++;
-    /* [C10] ここまで */
 }
 
 /* [C11] Lv2  10 回終わったか調べる
@@ -163,12 +143,10 @@ void round_up(void)
  */
 short round_is_end(void)
 {
-    /* [C11] ここから */
     if (song_round >= REPEAT_COUNT) {
         return 1;
     }
     return 0;
-    /* [C11] ここまで */
 }
 
 /* [C12] Lv2  後ろへ走るモールス信号か調べる
@@ -177,10 +155,8 @@ short round_is_end(void)
  */
 short song_is_back(short song)
 {
-    /* [C12] ここから */
     if (song == SONG_OK) {
         return 1;
     }
     return 0;
-    /* [C12] ここまで */
 }

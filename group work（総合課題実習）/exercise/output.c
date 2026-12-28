@@ -8,10 +8,8 @@
  */
 void led_orange_on(void)
 {
-    /* [A1] ここから */
     /* 手順 1 : 端子 PIN_ORANGE に 0 を出す（この LED は 0 で点く） */
 
-    /* [A1] ここまで */
 }
 
 /* [A2] Lv1  橙の LED（H8マイコン備え付け）を消す
@@ -20,10 +18,8 @@ void led_orange_on(void)
  */
 void led_orange_off(void)
 {
-    /* [A2] ここから */
     /* 手順 1 : 端子 PIN_ORANGE に 1 を出す（1 で消える） */
 
-    /* [A2] ここまで */
 }
 
 /* [A3] Lv1  緑の LED（H8マイコン備え付け）を点ける
@@ -32,10 +28,8 @@ void led_orange_off(void)
  */
 void led_green_on(void)
 {
-    /* [A3] ここから */
     /* 手順 1 : 端子 PIN_GREEN に 0 を出す（0 で点く） */
 
-    /* [A3] ここまで */
 }
 
 /* [A4] Lv1  緑の LED（H8マイコン備え付け）を消す
@@ -44,10 +38,8 @@ void led_green_on(void)
  */
 void led_green_off(void)
 {
-    /* [A4] ここから */
     /* 手順 1 : 端子 PIN_GREEN に 1 を出す（1 で消える） */
 
-    /* [A4] ここまで */
 }
 
 /* [A5] Lv1  LED を両方消す
@@ -56,11 +48,9 @@ void led_green_off(void)
  */
 void led_all_off(void)
 {
-    /* [A5] ここから */
     /* 手順 1 : led_orange_off を呼ぶ */
     /* 手順 2 : led_green_off を呼ぶ */
 
-    /* [A5] ここまで */
 }
 
 /* [A6] Lv1  左右のモータに力を入れる
@@ -69,11 +59,9 @@ void led_all_off(void)
  */
 void motor_power_on(void)
 {
-    /* [A6] ここから */
     /* 手順 1 : 端子 PIN_M1_POWER に 1 を出す */
     /* 手順 2 : 端子 PIN_M2_POWER に 1 を出す */
 
-    /* [A6] ここまで */
 }
 
 /* [A7] Lv1  左右のモータの力を切る
@@ -82,11 +70,9 @@ void motor_power_on(void)
  */
 void motor_power_off(void)
 {
-    /* [A7] ここから */
     /* 手順 1 : 端子 PIN_M1_POWER に 0 を出す */
     /* 手順 2 : 端子 PIN_M2_POWER に 0 を出す */
 
-    /* [A7] ここまで */
 }
 
 /* [A8] Lv1  車輪の向きを「前」にする
@@ -95,13 +81,11 @@ void motor_power_off(void)
  */
 void motor_set_forward(void)
 {
-    /* [A8] ここから */
     /* 手順 1 : 端子 PIN_M1_A に FORWARD_M1_A を出す */
     /* 手順 2 : 端子 PIN_M1_B に FORWARD_M1_B を出す */
     /* 手順 3 : 端子 PIN_M2_A に FORWARD_M2_A を出す */
     /* 手順 4 : 端子 PIN_M2_B に FORWARD_M2_B を出す */
 
-    /* [A8] ここまで */
 }
 
 /* [A9] Lv1  車輪の向きを「なし」にする
@@ -110,13 +94,11 @@ void motor_set_forward(void)
  */
 void motor_set_free(void)
 {
-    /* [A9] ここから */
     /* 手順 1 : 端子 PIN_M1_A に 0 を出す */
     /* 手順 2 : 端子 PIN_M1_B に 0 を出す */
     /* 手順 3 : 端子 PIN_M2_A に 0 を出す */
     /* 手順 4 : 端子 PIN_M2_B に 0 を出す */
 
-    /* [A9] ここまで */
 }
 
 /* [A10] Lv1  前に走る
@@ -125,11 +107,9 @@ void motor_set_free(void)
  */
 void motor_forward(void)
 {
-    /* [A10] ここから */
     /* 手順 1 : motor_set_forward を呼ぶ（先に向き） */
     /* 手順 2 : motor_power_on を呼ぶ（あとから力） */
 
-    /* [A10] ここまで */
 }
 
 /* [A11] Lv1  車輪を止める
@@ -138,11 +118,9 @@ void motor_forward(void)
  */
 void motor_stop(void)
 {
-    /* [A11] ここから */
     /* 手順 1 : motor_power_off を呼ぶ（先に力を切る） */
     /* 手順 2 : motor_set_free を呼ぶ */
 
-    /* [A11] ここまで */
 }
 
 /* [A12] Lv1  「休み」の見た目にする
@@ -151,12 +129,10 @@ void motor_stop(void)
  */
 void show_stop(void)
 {
-    /* [A12] ここから */
     /* 手順 1 : motor_stop を呼ぶ */
     /* 手順 2 : led_all_off を呼ぶ */
     /* 手順 3 : morse_lamps_off を呼ぶ（LED3〜LED6） */
 
-    /* [A12] ここまで */
 }
 
 /* [A13] Lv1  「待機中」の見た目にする
@@ -165,12 +141,10 @@ void show_stop(void)
  */
 void show_wait(void)
 {
-    /* [A13] ここから */
     /* 手順 1 : motor_stop を呼ぶ */
     /* 手順 2 : led_orange_off を呼ぶ */
     /* 手順 3 : led_green_on を呼ぶ */
 
-    /* [A13] ここまで */
 }
 
 /* [A14] Lv1  「符号を出している」見た目にする
@@ -179,12 +153,10 @@ void show_wait(void)
  */
 void show_run(void)
 {
-    /* [A14] ここから */
     /* 手順 1 : led_green_off を呼ぶ */
     /* 手順 2 : led_orange_on を呼ぶ */
     /* 手順 3 : motor_forward を呼ぶ */
 
-    /* [A14] ここまで */
 }
 
 /* [A15] Lv1  車輪の向きを「後ろ」にする
@@ -193,13 +165,11 @@ void show_run(void)
  */
 void motor_set_back(void)
 {
-    /* [A15] ここから */
     /* 手順 1 : 端子 PIN_M1_A に FORWARD_M1_B を出す（A と B を入れ替える） */
     /* 手順 2 : 端子 PIN_M1_B に FORWARD_M1_A を出す */
     /* 手順 3 : 端子 PIN_M2_A に FORWARD_M2_B を出す */
     /* 手順 4 : 端子 PIN_M2_B に FORWARD_M2_A を出す */
 
-    /* [A15] ここまで */
 }
 
 /* [A16] Lv1  後ろに走る
@@ -208,11 +178,9 @@ void motor_set_back(void)
  */
 void motor_back(void)
 {
-    /* [A16] ここから */
     /* 手順 1 : motor_set_back を呼ぶ（先に向き） */
     /* 手順 2 : motor_power_on を呼ぶ（あとから力） */
 
-    /* [A16] ここまで */
 }
 
 /* [A17] Lv1  「符号を出しながら後ろへ走る」見た目にする
@@ -221,10 +189,8 @@ void motor_back(void)
  */
 void show_back(void)
 {
-    /* [A17] ここから */
     /* 手順 1 : led_green_off を呼ぶ */
     /* 手順 2 : led_orange_on を呼ぶ */
     /* 手順 3 : motor_back を呼ぶ */
 
-    /* [A17] ここまで */
 }

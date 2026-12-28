@@ -11,9 +11,7 @@ short sw_count[SW_COUNT];    /* 違う状態が続いた回数 */
  */
 void sw_count_clear(short no)
 {
-    /* [B1] ここから */
     sw_count[no] = 0;
-    /* [B1] ここまで */
 }
 
 /* [B2] Lv1  数えた回数を 1 増やす
@@ -22,9 +20,7 @@ void sw_count_clear(short no)
  */
 void sw_count_up(short no)
 {
-    /* [B2] ここから */
     sw_count[no]++;
-    /* [B2] ここまで */
 }
 
 /* [B3] Lv1  今の状態を覚える
@@ -33,9 +29,7 @@ void sw_count_up(short no)
  */
 void sw_save(short no, short now)
 {
-    /* [B3] ここから */
     sw_old[no] = now;
-    /* [B3] ここまで */
 }
 
 /* [B4] Lv2  ボタンが押されているか読む
@@ -44,12 +38,10 @@ void sw_save(short no, short now)
  */
 short sw_read(short no)
 {
-    /* [B4] ここから */
     if (pin_read(PIN_SW0 + no) == 0) {
         return 1;
     }
     return 0;
-    /* [B4] ここまで */
 }
 
 /* [B5] Lv2  前と変わったか調べる
@@ -58,12 +50,10 @@ short sw_read(short no)
  */
 short sw_is_changed(short no, short now)
 {
-    /* [B5] ここから */
     if (now != sw_old[no]) {
         return 1;
     }
     return 0;
-    /* [B5] ここまで */
 }
 
 /* [B6] Lv2  十分に続いたか調べる
@@ -72,12 +62,10 @@ short sw_is_changed(short no, short now)
  */
 short sw_is_steady(short no)
 {
-    /* [B6] ここから */
     if (sw_count[no] >= STEADY_COUNT) {
         return 1;
     }
     return 0;
-    /* [B6] ここまで */
 }
 
 /* [B7] Lv2  停止ボタンか調べる
@@ -86,12 +74,10 @@ short sw_is_steady(short no)
  */
 short is_stop_button(short no)
 {
-    /* [B7] ここから */
     if (no == SW_STOP) {
         return 1;
     }
     return 0;
-    /* [B7] ここまで */
 }
 
 /* [B8] Lv3  ボタンの番号をモールス信号に直す
@@ -100,7 +86,6 @@ short is_stop_button(short no)
  */
 short sw_to_song(short no)
 {
-    /* [B8] ここから */
     if (no == SW_SOS) {
         return SONG_SOS;
     }
@@ -108,7 +93,6 @@ short sw_to_song(short no)
         return SONG_OK;
     }
     return SONG_NONE;
-    /* [B8] ここまで */
 }
 
 /* [B9] Lv2  モールス信号のボタンか調べる
@@ -117,12 +101,10 @@ short sw_to_song(short no)
  */
 short is_play_button(short no)
 {
-    /* [B9] ここから */
     if (sw_to_song(no) == SONG_NONE) {
         return 0;
     }
     return 1;
-    /* [B9] ここまで */
 }
 
 /* [B10] Lv4  4 個のボタンを最初の状態にする
@@ -133,12 +115,10 @@ void sw_init(void)
 {
     short i;
 
-    /* [B10] ここから */
     for (i = 0; i < SW_COUNT; i++) {
         sw_save(i, 1);
         sw_count_clear(i);
     }
-    /* [B10] ここまで */
 }
 
 /* 完成済み（変更しない）
@@ -169,14 +149,12 @@ short sw_find(void)
     short i;
     short result = SW_NONE;
 
-    /* [B11] ここから */
     for (i = 0; i < SW_COUNT; i++) {
         if (sw_check(i) == 1) {
             result = i;
         }
     }
     return result;
-    /* [B11] ここまで */
 }
 
 /* [B12] Lv2  ステージのボタンか調べる
@@ -185,10 +163,8 @@ short sw_find(void)
  */
 short is_stage_button(short no)
 {
-    /* [B12] ここから */
     if (no == SW_STAGE) {
         return 1;
     }
     return 0;
-    /* [B12] ここまで */
 }

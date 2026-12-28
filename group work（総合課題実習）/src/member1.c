@@ -10,7 +10,6 @@
  *   例         : HI → DOT, GAP, DOT, GAP, DOT, GAP, DOT, CHAR_GAP, DOT, GAP, DOT, SONG_GAP
  */
 const short MEMBER1_SONG[] = {
-    /* [H1-1] ここから */
     DOT, GAP, DOT, GAP, DOT, GAP, DOT,    /* H */
     CHAR_GAP,
     DOT,    /* E */
@@ -31,7 +30,6 @@ const short MEMBER1_SONG[] = {
     CHAR_GAP,
     DASH, GAP, DOT, GAP, DOT,    /* D */
     SONG_GAP
-    /* [H1-1] ここまで */
 };
 
 /* [H1-2] 踊り方を選ぶ。1 つ目が短点、2 つ目が長点の動き
@@ -39,9 +37,7 @@ const short MEMBER1_SONG[] = {
  *   例         : MOVE_RIGHT, MOVE_BACK → 短点で右回り、長点で後退
  */
 const short MEMBER1_MOVE[2] = {
-    /* [H1-2] ここから */
     MOVE_RIGHT, MOVE_LEFT
-    /* [H1-2] ここまで */
 };
 
 /* [H1-3] LED の光り方を書く
@@ -49,14 +45,12 @@ const short MEMBER1_MOVE[2] = {
  *   最後の行まで進んだら、最初の行に戻る
  */
 const short MEMBER1_LIGHT[][LED_COUNT] = {
-    /* [H1-3] ここから */
     { 1, 0, 0, 0, 0, 0 },
     { 0, 1, 0, 0, 0, 0 },
     { 0, 0, 1, 0, 0, 0 },
     { 0, 0, 0, 1, 0, 0 },
     { 0, 0, 0, 0, 1, 0 },
     { 0, 0, 0, 0, 0, 1 }
-    /* [H1-3] ここまで */
 };
 
 /* 完成済み（変更しない）：並べた数を自動で数える */

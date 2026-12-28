@@ -17,9 +17,7 @@ short lamp_pin(short no)
  */
 void lamp_on(short no)
 {
-    /* [F1] ここから */
     pin_write(lamp_pin(no), 0);
-    /* [F1] ここまで */
 }
 
 /* [F2] Lv1  LED を 1 個消す
@@ -28,9 +26,7 @@ void lamp_on(short no)
  */
 void lamp_off(short no)
 {
-    /* [F2] ここから */
     pin_write(lamp_pin(no), 1);
-    /* [F2] ここまで */
 }
 
 /* [F3] Lv1  符号の LED を 4 個とも点ける
@@ -39,12 +35,10 @@ void lamp_off(short no)
  */
 void morse_lamps_on(void)
 {
-    /* [F3] ここから */
     lamp_on(3);
     lamp_on(4);
     lamp_on(5);
     lamp_on(6);
-    /* [F3] ここまで */
 }
 
 /* [F4] Lv1  符号の LED を 4 個とも消す
@@ -53,12 +47,10 @@ void morse_lamps_on(void)
  */
 void morse_lamps_off(void)
 {
-    /* [F4] ここから */
     lamp_off(3);
     lamp_off(4);
     lamp_off(5);
     lamp_off(6);
-    /* [F4] ここまで */
 }
 
 /* [F5] Lv1  前進と後退の LED を両方消す
@@ -67,10 +59,8 @@ void morse_lamps_off(void)
  */
 void run_lamps_off(void)
 {
-    /* [F5] ここから */
     lamp_off(LED_FORWARD);
     lamp_off(LED_BACK);
-    /* [F5] ここまで */
 }
 
 /* [F6] Lv1  「前進」の LED だけを点ける
@@ -79,10 +69,8 @@ void run_lamps_off(void)
  */
 void forward_lamp_show(void)
 {
-    /* [F6] ここから */
     lamp_on(LED_FORWARD);
     lamp_off(LED_BACK);
-    /* [F6] ここまで */
 }
 
 /* [F7] Lv1  「後退」の LED だけを点ける
@@ -91,10 +79,8 @@ void forward_lamp_show(void)
  */
 void back_lamp_show(void)
 {
-    /* [F7] ここから */
     lamp_off(LED_FORWARD);
     lamp_on(LED_BACK);
-    /* [F7] ここまで */
 }
 
 /* [F8] Lv2  LED を 1 個、点けるか消すかする
@@ -103,13 +89,11 @@ void back_lamp_show(void)
  */
 void lamp_set(short no, short value)
 {
-    /* [F8] ここから */
     if (value == 1) {
         lamp_on(no);
     } else {
         lamp_off(no);
     }
-    /* [F8] ここまで */
 }
 
 /* [F9] Lv3  部品に合わせて、符号の LED を光らせる
@@ -118,7 +102,6 @@ void lamp_set(short no, short value)
  */
 void morse_lamps_show(short part)
 {
-    /* [F9] ここから */
     morse_lamps_off();
     if (part == DASH) {
         morse_lamps_on();
@@ -127,7 +110,6 @@ void morse_lamps_show(short part)
         lamp_on(4);
         lamp_on(5);
     }
-    /* [F9] ここまで */
 }
 
 /* [F10] Lv3  モールス信号に合わせて、前進か後退の LED を点ける
@@ -136,14 +118,12 @@ void morse_lamps_show(short part)
  */
 void run_lamps_show(short song)
 {
-    /* [F10] ここから */
     if (song == SONG_SOS) {
         forward_lamp_show();
     }
     if (song == SONG_OK) {
         back_lamp_show();
     }
-    /* [F10] ここまで */
 }
 
 /* [F11] Lv3  走る準備中か、再生中か調べる
@@ -152,7 +132,6 @@ void run_lamps_show(short song)
  */
 short is_running(void)
 {
-    /* [F11] ここから */
     if (app_state == STATE_READY) {
         return 1;
     }
@@ -160,7 +139,6 @@ short is_running(void)
         return 1;
     }
     return 0;
-    /* [F11] ここまで */
 }
 
 /* [F12] Lv2  前進と後退の LED を見直す
@@ -169,13 +147,11 @@ short is_running(void)
  */
 void song_lamps_show(void)
 {
-    /* [F12] ここから */
     if (is_running() == 1) {
         run_lamps_show(app_song);
     } else {
         run_lamps_off();
     }
-    /* [F12] ここまで */
 }
 
 /* [F13] Lv4  担当者の番号の LED だけを点ける
@@ -186,10 +162,8 @@ void member_lamp_show(short no)
 {
     short i;
 
-    /* [F13] ここから */
     for (i = 1; i <= LED_COUNT; i++) {
         lamp_off(i);
     }
     lamp_on(no);
-    /* [F13] ここまで */
 }

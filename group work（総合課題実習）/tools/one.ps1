@@ -7,14 +7,18 @@ $root = (Get-Location).ProviderPath
 $utf8 = New-Object System.Text.UTF8Encoding $false
 $mods = 'output', 'button', 'song', 'player', 'app', 'lamp'
 
-# 「ここから」と「ここまで」の間の位置を返す。なければ $null
+# 番号のコメント（例：/* [B4] …）のすぐ下にある { と } の間の位置を返す。なければ $null
 function Find-Body([string]$text, [string]$id) {
-    $s = "/* [$id] ここから */"
-    $e = "/* [$id] ここまで */"
-    $i = $text.IndexOf($s, [StringComparison]::Ordinal)
-    $j = $text.IndexOf($e, [StringComparison]::Ordinal)
-    if ($i -lt 0 -or $j -lt 0) { return $null }
-    return @(($i + $s.Length), $j)
+    $o = [StringComparison]::Ordinal
+    $i = $text.IndexOf("/* [$id] ", $o)
+    if ($i -lt 0) { return $null }
+    $i = $text.IndexOf('*/', $i, $o)
+    if ($i -lt 0) { return $null }
+    $i = $text.IndexOf('{', $i)
+    if ($i -lt 0) { return $null }
+    $j = $text.IndexOf("`n}", $i, $o)    # 行の先頭にある }
+    if ($j -lt 0) { return $null }
+    return @(($i + 1), $j)
 }
 
 function Test-One([string]$id) {
@@ -30,7 +34,7 @@ function Test-One([string]$id) {
         $a = Find-Body $src $id
         if ($a) {
             $b = Find-Body $ex $id
-            if (-not $b) { Write-Host "exercise/$m.c に $id の「ここから」「ここまで」がありません"; return 2 }
+            if (-not $b) { Write-Host "exercise/$m.c で $id が見つかりません。番号のコメント（/* [$id] …）と、行の先頭の } を確かめてください"; return 2 }
             $src = $src.Substring(0, $a[0]) + $ex.Substring($b[0], $b[1] - $b[0]) + $src.Substring($a[1])
             $found = $true
         }

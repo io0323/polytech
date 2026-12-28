@@ -13,9 +13,7 @@ short play_time;    /* 始めてからの時間 */
  */
 void play_set_song(short song)
 {
-    /* [D1] ここから */
     play_song = song;
-    /* [D1] ここまで */
 }
 
 /* [D2] Lv1  再生の位置を先頭に戻す
@@ -24,12 +22,10 @@ void play_set_song(short song)
  */
 void play_reset(void)
 {
-    /* [D2] ここから */
     play_pos = 0;
     play_left = 0;
     play_time = 0;
     round_reset();
-    /* [D2] ここまで */
 }
 
 /* [D3] Lv1  再生を始める準備をする
@@ -38,10 +34,8 @@ void play_reset(void)
  */
 void play_start(short song)
 {
-    /* [D3] ここから */
     play_set_song(song);
     play_reset();
-    /* [D3] ここまで */
 }
 
 /* [D4] Lv1  今の部品を返す
@@ -50,9 +44,7 @@ void play_start(short song)
  */
 short play_now_part(void)
 {
-    /* [D4] ここから */
     return song_part(play_song, play_pos);
-    /* [D4] ここまで */
 }
 
 /* [D5] Lv1  今の部品の長さを、残り時間に入れる
@@ -61,9 +53,7 @@ short play_now_part(void)
  */
 void play_load(void)
 {
-    /* [D5] ここから */
     play_left = part_ticks(play_now_part());
-    /* [D5] ここまで */
 }
 
 /* [D6] Lv1  時間を 1 つ進める
@@ -72,10 +62,8 @@ void play_load(void)
  */
 void play_count(void)
 {
-    /* [D6] ここから */
     play_left--;
     play_time++;
-    /* [D6] ここまで */
 }
 
 /* [D7] Lv2  残り時間が 0 のときだけ、セットする
@@ -84,11 +72,9 @@ void play_count(void)
  */
 void play_load_if_empty(void)
 {
-    /* [D7] ここから */
     if (play_left == 0) {
         play_load();
     }
-    /* [D7] ここまで */
 }
 
 /* [D8] Lv2  残り時間が 0 になったら、次の部品へ
@@ -97,11 +83,9 @@ void play_load_if_empty(void)
  */
 void play_next_if_done(void)
 {
-    /* [D8] ここから */
     if (play_left == 0) {
         play_pos++;
     }
-    /* [D8] ここまで */
 }
 
 /* [D9] Lv2  1 回分が終わったか調べる
@@ -110,12 +94,10 @@ void play_next_if_done(void)
  */
 short play_is_song_end(void)
 {
-    /* [D9] ここから */
     if (play_pos >= song_length(play_song)) {
         return 1;
     }
     return 0;
-    /* [D9] ここまで */
 }
 
 /* [D10] Lv2  長すぎないか調べる
@@ -124,12 +106,10 @@ short play_is_song_end(void)
  */
 short play_is_too_long(void)
 {
-    /* [D10] ここから */
     if (play_time >= MAX_PLAY_TICKS) {
         return 1;
     }
     return 0;
-    /* [D10] ここまで */
 }
 
 /* [D11] Lv2  今の部品に合わせて、光と車輪を動かす
@@ -138,14 +118,12 @@ short play_is_too_long(void)
  */
 void play_show(void)
 {
-    /* [D11] ここから */
     if (part_is_light(play_now_part()) == 1) {
         play_run();
     } else {
         show_stop();
     }
     morse_lamps_show(play_now_part());
-    /* [D11] ここまで */
 }
 
 /* [D12] Lv1  再生を 0.01 秒分だけ進める
@@ -154,13 +132,11 @@ void play_show(void)
  */
 void play_tick(void)
 {
-    /* [D12] ここから */
     play_load_if_empty();
     play_show();
     play_count();
     play_next_if_done();
     play_next_round_if_end();
-    /* [D12] ここまで */
 }
 
 /* [D13] Lv1  次の回の先頭に戻る
@@ -169,10 +145,8 @@ void play_tick(void)
  */
 void play_next_round(void)
 {
-    /* [D13] ここから */
     play_pos = 0;
     round_up();
-    /* [D13] ここまで */
 }
 
 /* [D14] Lv2  1 回分が終わったら、次の回へ
@@ -181,11 +155,9 @@ void play_next_round(void)
  */
 void play_next_round_if_end(void)
 {
-    /* [D14] ここから */
     if (play_is_song_end() == 1) {
         play_next_round();
     }
-    /* [D14] ここまで */
 }
 
 /* [D15] Lv2  モールス信号に合わせて、前か後ろへ走る
@@ -194,11 +166,9 @@ void play_next_round_if_end(void)
  */
 void play_run(void)
 {
-    /* [D15] ここから */
     if (song_is_back(play_song) == 1) {
         show_back();
     } else {
         show_run();
     }
-    /* [D15] ここまで */
 }
