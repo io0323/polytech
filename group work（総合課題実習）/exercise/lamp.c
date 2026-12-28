@@ -14,7 +14,6 @@ short lamp_pin(short no)
 /* [F1] Lv1  LED を 1 個点ける
  *   処理 : LED の番号を端子の番号に直し、その端子に 0 を出して点灯する
  *   目的 : 左から何番目かを言うだけで、LED を点けられるようにする
- *   例   : lamp_on(1) → LED1 が点く、lamp_on(6) → LED6 が点く
  */
 void lamp_on(short no)
 {
@@ -27,7 +26,6 @@ void lamp_on(short no)
 /* [F2] Lv1  LED を 1 個消す
  *   処理 : LED の番号を端子の番号に直し、その端子に 1 を出して消灯する
  *   目的 : 左から何番目かを言うだけで、LED を消せるようにする
- *   例   : lamp_off(2) → LED2 が消える
  */
 void lamp_off(short no)
 {
@@ -40,7 +38,6 @@ void lamp_off(short no)
 /* [F3] Lv1  符号の LED を 4 個とも点ける
  *   処理 : LED3、LED4、LED5、LED6 を順番に点灯する
  *   目的 : 長点の間、LED3〜LED6 をまとめて光らせて、遠くからも見えるようにする
- *   例   : 呼ぶと LED3、LED4、LED5、LED6 が点く
  */
 void morse_lamps_on(void)
 {
@@ -56,7 +53,6 @@ void morse_lamps_on(void)
 /* [F4] Lv1  符号の LED を 4 個とも消す
  *   処理 : LED3、LED4、LED5、LED6 を順番に消灯する
  *   目的 : 休みのときや、止まったときに、符号の光を残さない
- *   例   : 呼ぶと LED3、LED4、LED5、LED6 が消える
  */
 void morse_lamps_off(void)
 {
@@ -72,7 +68,6 @@ void morse_lamps_off(void)
 /* [F5] Lv1  前進と後退の LED を両方消す
  *   処理 : LED1（前進）と LED2（後退）を消灯する
  *   目的 : 走っていないときに、向きの LED を残さない
- *   例   : 呼ぶと LED1 も LED2 も消える
  */
 void run_lamps_off(void)
 {
@@ -86,7 +81,6 @@ void run_lamps_off(void)
 /* [F6] Lv1  「前進」の LED だけを点ける
  *   処理 : LED1（前進）を点灯し、LED2（後退）を消灯する
  *   目的 : 前へ走ることを、見ている人に知らせる
- *   例   : 呼ぶと LED1 が点き、LED2 が消える
  */
 void forward_lamp_show(void)
 {
@@ -100,7 +94,6 @@ void forward_lamp_show(void)
 /* [F7] Lv1  「後退」の LED だけを点ける
  *   処理 : LED1（前進）を消灯し、LED2（後退）を点灯する
  *   目的 : 後ろへ走ることを、見ている人に知らせる
- *   例   : 呼ぶと LED1 が消え、LED2 が点く
  */
 void back_lamp_show(void)
 {
@@ -114,7 +107,6 @@ void back_lamp_show(void)
 /* [F8] Lv2  LED を 1 個、点けるか消すかする
  *   処理 : value が 1 なら no 番の LED を点灯し、それ以外なら消灯する
  *   目的 : 担当者が 1 と 0 で書いた光り方を、そのまま LED に出す
- *   例   : lamp_set(3, 1) → LED3 が点く、lamp_set(3, 0) → 消える
  */
 void lamp_set(short no, short value)
 {
@@ -128,7 +120,6 @@ void lamp_set(short no, short value)
 /* [F9] Lv3  部品に合わせて、符号の LED を光らせる
  *   処理 : LED3〜LED6 を消灯してから、長点なら 4 個とも、短点なら LED4 と LED5 を点灯する
  *   目的 : 短点と長点を、長さだけでなく個数でも見分けられるようにする
- *   例   : DASH → 4 個とも点く、DOT → LED4 と LED5 だけ点く、GAP → 4 個とも消える
  */
 void morse_lamps_show(short part)
 {
@@ -145,7 +136,6 @@ void morse_lamps_show(short part)
 /* [F10] Lv3  モールス信号に合わせて、前進か後退の LED を点ける
  *   処理 : SOS なら LED1 だけ、OK なら LED2 だけを点灯する
  *   目的 : SOS は前進、OK は後退。どちらかを LED で見せる
- *   例   : SONG_SOS → LED1 だけ点く、SONG_OK → LED2 だけ点く
  */
 void run_lamps_show(short song)
 {
@@ -159,7 +149,6 @@ void run_lamps_show(short song)
 /* [F11] Lv3  走る準備中か、再生中か調べる
  *   処理 : 状態が準備か再生なら 1、それ以外なら 0 を返す
  *   目的 : 向きの LED を点けてよい場面か判断する
- *   例   : 準備 → 1、再生 → 1、待機 → 0
  */
 short is_running(void)
 {
@@ -175,7 +164,6 @@ short is_running(void)
 /* [F12] Lv2  前進と後退の LED を見直す
  *   処理 : 準備中か再生中なら向きの LED を点灯し、それ以外なら LED1 と LED2 を消灯する
  *   目的 : 止まったあとに、向きの LED が残らないようにする
- *   例   : SOS の再生中 → LED1 だけ点く、待機中 → 両方消える
  */
 void song_lamps_show(void)
 {
@@ -189,7 +177,6 @@ void song_lamps_show(void)
 /* [F13] Lv4  担当者の番号の LED だけを点ける
  *   処理 : LED1〜LED6 をすべて消灯してから、no 番の LED だけを点灯する
  *   目的 : ステージで選んでいる間、何人目かを 1 個の LED で見せる
- *   例   : member_lamp_show(3) → LED3 だけ点き、ほかの 5 個は消える
  */
 void member_lamp_show(short no)
 {

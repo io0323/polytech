@@ -9,7 +9,6 @@ short app_song;     /* 選ばれたモールス信号 */
 /* [E1] Lv1  タイマを 1 増やす
  *   処理 : 準備を始めてからの時間 app_timer を 1 増やす
  *   目的 : 準備の 1 秒と、点滅の間隔を計る
- *   例   : app_timer が 5 → 6
  */
 void app_timer_up(void)
 {
@@ -21,7 +20,6 @@ void app_timer_up(void)
 /* [E2] Lv1  「待機」に切り替える
  *   処理 : 状態を STATE_WAIT（待機）にし、app_timer を 0 にする
  *   目的 : 再生やステージが終わったあと、次のボタンを待てるようにする
- *   例   : 呼ぶと app_state が STATE_WAIT、app_timer が 0
  */
 void go_wait(void)
 {
@@ -34,7 +32,6 @@ void go_wait(void)
 /* [E3] Lv1  「準備」に切り替える
  *   処理 : 状態を STATE_READY（準備）にし、app_timer を 0 にする
  *   目的 : いきなり走ると危ないので、1 秒待つ状態を作る
- *   例   : 呼ぶと app_state が STATE_READY、app_timer が 0
  */
 void go_ready(void)
 {
@@ -47,7 +44,6 @@ void go_ready(void)
 /* [E4] Lv1  「再生」に切り替える
  *   処理 : 選ばれたモールス信号を先頭に設定し、状態を STATE_PLAY（再生）にする
  *   目的 : 前の再生の続きからではなく、最初から再生する
- *   例   : 呼ぶと app_state が STATE_PLAY、モールス信号は先頭
  */
 void go_play(void)
 {
@@ -61,7 +57,6 @@ void go_play(void)
 /* [E5] Lv1  電源を入れた直後の準備をする
  *   処理 : ボタンの状態を初期化してから、待機の状態にする
  *   目的 : 電源を入れた直後の動きを、毎回同じにする
- *   例   : 呼ぶと、待機の状態になる
  */
 void app_init(void)
 {
@@ -74,7 +69,6 @@ void app_init(void)
 /* [E6] Lv2  準備の 1 秒が終わったか調べる
  *   処理 : app_timer が READY_TICKS（1 秒）以上なら 1、短ければ 0 を返す
  *   目的 : 走り出すタイミングを決める
- *   例   : app_timer が 100 → 1、99 → 0
  */
 short ready_is_over(void)
 {
@@ -89,7 +83,6 @@ short ready_is_over(void)
 /* [E7] Lv2  点滅の「点く番」か調べる
  *   処理 : app_timer を BLINK_TICKS で割った商が偶数なら 1、奇数なら 0 を返す
  *   目的 : 0.1 秒ごとの点滅を作る
- *   例   : app_timer が 0〜9 → 1、10〜19 → 0、20〜29 → 1
  */
 short blink_is_on(void)
 {
@@ -104,7 +97,6 @@ short blink_is_on(void)
 /* [E8] Lv2  準備中の点滅を見せる
  *   処理 : 点く番なら緑の LED を点灯し、消える番なら消灯する。モータは停止のまま
  *   目的 : 「もうすぐ走ります」と周りに知らせる
- *   例   : 点く番 → 緑が点灯、消える番 → 消灯
  */
 void show_ready(void)
 {
@@ -120,7 +112,6 @@ void show_ready(void)
 /* [E9] Lv3  再生を止める理由があるか調べる
  *   処理 : 停止ボタン、10 回の終わり、75 秒経過のどれかに当てはまれば 1、なければ 0 を返す
  *   目的 : 止める条件を 1 か所にまとめ、必ず止まるようにする
- *   例   : 停止ボタン → 1、モールス信号の途中で何もなし → 0
  */
 short play_must_stop(short button)
 {
@@ -141,7 +132,6 @@ short play_must_stop(short button)
 /* [E10] Lv3  待機中の仕事をする
  *   処理 : 緑の LED を点灯する。SW0・SW1 ならモールス信号を決めて準備へ、SW2 ならステージへ移る
  *   目的 : 押されたボタンに合わせて、次の状態へ進む
- *   例   : SW1 → モールス信号を OK にして、準備へ。SW2 → ステージへ
  */
 void do_wait(short button)
 {
@@ -160,7 +150,6 @@ void do_wait(short button)
 /* [E11] Lv3  準備中の仕事をする
  *   処理 : 緑の LED を点滅させながら時間を数え、1 秒たてば再生へ、停止ボタンなら待機へ移る
  *   目的 : 走り出す前に、手を離す時間を取る
- *   例   : 停止ボタン → 待機へ、1 秒たった → 再生へ
  */
 void do_ready(short button)
 {
@@ -179,7 +168,6 @@ void do_ready(short button)
 /* [E12] Lv2  再生中の仕事をする
  *   処理 : 止める理由があれば停止して待機へ移り、なければ再生を 0.01 秒分だけ進める
  *   目的 : 再生中でも、いつでも止められるようにする
- *   例   : 停止ボタン → 止まって待機へ
  */
 void do_play(short button)
 {
@@ -196,7 +184,6 @@ void do_play(short button)
 /* [E13] Lv4  0.01 秒待つ
  *   処理 : 何もしないくり返しを WAIT_LOOP 回行い、約 0.01 秒たってから戻る
  *   目的 : モールス信号を、人が読める速さに合わせる
- *   例   : 約 0.01 秒後に戻る（実機で時間を測る）
  */
 void wait_tick(void)
 {
