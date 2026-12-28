@@ -1,6 +1,6 @@
 /* member1.c : 1 人目のステージ（H1）
  * 担当者：
- * 仮実装：MAYDAY … 音声の遭難信号。「助けて」
+ * 仮実装：HELLO WORLD … プログラミングで最初に表示する定番の言葉。「こんにちは、世界」
  *         自分のモールス信号・踊り方・光り方に書きかえる
  * SW2 を押すと、このモールス信号に合わせて踊り、光る */
 #include "functions.h"
@@ -11,17 +11,25 @@
  */
 const short MEMBER1_SONG[] = {
     /* [H1-1] ここから */
-    DASH, GAP, DASH,    /* M */
+    DOT, GAP, DOT, GAP, DOT, GAP, DOT,    /* H */
     CHAR_GAP,
-    DOT, GAP, DASH,    /* A */
+    DOT,    /* E */
     CHAR_GAP,
-    DASH, GAP, DOT, GAP, DASH, GAP, DASH,    /* Y */
+    DOT, GAP, DASH, GAP, DOT, GAP, DOT,    /* L */
+    CHAR_GAP,
+    DOT, GAP, DASH, GAP, DOT, GAP, DOT,    /* L */
+    CHAR_GAP,
+    DASH, GAP, DASH, GAP, DASH,    /* O */
+    SONG_GAP,
+    DOT, GAP, DASH, GAP, DASH,    /* W */
+    CHAR_GAP,
+    DASH, GAP, DASH, GAP, DASH,    /* O */
+    CHAR_GAP,
+    DOT, GAP, DASH, GAP, DOT,    /* R */
+    CHAR_GAP,
+    DOT, GAP, DASH, GAP, DOT, GAP, DOT,    /* L */
     CHAR_GAP,
     DASH, GAP, DOT, GAP, DOT,    /* D */
-    CHAR_GAP,
-    DOT, GAP, DASH,    /* A */
-    CHAR_GAP,
-    DASH, GAP, DOT, GAP, DASH, GAP, DASH,    /* Y */
     SONG_GAP
     /* [H1-1] ここまで */
 };

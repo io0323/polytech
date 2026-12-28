@@ -237,7 +237,7 @@ static void preview(short m)
     printf("--  %s  モールス信号 : ", cur);
     for (i = 0; i < stage_song_length(m); i++) {
         short v = stage_song(m)[i];
-        printf("%s", v == DOT ? "・" : v == DASH ? "－" : v == CHAR_GAP ? "  " : "");
+        printf("%s", v == DOT ? "・" : v == DASH ? "－" : v == CHAR_GAP ? "  " : v == SONG_GAP && i + 1 < stage_song_length(m) ? "  ／  " : "");
     }
     printf("\n        短点で%s、長点で%s\n", a >= 0 && a <= 4 ? move[a] : "？", b >= 0 && b <= 4 ? move[b] : "？");
     for (r = 0; r < stage_light_length(m) && r < 60; r++) {
