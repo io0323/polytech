@@ -38,7 +38,7 @@ void lamp_off(short no)
 }
 
 /* [F3] Lv1  符号の LED を 4 個とも点ける
- *   目的   : 短点・長点の間、LED3〜LED6 をまとめて光らせて、遠くからも見えるようにする
+ *   目的   : 長点の間、LED3〜LED6 をまとめて光らせて、遠くからも見えるようにする
  *   ないと : ブレッドボードの LED で、符号が読めない
  *   例     : 呼ぶと LED3、LED4、LED5、LED6 が点く
  */
@@ -125,16 +125,19 @@ void lamp_set(short no, short value)
     /* [F8] ここまで */
 }
 
-/* [F9] Lv2  部品に合わせて、符号の LED を点けるか消すかする
- *   目的   : 短点と長点は光り、休みは消える。点と線は、光る長さで見分ける
+/* [F9] Lv3  部品に合わせて、符号の LED を光らせる
+ *   目的   : 長点は 4 個、短点は中の 2 個、休みは 0 個。長さだけでなく、個数でも見分けられるようにする
  *   ないと : LED3〜LED6 が光らない
- *   例     : DOT → 4 個とも点く、DASH → 4 個とも点く、GAP → 4 個とも消える
+ *   例     : DASH → 4 個とも点く、DOT → LED4 と LED5 だけ点く、GAP → 4 個とも消える
  */
 void morse_lamps_show(short part)
 {
     /* [F9] ここから */
-    /* 手順 1 : もし part_is_light(part) が 1 なら、morse_lamps_on を呼ぶ */
-    /* 手順 2 : そうでなければ、morse_lamps_off を呼ぶ */
+    /* 手順 1 : morse_lamps_off を呼ぶ（先に全部消す） */
+    /* 手順 2 : もし part が DASH なら、morse_lamps_on を呼ぶ */
+    /* 手順 3 : もし part が DOT なら、次の 2 つをする */
+    /*        lamp_on(4) を呼ぶ */
+    /*        lamp_on(5) を呼ぶ */
 
     /* [F9] ここまで */
 }

@@ -312,7 +312,7 @@ stateDiagram-v2
 
 | 関数 | いつ | 光るもの |
 |---|---|---|
-| `morse_lamps_show` | 再生中、0.01 秒ごと | 短点・長点の間、LED3〜LED6 |
+| `morse_lamps_show` | 再生中、0.01 秒ごと | 長点は LED3〜LED6 の 4 個、短点は LED4・LED5 の 2 個 |
 | `song_lamps_show` | 0.01 秒ごと（ステージ中は呼ばない） | 準備と再生の間、SOS なら LED1、OK なら LED2。待機中はどちらも消灯 |
 | `member_lamp_show` | ステージで SW2 を押したとき | 担当者の番号の LED 1 個 |
 | `lamp_set` | 踊っている間、0.01 秒ごと | 担当者の表で 1 の LED |

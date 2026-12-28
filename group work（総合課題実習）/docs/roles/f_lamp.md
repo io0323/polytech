@@ -31,7 +31,7 @@
 | F6 | 1 | `forward_lamp_show` | 「前進」の LED だけを点ける | 3〜4 | ☐ |
 | F7 | 1 | `back_lamp_show` | 「後退」の LED だけを点ける | 3〜4 | ☐ |
 | F8 | 2 | `lamp_set` | LED を 1 個、点けるか消すかする | 4 | ☐ |
-| F9 | 2 | `morse_lamps_show` | 部品に合わせて、符号の LED を点けるか消すかする | 4 | ☐ |
+| F9 | 3 | `morse_lamps_show` | 部品に合わせて、符号の LED を光らせる | 5 | ☐ |
 | F10 | 3 | `run_lamps_show` | モールス信号に合わせて、前進か後退の LED を点ける | 5 | ☐ |
 | F11 | 3 | `is_running` | 走る準備中か、再生中か調べる | 5 | ☐ |
 | F12 | 2 | `song_lamps_show` | 前進と後退の LED を見直す | 5 | ☐ |
@@ -46,8 +46,6 @@
 5. `OK` が出たら、上の表の「合格」に印を付ける。
 
 変数の型は `short` を使い、`int` は使わない。関数の名前と `( )` の中は変えない。
-
-F9 は、ほかの担当の関数も使う。正しく書いても、全員分がそろうまで `NG` になる。まとめ役に採点してもらう。
 
 ---
 
@@ -69,7 +67,7 @@ void lamp_on(short no)
 | 引数 | `no`：LED の番号（1〜6） |
 | 戻り値 | なし |
 | 呼び出す関数 | `pin_write`、`lamp_pin` |
-| 呼び出し元 | F3 `morse_lamps_on`、F6 `forward_lamp_show`、F7 `back_lamp_show`、F8 `lamp_set`、F13 `member_lamp_show` |
+| 呼び出し元 | F3 `morse_lamps_on`、F6 `forward_lamp_show`、F7 `back_lamp_show`、F8 `lamp_set`、F9 `morse_lamps_show`、F13 `member_lamp_show` |
 | 例 | lamp_on(1) → LED1 が点く、lamp_on(6) → LED6 が点く |
 
 手順：
@@ -103,7 +101,7 @@ void morse_lamps_on(void)
 
 | 項目 | 内容 |
 |---|---|
-| 目的 | 短点・長点の間、LED3〜LED6 をまとめて光らせて、遠くからも見えるようにする |
+| 目的 | 長点の間、LED3〜LED6 をまとめて光らせて、遠くからも見えるようにする |
 | 引数 | なし |
 | 戻り値 | なし |
 | 呼び出す関数 | F1 `lamp_on` |
@@ -219,7 +217,7 @@ void lamp_set(short no, short value)
 1. もし value が 1 なら、lamp_on(no) を呼ぶ
 2. そうでなければ、lamp_off(no) を呼ぶ
 
-### F9　部品に合わせて、符号の LED を点けるか消すかする（Lv2）
+### F9　部品に合わせて、符号の LED を光らせる（Lv3）
 
 ```c
 void morse_lamps_show(short part)
@@ -227,17 +225,20 @@ void morse_lamps_show(short part)
 
 | 項目 | 内容 |
 |---|---|
-| 目的 | 短点と長点は光り、休みは消える。点と線は、光る長さで見分ける |
+| 目的 | 長点は 4 個、短点は中の 2 個、休みは 0 個。長さだけでなく、個数でも見分けられるようにする |
 | 引数 | `part`：部品（`DOT`・`DASH`・`GAP`・`CHAR_GAP`・`SONG_GAP`） |
 | 戻り値 | なし |
-| 呼び出す関数 | C8 `part_is_light`、F3 `morse_lamps_on`、F4 `morse_lamps_off` |
+| 呼び出す関数 | F4 `morse_lamps_off`、F3 `morse_lamps_on`、F1 `lamp_on` |
 | 呼び出し元 | D11 `play_show` |
-| 例 | DOT → 4 個とも点く、DASH → 4 個とも点く、GAP → 4 個とも消える |
+| 例 | DASH → 4 個とも点く、DOT → LED4 と LED5 だけ点く、GAP → 4 個とも消える |
 
 手順：
 
-1. もし part_is_light(part) が 1 なら、morse_lamps_on を呼ぶ
-2. そうでなければ、morse_lamps_off を呼ぶ
+1. morse_lamps_off を呼ぶ（先に全部消す）
+2. もし part が DASH なら、morse_lamps_on を呼ぶ
+3. もし part が DOT なら、次の 2 つをする
+   - lamp_on(4) を呼ぶ
+   - lamp_on(5) を呼ぶ
 
 ### F10　モールス信号に合わせて、前進か後退の LED を点ける（Lv3）
 

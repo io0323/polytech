@@ -49,8 +49,9 @@ static short lamp(short no)
 /* 点いている LED を 1 つの数にまとめる。LED1 から順に 1、2、4、8、16、32 を足す */
 static short lamps(void) { short i, r = 0; for (i = 1; i <= LED_COUNT; i++) if (lamp(i)) r += 1 << (i - 1); return r; }
 #define ALL_LAMPS 63
-#define MORSE_LAMPS 60    /* LED3〜LED6 */
-static short morse(void) { return (lamps() & MORSE_LAMPS) == MORSE_LAMPS; }
+#define MORSE_LAMPS 60    /* 長点：LED3〜LED6 */
+#define DOT_LAMPS   24    /* 短点：LED4、LED5 */
+#define PART_LAMPS(p) ((p) == DASH ? MORSE_LAMPS : (p) == DOT ? DOT_LAMPS : 0)
 static void lamps_dark(void) { PDR1 = 0xFF; PDR7 = 0xFF; }
 static void lamps_lit(void) { PDR1 = 0; PDR7 = 0; }
 #define LAMPS_ARE(want) eq("点いている LED（LED1 から 1、2、4、8、16、32 を足した数）", want, lamps())
@@ -176,7 +177,7 @@ static void test_d(void)
     begin("D8"); set_play(0, 3, 5, 0); play_next_if_done(); eq("残り 5 のときの play_pos", 3, play_pos); play_left = 0; play_next_if_done(); eq("残り 0 のときの play_pos", 4, play_pos); end("play_next_if_done");
     begin("D9"); set_play(SONG_OK, 11, 0, 0); eq("11 番目", 0, play_is_song_end()); play_pos = 12; eq("12 番目", 1, play_is_song_end()); end("play_is_song_end");
     begin("D10"); play_time = MAX_PLAY_TICKS - 1; eq("7499", 0, play_is_too_long()); play_time = MAX_PLAY_TICKS; eq("7500", 1, play_is_too_long()); end("play_is_too_long");
-    begin("D11"); hw_init(); set_play(SONG_SOS, 0, 0, 0); play_show(); LOOK(1, 0, 2); eq("LED3〜LED6（1 = 点灯）", 1, morse()); play_pos = 1; play_show(); LOOK(0, 0, 0); eq("LED3〜LED6（1 = 点灯）", 0, morse()); end("play_show");
+    begin("D11"); hw_init(); set_play(SONG_SOS, 0, 0, 0); play_show(); LOOK(1, 0, 2); eq("LED3〜LED6（短点は 24）", DOT_LAMPS, lamps() & MORSE_LAMPS); play_pos = 1; play_show(); LOOK(0, 0, 0); eq("LED3〜LED6（休みは 0）", 0, lamps() & MORSE_LAMPS); end("play_show");
     begin("D12"); hw_init(); set_play(SONG_SOS, 0, 0, 0); play_tick(); LOOK(1, 0, 2); eq("play_left", UNIT_TICKS - 1, play_left);
     for (i = 1; i < UNIT_TICKS; i++) play_tick();
     eq("20 回後の play_pos", 1, play_pos); eq("play_time", UNIT_TICKS, play_time);
@@ -224,7 +225,7 @@ static void test_f(void)
     begin("F6"); lamps_dark(); forward_lamp_show(); LAMPS_ARE(1); lamps_lit(); forward_lamp_show(); LAMPS_ARE(ALL_LAMPS - 2); end("forward_lamp_show");
     begin("F7"); lamps_dark(); back_lamp_show(); LAMPS_ARE(2); lamps_lit(); back_lamp_show(); LAMPS_ARE(ALL_LAMPS - 1); end("back_lamp_show");
     begin("F8"); lamps_dark(); lamp_set(3, 1); LAMPS_ARE(4); lamps_lit(); lamp_set(3, 0); LAMPS_ARE(ALL_LAMPS - 4); end("lamp_set");
-    begin("F9"); for (i = DOT; i <= SONG_GAP; i++) { lamps_dark(); morse_lamps_show(i); LAMPS_ARE(i <= DASH ? MORSE_LAMPS : 0); lamps_lit(); morse_lamps_show(i); LAMPS_ARE(i <= DASH ? ALL_LAMPS : 3); } end("morse_lamps_show");
+    begin("F9"); for (i = DOT; i <= SONG_GAP; i++) { lamps_dark(); morse_lamps_show(i); LAMPS_ARE(PART_LAMPS(i)); lamps_lit(); morse_lamps_show(i); LAMPS_ARE(3 + PART_LAMPS(i)); } end("morse_lamps_show");
     begin("F10"); lamps_dark(); run_lamps_show(SONG_SOS); LAMPS_ARE(1); run_lamps_show(SONG_OK); LAMPS_ARE(2); end("run_lamps_show");
     begin("F11"); app_state = STATE_READY; eq("準備", 1, is_running()); app_state = STATE_PLAY; eq("再生", 1, is_running()); app_state = STATE_WAIT; eq("待機", 0, is_running()); app_state = STATE_STAGE; eq("ステージ", 0, is_running()); end("is_running");
     begin("F12"); lamps_dark(); set_app(STATE_PLAY, 0, SONG_SOS); song_lamps_show(); LAMPS_ARE(1); set_app(STATE_READY, 0, SONG_OK); song_lamps_show(); LAMPS_ARE(2); app_state = STATE_WAIT; song_lamps_show(); LAMPS_ARE(0); end("song_lamps_show");
@@ -297,7 +298,7 @@ static void song_run(const char *id, short no, short time, short run, const char
 
 static void test_z(void)
 {
-    short i, k, n, bad = 0;
+    short i, k, m, n, bad = 0;
     song_run("Z1", 0, 6800, 3000, "SW0 で SOS を 10 回（68 秒）");
     song_run("Z2", 1, 6000, 3200, "SW1 で OK を 10 回（60 秒）");
     begin("Z3"); bad = 0;
@@ -317,13 +318,16 @@ static void test_z(void)
     begin("Z7"); PDR5 = 0xF0; hw_init(); app_init(); n = 0; for (i = 0; i < 1000; i++) { app_tick(); n += power(); } eq("動いた回数", 0, n); eq("状態", STATE_WAIT, app_state); end("押したまま電源を入れても走らない");
     begin("Z8"); bad = 0;
     for (k = 0; k < 2; k++) {
-        boot(); LAMPS_ARE(0); push(k); eq("準備中の状態", STATE_READY, app_state); LAMPS_ARE(k == 0 ? 1 : 2); to_play(); n = 0;
+        boot(); LAMPS_ARE(0); push(k); eq("準備中の状態", STATE_READY, app_state); LAMPS_ARE(k == 0 ? 1 : 2); to_play(); n = 0; m = 0;
         for (i = 0; i < 9000 && app_state == STATE_PLAY; i++) {
+            short part = song_part(play_song, play_pos);
             app_tick(); if (app_state != STATE_PLAY) break;
-            n += morse(); if (lamps() != (k == 0 ? 1 : 2) + (orange() ? MORSE_LAMPS : 0)) bad++;
+            if (part == DOT) n++;
+            if (part == DASH) m++;
+            if (lamps() != (k == 0 ? 1 : 2) + PART_LAMPS(part)) bad++;
         }
-        eq("LED3〜LED6 が光った長さ", k == 0 ? 3000 : 3200, n); LAMPS_ARE(0);
-    } eq("LED が符号と合わなかった回数", 0, bad); end("SOS は LED1、OK は LED2 が点き、LED3〜LED6 が符号に合う");
+        eq("短点の長さ", k == 0 ? 1200 : 200, n); eq("長点の長さ", k == 0 ? 1800 : 3000, m); LAMPS_ARE(0);
+    } eq("LED が符号と合わなかった回数", 0, bad); end("SOS は LED1、OK は LED2 が点き、短点は 2 個、長点は 4 個が光る");
     begin("Z9"); bad = 0; for (k = 0; k < 2; k++) for (n = 0; n < 400; n += 23) {
         boot(); push(k); ticks(n); PDR5 = 0xF7; ticks(5); if (lamps() != 0 || app_state != STATE_WAIT || green() != 1) bad++;
         PDR5 = 0xFF; ticks(50); if (lamps() != 0) bad++;

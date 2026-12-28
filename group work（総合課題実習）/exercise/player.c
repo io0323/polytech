@@ -150,7 +150,7 @@ short play_is_too_long(void)
 /* [D11] Lv2  今の部品に合わせて、光と車輪を動かす
  *   目的   : 点と線なら走って光る。休みなら止まって消える
  *   ないと : モールス信号は進むのに、見た目が変わらない
- *   例     : SOS の DOT → 前進して、橙と LED3〜LED6 が点灯
+ *   例     : SOS の DOT → 前進して、橙と LED4・LED5 が点灯
  */
 void play_show(void)
 {

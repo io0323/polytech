@@ -138,7 +138,7 @@
 | **C** モールス信号 | `song.c` | 12 | 5 | 2 | 4 | 1 | [開く](roles/c_song.md) | [PDF](print/c_song.pdf) | |
 | **D** 再生 | `player.c` | 15 | 8 | 7 | 0 | 0 | [開く](roles/d_player.md) | [PDF](print/d_player.pdf) | |
 | **E** 進行 | `app.c` | 13 | 5 | 4 | 3 | 1 | [開く](roles/e_app.md) | [PDF](print/e_app.pdf) | |
-| **F** ランプ | `lamp.c` | 13 | 7 | 3 | 2 | 1 | [開く](roles/f_lamp.md) | [PDF](print/f_lamp.pdf) | |
+| **F** ランプ | `lamp.c` | 13 | 7 | 2 | 3 | 1 | [開く](roles/f_lamp.md) | [PDF](print/f_lamp.pdf) | |
 | **G** 回路・配線 | ブレッドボード | 10 | − | − | − | − | [開く](roles/g_circuit.md) | [PDF](print/g_circuit.pdf) | |
 | **H** ステージ | `member1.c`〜`member6.c` | 6 | − | − | − | − | [開く](roles/h_stage.md) | [PDF](print/h_stage.pdf) | 全員 |
 

@@ -280,7 +280,7 @@ void play_show(void)
 | 戻り値 | なし |
 | 呼び出す関数 | C8 `part_is_light`、D4 `play_now_part`、D15 `play_run`、A12 `show_stop`、F9 `morse_lamps_show` |
 | 呼び出し元 | D12 `play_tick` |
-| 例 | SOS の DOT → 前進して、橙と LED3〜LED6 が点灯 |
+| 例 | SOS の DOT → 前進して、橙と LED4・LED5 が点灯 |
 
 手順：
 
