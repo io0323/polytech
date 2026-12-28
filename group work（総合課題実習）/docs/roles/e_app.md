@@ -32,7 +32,7 @@
 | E7 | 2 | `blink_is_on` | 点滅の「点く番」か調べる | 4 | ☐ |
 | E8 | 2 | `show_ready` | 準備中の点滅を見せる | 4 | ☐ |
 | E9 | 3 | `play_must_stop` | 再生を止める理由があるか調べる | 5 | ☐ |
-| E10 | 2 | `do_wait` | 待機中の仕事をする | 5 | ☐ |
+| E10 | 3 | `do_wait` | 待機中の仕事をする | 5 | ☐ |
 | E11 | 3 | `do_ready` | 準備中の仕事をする | 5 | ☐ |
 | E12 | 2 | `do_play` | 再生中の仕事をする | 5 | ☐ |
 | E13 | 4 | `wait_tick` | 0.01 秒待つ | 5 | ☐ |
@@ -93,7 +93,7 @@ void go_wait(void)
 | 戻り値 | なし |
 | 変える変数 | `app_state`、`app_timer` |
 | 呼び出す関数 | なし |
-| 呼び出し元 | E5 `app_init`、E11 `do_ready`、E12 `do_play`、`app_tick` |
+| 呼び出し元 | E5 `app_init`、E11 `do_ready`、E12 `do_play`、`app_tick`、`stage.c` |
 | 例 | 呼ぶと app_state が STATE_WAIT、app_timer が 0 |
 
 手順：
@@ -238,18 +238,18 @@ short play_must_stop(short button)
 | 目的 | 止める理由は 3 つ。どれか 1 つでも当てはまれば止める |
 | 引数 | `button`：押された SW の番号。なければ `SW_NONE` |
 | 戻り値 | 1：止める、0：続ける |
-| 呼び出す関数 | B7 `is_stop_button`、D9 `play_is_end`、D10 `play_is_too_long` |
+| 呼び出す関数 | B7 `is_stop_button`、C11 `round_is_end`、D10 `play_is_too_long` |
 | 呼び出し元 | E12 `do_play` |
 | 例 | 停止ボタン → 1、モールス信号の途中で何もなし → 0 |
 
 手順：
 
 1. もし is_stop_button(button) が 1 なら、1 を返す（停止ボタン）
-2. もし play_is_end() が 1 なら、1 を返す（モールス信号の終わり）
+2. もし round_is_end() が 1 なら、1 を返す（10 回の終わり）
 3. もし play_is_too_long() が 1 なら、1 を返す（長すぎ）
 4. どれでもなければ、0 を返す
 
-### E10　待機中の仕事をする（Lv2）
+### E10　待機中の仕事をする（Lv3）
 
 ```c
 void do_wait(short button)
@@ -257,13 +257,13 @@ void do_wait(short button)
 
 | 項目 | 内容 |
 |---|---|
-| 目的 | 緑を点けて待ち、モールス信号のボタンが押されたら準備へ進む |
+| 目的 | 緑を点けて待ち、押されたボタンに合わせて次へ進む |
 | 引数 | `button`：押された SW の番号。なければ `SW_NONE` |
 | 戻り値 | なし |
 | 変える変数 | `app_song` |
-| 呼び出す関数 | A13 `show_wait`、B9 `is_play_button`、B8 `sw_to_song`、E3 `go_ready` |
+| 呼び出す関数 | A13 `show_wait`、B9 `is_play_button`、B8 `sw_to_song`、E3 `go_ready`、B12 `is_stage_button`、`stage_next` |
 | 呼び出し元 | `app_tick` |
-| 例 | SW1 → モールス信号を OK にして、準備へ |
+| 例 | SW1 → モールス信号を OK にして、準備へ。SW2 → ステージへ |
 
 手順：
 
@@ -271,6 +271,7 @@ void do_wait(short button)
 2. もし is_play_button(button) が 1 なら、次の 2 つをする
    - app_song に sw_to_song(button) の値を入れる
    - go_ready を呼ぶ
+3. もし is_stage_button(button) が 1 なら、stage_next を呼ぶ
 
 ### E11　準備中の仕事をする（Lv3）
 

@@ -1,5 +1,5 @@
 /* player.c : D 担当「再生」
- * モールス信号を先頭から 1 部品ずつ進める */
+ * モールス信号を 1 部品ずつ進め、10 回くり返す */
 #include "functions.h"
 
 short play_song;    /* 再生中のモールス信号 */
@@ -23,7 +23,7 @@ void play_set_song(short song)
 /* [D2] Lv1  再生の位置を先頭に戻す
  *   目的   : 2 回目の再生も、必ずモールス信号の最初から始める
  *   ないと : 2 回目は、モールス信号が始まらずに終わる
- *   例     : 呼ぶと、play_pos・play_left・play_time が 0
+ *   例     : 呼ぶと、play_pos・play_left・play_time と、くり返しの回数が 0
  */
 void play_reset(void)
 {
@@ -31,6 +31,7 @@ void play_reset(void)
     /* 手順 1 : play_pos に 0 を入れる（何番目の部品か） */
     /* 手順 2 : play_left に 0 を入れる（今の部品の残り時間） */
     /* 手順 3 : play_time に 0 を入れる（始めてからの時間） */
+    /* 手順 4 : round_reset を呼ぶ（くり返しの回数） */
 
     /* [D2] ここまで */
 }
@@ -116,12 +117,12 @@ void play_next_if_done(void)
     /* [D8] ここまで */
 }
 
-/* [D9] Lv2  モールス信号が終わったか調べる
- *   目的   : 最後の部品の次まで来たら、再生を終える
+/* [D9] Lv2  1 回分が終わったか調べる
+ *   目的   : 最後の部品の次まで来たら、次の回へ進む
  *   ないと : モールス信号の外まで読んでしまい、おかしな動きをする
- *   例     : OK（11 個）で play_pos が 11 → 1、10 → 0
+ *   例     : OK（12 個）で play_pos が 12 → 1、11 → 0
  */
-short play_is_end(void)
+short play_is_song_end(void)
 {
     /* [D9] ここから */
     /* 手順 1 : もし play_pos が song_length(play_song) 以上なら、1 を返す */
@@ -132,9 +133,9 @@ short play_is_end(void)
 }
 
 /* [D10] Lv2  長すぎないか調べる
- *   目的   : モールス信号の並びを間違えても、15 秒で必ず止めるための保険
- *   ないと : 間違いがあると、壁にぶつかるまで走る
- *   例     : play_time が 1500 → 1、1499 → 0
+ *   目的   : モールス信号の並びを間違えても、75 秒で必ず止めるための保険
+ *   ないと : 間違いがあると、いつまでも走る
+ *   例     : play_time が 7500 → 1、7499 → 0
  */
 short play_is_too_long(void)
 {
@@ -149,12 +150,12 @@ short play_is_too_long(void)
 /* [D11] Lv2  今の部品に合わせて、光と車輪を動かす
  *   目的   : 点と線なら走って光る。休みなら止まって消える
  *   ないと : モールス信号は進むのに、見た目が変わらない
- *   例     : 今が DOT → 前進して、橙と短点の LED が点灯
+ *   例     : SOS の DOT → 前進して、橙と短点の LED が点灯
  */
 void play_show(void)
 {
     /* [D11] ここから */
-    /* 手順 1 : もし part_is_light(play_now_part()) が 1 なら、show_run を呼ぶ */
+    /* 手順 1 : もし part_is_light(play_now_part()) が 1 なら、play_run を呼ぶ */
     /* 手順 2 : そうでなければ、show_stop を呼ぶ */
     /* 手順 3 : morse_lamps_show(play_now_part()) を呼ぶ（短点か長点の LED） */
 
@@ -162,7 +163,7 @@ void play_show(void)
 }
 
 /* [D12] Lv1  再生を 0.01 秒分だけ進める
- *   目的   : D7・D11・D6・D8 を、正しい順番で 1 回ずつ呼ぶ
+ *   目的   : D7・D11・D6・D8・D14 を、正しい順番で 1 回ずつ呼ぶ
  *   ないと : 部品がそろっていても、モールス信号が進まない
  *   例     : 20 回呼ぶと、SOS の最初の点が終わる
  */
@@ -173,6 +174,48 @@ void play_tick(void)
     /* 手順 2 : play_show を呼ぶ（見せる） */
     /* 手順 3 : play_count を呼ぶ（時間を進める） */
     /* 手順 4 : play_next_if_done を呼ぶ（次へ） */
+    /* 手順 5 : play_next_round_if_end を呼ぶ（次の回へ） */
 
     /* [D12] ここまで */
+}
+
+/* [D13] Lv1  次の回の先頭に戻る
+ *   目的   : 同じモールス信号を、もう一度最初から出す
+ *   ないと : 1 回だけで終わる
+ *   例     : play_pos が 12 → 0、くり返しの回数が 1 増える
+ */
+void play_next_round(void)
+{
+    /* [D13] ここから */
+    /* 手順 1 : play_pos に 0 を入れる */
+    /* 手順 2 : round_up を呼ぶ */
+
+    /* [D13] ここまで */
+}
+
+/* [D14] Lv2  1 回分が終わったら、次の回へ
+ *   目的   : 終わったときだけ先頭に戻す
+ *   ないと : モールス信号の外まで読んでしまい、おかしな動きをする
+ *   例     : 1 回分の終わり → 先頭へ、途中 → 何もしない
+ */
+void play_next_round_if_end(void)
+{
+    /* [D14] ここから */
+    /* 手順 1 : もし play_is_song_end() が 1 なら、play_next_round を呼ぶ */
+
+    /* [D14] ここまで */
+}
+
+/* [D15] Lv2  モールス信号に合わせて、前か後ろへ走る
+ *   目的   : SOS なら前、OK なら後ろへ走る
+ *   ないと : 前にしか走らない
+ *   例     : SOS → 前進、OK → 後退
+ */
+void play_run(void)
+{
+    /* [D15] ここから */
+    /* 手順 1 : もし song_is_back(play_song) が 1 なら、show_back を呼ぶ */
+    /* 手順 2 : そうでなければ、show_run を呼ぶ */
+
+    /* [D15] ここまで */
 }

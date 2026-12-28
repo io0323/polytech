@@ -1,6 +1,6 @@
 # モールス信号ジュークボックス走行体：メンバー用
 
-ボタンで選んだモールス信号に合わせて、走行体が光りながら走るプログラムを、みんなで分けて作る。
+ボタンで選んだモールス信号に合わせて、走行体が光りながら走るプログラムを、みんなで分けて作る。最後に、1 人 1 つ、自分のステージも作る（仮実装が入っているので、自分のものに書きかえる）。
 
 ## 読むもの
 
@@ -17,11 +17,12 @@
 | E 進行 | `app.c` | [開く](docs/roles/e_app.md) | [PDF](docs/print/e_app.pdf) |
 | F ランプ | `lamp.c` | [開く](docs/roles/f_lamp.md) | [PDF](docs/print/f_lamp.pdf) |
 | G 回路・配線 | − | [開く](docs/roles/g_circuit.md) | [PDF](docs/print/g_circuit.pdf) |
+| H ステージ（全員） | `member1.c`〜`member6.c` | [開く](docs/roles/h_stage.md) | [PDF](docs/print/h_stage.pdf) |
 
 ## 約束
 
 - 書くのは `exercise/` の自分のファイルだけ。「ここから」と「ここまで」の間に書く。
-- `pin.c`・`main.c`・`include/`・`test/` は完成済み。変更しない。
+- `pin.c`・`main.c`・`stage.c`・`include/`・`test/` は完成済み。変更しない。
 - 変数の型は `short`。`int` は使わない（PC とマイコンで大きさが変わるため）。
 - 関数の名前と `( )` の中は変えない。
 
@@ -29,4 +30,4 @@
 
 1. `vs2022/exercise.sln` を Visual Studio 2022 で開く。
 2. Ctrl ＋ F5 で実行する。
-3. 番号を入力する（例：`D8`、D 担当の全部なら `D`）。
+3. 番号を入力する（例：`D8`、D 担当の全部なら `D`、1 人目のステージなら `H1`）。

@@ -186,3 +186,45 @@ void show_run(void)
     motor_forward();
     /* [A14] ここまで */
 }
+
+/* [A15] Lv1  車輪の向きを「後ろ」にする
+ *   目的   : 前進のときと、2 本の線の値を入れ替えると、逆に回る
+ *   ないと : OK でも前へ走る
+ *   例     : 呼ぶと 4 本の線が、後退の組み合わせになる
+ */
+void motor_set_back(void)
+{
+    /* [A15] ここから */
+    pin_write(PIN_M1_A, FORWARD_M1_B);
+    pin_write(PIN_M1_B, FORWARD_M1_A);
+    pin_write(PIN_M2_A, FORWARD_M2_B);
+    pin_write(PIN_M2_B, FORWARD_M2_A);
+    /* [A15] ここまで */
+}
+
+/* [A16] Lv1  後ろに走る
+ *   目的   : 「向きを決める」と「力を入れる」を、正しい順番でまとめる
+ *   ないと : 呼ぶ人が順番を間違えると、違う向きに動く
+ *   例     : 呼ぶと車輪が後ろに回る
+ */
+void motor_back(void)
+{
+    /* [A16] ここから */
+    motor_set_back();
+    motor_power_on();
+    /* [A16] ここまで */
+}
+
+/* [A17] Lv1  「符号を出しながら後ろへ走る」見た目にする
+ *   目的   : show_run と同じ光で、向きだけを後ろにする
+ *   ないと : 後退のときだけ光らない
+ *   例     : 呼ぶと、後退して橙だけ点灯
+ */
+void show_back(void)
+{
+    /* [A17] ここから */
+    led_green_off();
+    led_orange_on();
+    motor_back();
+    /* [A17] ここまで */
+}

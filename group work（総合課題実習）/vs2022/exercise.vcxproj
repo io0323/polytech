@@ -42,6 +42,13 @@
     <ClCompile Include="..\exercise\player.c" />
     <ClCompile Include="..\exercise\app.c" />
     <ClCompile Include="..\exercise\lamp.c" />
+    <ClCompile Include="..\exercise\stage.c" />
+    <ClCompile Include="..\exercise\member1.c" />
+    <ClCompile Include="..\exercise\member2.c" />
+    <ClCompile Include="..\exercise\member3.c" />
+    <ClCompile Include="..\exercise\member4.c" />
+    <ClCompile Include="..\exercise\member5.c" />
+    <ClCompile Include="..\exercise\member6.c" />
     <ClCompile Include="..\test\test.c" />
   </ItemGroup>
   <ItemGroup>

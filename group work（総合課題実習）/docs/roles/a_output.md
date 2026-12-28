@@ -7,7 +7,7 @@
 | 項目 | 内容 |
 |---|---|
 | 氏名 | |
-| 作るファイル | `exercise/output.c`（14 個） |
+| 作るファイル | `exercise/output.c`（17 個） |
 | 役割 | LED と車輪を、点ける・消す・動かす・止める |
 | リクエスト | 「走って」「止まって」 |
 | レスポンス | LED の光と車輪の動き |
@@ -37,6 +37,9 @@
 | A12 | 1 | `show_stop` | 「休み」の見た目にする | 3〜4 | ☐ |
 | A13 | 1 | `show_wait` | 「待機中」の見た目にする | 3〜4 | ☐ |
 | A14 | 1 | `show_run` | 「符号を出している」見た目にする | 3〜4 | ☐ |
+| A15 | 1 | `motor_set_back` | 車輪の向きを「後ろ」にする | 3〜4 | ☐ |
+| A16 | 1 | `motor_back` | 後ろに走る | 3〜4 | ☐ |
+| A17 | 1 | `show_back` | 「符号を出しながら後ろへ走る」見た目にする | 3〜4 | ☐ |
 
 ### 作る手順
 
@@ -70,7 +73,7 @@ void led_orange_on(void)
 | 引数 | なし |
 | 戻り値 | なし |
 | 呼び出す関数 | `pin_write` |
-| 呼び出し元 | A14 `show_run` |
+| 呼び出し元 | A14 `show_run`、A17 `show_back`、`stage.c` |
 | 例 | 呼ぶと橙が点く |
 
 手順：
@@ -89,7 +92,7 @@ void led_orange_off(void)
 | 引数 | なし |
 | 戻り値 | なし |
 | 呼び出す関数 | `pin_write` |
-| 呼び出し元 | A5 `led_all_off`、A13 `show_wait` |
+| 呼び出し元 | A5 `led_all_off`、A13 `show_wait`、`stage.c` |
 | 例 | 呼ぶと橙が消える |
 
 手順：
@@ -108,7 +111,7 @@ void led_green_on(void)
 | 引数 | なし |
 | 戻り値 | なし |
 | 呼び出す関数 | `pin_write` |
-| 呼び出し元 | A13 `show_wait` |
+| 呼び出し元 | A13 `show_wait`、`stage.c` |
 | 例 | 呼ぶと緑が点く |
 
 手順：
@@ -127,7 +130,7 @@ void led_green_off(void)
 | 引数 | なし |
 | 戻り値 | なし |
 | 呼び出す関数 | `pin_write` |
-| 呼び出し元 | A5 `led_all_off`、A14 `show_run` |
+| 呼び出し元 | A5 `led_all_off`、A14 `show_run`、A17 `show_back`、`stage.c` |
 | 例 | 呼ぶと緑が消える |
 
 手順：
@@ -166,7 +169,7 @@ void motor_power_on(void)
 | 引数 | なし |
 | 戻り値 | なし |
 | 呼び出す関数 | `pin_write` |
-| 呼び出し元 | A10 `motor_forward` |
+| 呼び出し元 | A10 `motor_forward`、A16 `motor_back`、`stage.c` |
 | 例 | 呼ぶと P61 と P62 が 1 になる |
 
 手順：
@@ -250,7 +253,7 @@ void motor_forward(void)
 | 引数 | なし |
 | 戻り値 | なし |
 | 呼び出す関数 | A8 `motor_set_forward`、A6 `motor_power_on` |
-| 呼び出し元 | A14 `show_run` |
+| 呼び出し元 | A14 `show_run`、`stage.c` |
 | 例 | 呼ぶと車輪が前に回る |
 
 手順：
@@ -270,7 +273,7 @@ void motor_stop(void)
 | 引数 | なし |
 | 戻り値 | なし |
 | 呼び出す関数 | A7 `motor_power_off`、A9 `motor_set_free` |
-| 呼び出し元 | A12 `show_stop`、A13 `show_wait` |
+| 呼び出し元 | A12 `show_stop`、A13 `show_wait`、`stage.c` |
 | 例 | 呼ぶと車輪が止まる |
 
 手順：
@@ -290,7 +293,7 @@ void show_stop(void)
 | 引数 | なし |
 | 戻り値 | なし |
 | 呼び出す関数 | A11 `motor_stop`、A5 `led_all_off`、F5 `morse_lamps_off` |
-| 呼び出し元 | D11 `play_show`、E8 `show_ready`、E12 `do_play`、`app_tick` |
+| 呼び出し元 | D11 `play_show`、E8 `show_ready`、E12 `do_play`、`app_tick`、`stage.c` |
 | 例 | 呼ぶと、停止して、橙・緑・短点・長点の LED が消える |
 
 手順：
@@ -332,7 +335,7 @@ void show_run(void)
 | 引数 | なし |
 | 戻り値 | なし |
 | 呼び出す関数 | A4 `led_green_off`、A1 `led_orange_on`、A10 `motor_forward` |
-| 呼び出し元 | D11 `play_show` |
+| 呼び出し元 | D15 `play_run` |
 | 例 | 呼ぶと、前進して橙だけ点灯 |
 
 手順：
@@ -340,3 +343,66 @@ void show_run(void)
 1. led_green_off を呼ぶ
 2. led_orange_on を呼ぶ
 3. motor_forward を呼ぶ
+
+### A15　車輪の向きを「後ろ」にする（Lv1）
+
+```c
+void motor_set_back(void)
+```
+
+| 項目 | 内容 |
+|---|---|
+| 目的 | 前進のときと、2 本の線の値を入れ替えると、逆に回る |
+| 引数 | なし |
+| 戻り値 | なし |
+| 呼び出す関数 | `pin_write` |
+| 呼び出し元 | A16 `motor_back` |
+| 例 | 呼ぶと 4 本の線が、後退の組み合わせになる |
+
+手順：
+
+1. 端子 PIN_M1_A に FORWARD_M1_B を出す（A と B を入れ替える）
+2. 端子 PIN_M1_B に FORWARD_M1_A を出す
+3. 端子 PIN_M2_A に FORWARD_M2_B を出す
+4. 端子 PIN_M2_B に FORWARD_M2_A を出す
+
+### A16　後ろに走る（Lv1）
+
+```c
+void motor_back(void)
+```
+
+| 項目 | 内容 |
+|---|---|
+| 目的 | 「向きを決める」と「力を入れる」を、正しい順番でまとめる |
+| 引数 | なし |
+| 戻り値 | なし |
+| 呼び出す関数 | A15 `motor_set_back`、A6 `motor_power_on` |
+| 呼び出し元 | A17 `show_back`、`stage.c` |
+| 例 | 呼ぶと車輪が後ろに回る |
+
+手順：
+
+1. motor_set_back を呼ぶ（先に向き）
+2. motor_power_on を呼ぶ（あとから力）
+
+### A17　「符号を出しながら後ろへ走る」見た目にする（Lv1）
+
+```c
+void show_back(void)
+```
+
+| 項目 | 内容 |
+|---|---|
+| 目的 | show_run と同じ光で、向きだけを後ろにする |
+| 引数 | なし |
+| 戻り値 | なし |
+| 呼び出す関数 | A4 `led_green_off`、A1 `led_orange_on`、A16 `motor_back` |
+| 呼び出し元 | D15 `play_run` |
+| 例 | 呼ぶと、後退して橙だけ点灯 |
+
+手順：
+
+1. led_green_off を呼ぶ
+2. led_orange_on を呼ぶ
+3. motor_back を呼ぶ

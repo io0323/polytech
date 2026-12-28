@@ -2,7 +2,7 @@
  * 待つ → 準備する → 再生する、の順番を決める */
 #include "functions.h"
 
-short app_state;    /* 今の状態（待機・準備・再生） */
+short app_state;    /* 今の状態（待機・準備・再生・ステージ） */
 short app_timer;    /* 準備を始めてからの時間 */
 short app_song;     /* 選ばれたモールス信号 */
 
@@ -129,7 +129,7 @@ short play_must_stop(short button)
 {
     /* [E9] ここから */
     /* 手順 1 : もし is_stop_button(button) が 1 なら、1 を返す（停止ボタン） */
-    /* 手順 2 : もし play_is_end() が 1 なら、1 を返す（モールス信号の終わり） */
+    /* 手順 2 : もし round_is_end() が 1 なら、1 を返す（10 回の終わり） */
     /* 手順 3 : もし play_is_too_long() が 1 なら、1 を返す（長すぎ） */
     /* 手順 4 : どれでもなければ、0 を返す */
 
@@ -137,10 +137,10 @@ short play_must_stop(short button)
     /* [E9] ここまで */
 }
 
-/* [E10] Lv2  待機中の仕事をする
- *   目的   : 緑を点けて待ち、モールス信号のボタンが押されたら準備へ進む
+/* [E10] Lv3  待機中の仕事をする
+ *   目的   : 緑を点けて待ち、押されたボタンに合わせて次へ進む
  *   ないと : ボタンを押しても、何も起きない
- *   例     : SW1 → モールス信号を OK にして、準備へ
+ *   例     : SW1 → モールス信号を OK にして、準備へ。SW2 → ステージへ
  */
 void do_wait(short button)
 {
@@ -149,6 +149,7 @@ void do_wait(short button)
     /* 手順 2 : もし is_play_button(button) が 1 なら、次の 2 つをする */
     /*        app_song に sw_to_song(button) の値を入れる */
     /*        go_ready を呼ぶ */
+    /* 手順 3 : もし is_stage_button(button) が 1 なら、stage_next を呼ぶ */
 
     /* [E10] ここまで */
 }
@@ -212,9 +213,13 @@ void app_tick(void)
         do_ready(button);
     } else if (app_state == STATE_PLAY) {
         do_play(button);
+    } else if (app_state == STATE_STAGE) {
+        do_stage(button);
     } else {
         show_stop();
         go_wait();
     }
-    sw_lamps_show();
+    if (app_state != STATE_STAGE) {
+        sw_lamps_show();    /* ステージ中の LED4〜LED6 は、担当者の印に使う */
+    }
 }

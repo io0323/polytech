@@ -20,7 +20,7 @@ function Find-Body([string]$text, [string]$id) {
 function Test-One([string]$id) {
     $id = $id.Trim().ToUpperInvariant()
     if ($id -eq 'E13') { Write-Host 'E13 は実機で時間を測る関数です'; return 2 }
-    if ($id -notmatch '^[A-F][0-9]{1,2}$') { Write-Host '番号は B4 のように入力します'; return 2 }
+    if ($id -notmatch '^([A-F][0-9]{1,2}|H[1-6])$') { Write-Host '番号は B4 のように入力します'; return 2 }
     $out = Join-Path $root 'build_one'
     [void][IO.Directory]::CreateDirectory($out)
     $found = $false
@@ -36,9 +36,15 @@ function Test-One([string]$id) {
         }
         [IO.File]::WriteAllText((Join-Path $out "$m.c"), $src, $utf8)
     }
+    # ステージ（H1〜H6）は、ファイルごと exercise のものを使う
+    foreach ($n in 1..6) {
+        $dir = 'src'
+        if ($id -eq "H$n") { $dir = 'exercise'; $found = $true }
+        Copy-Item -LiteralPath (Join-Path $root "$dir/member$n.c") -Destination $out -Force
+    }
     if (-not $found) { Write-Host "$id という番号はありません"; return 2 }
 
-    $files = @('test/test.c', 'src/pin.c') + ($mods | ForEach-Object { "build_one/$_.c" })
+    $files = @('test/test.c', 'src/pin.c', 'src/stage.c') + ($mods | ForEach-Object { "build_one/$_.c" }) + (1..6 | ForEach-Object { "build_one/member$_.c" })
     $log = & cl /nologo /utf-8 /W3 /DPC_TEST /Iinclude /Fobuild_one/ /Febuild_one/test.exe $files
     if ($LASTEXITCODE -ne 0) {
         $log | Where-Object { $_ -match 'error' } | ForEach-Object { Write-Host $_ }

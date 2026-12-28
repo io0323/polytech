@@ -14,7 +14,7 @@ set FROM=%1
 if "%FROM%"=="" set FROM=src
 set S=..\%FROM%
 set OUT=morse_%FROM%
-%CROSS%gcc -mh -mn -O1 -std=gnu89 -ffreestanding -Wall -I../include -nostdlib -T h8_36064.ld -o %OUT%.elf %S%\pin.c %S%\output.c %S%\button.c %S%\song.c %S%\player.c %S%\app.c %S%\lamp.c %S%\main.c startup.S %LIBS%
+%CROSS%gcc -mh -mn -O1 -std=gnu89 -ffreestanding -Wall -I../include -nostdlib -T h8_36064.ld -o %OUT%.elf %S%\pin.c %S%\output.c %S%\button.c %S%\song.c %S%\player.c %S%\app.c %S%\lamp.c %S%\stage.c %S%\member1.c %S%\member2.c %S%\member3.c %S%\member4.c %S%\member5.c %S%\member6.c %S%\main.c startup.S %LIBS%
 if errorlevel 1 goto failed
 %CROSS%objcopy -O srec %OUT%.elf %OUT%.mot
 %CROSS%objcopy -O binary %OUT%.elf %OUT%.bin

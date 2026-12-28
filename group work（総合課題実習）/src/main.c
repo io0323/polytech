@@ -5,6 +5,7 @@
 void main(void)
 {
     hw_init();
+    stage_init();
     app_init();
     for (;;) {
         app_tick();

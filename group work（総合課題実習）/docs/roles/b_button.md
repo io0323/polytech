@@ -7,7 +7,7 @@
 | 項目 | 内容 |
 |---|---|
 | 氏名 | |
-| 作るファイル | `exercise/button.c`（11 個） |
+| 作るファイル | `exercise/button.c`（12 個） |
 | 役割 | どのボタンが押されたかを見分ける |
 | リクエスト | 「どの SW が押された？」 |
 | レスポンス | 押された SW の番号 |
@@ -34,6 +34,7 @@
 | B9 | 2 | `is_play_button` | モールス信号のボタンか調べる | 5 | ☐ |
 | B10 | 4 | `sw_init` | 4 個のボタンを最初の状態にする | 5 | ☐ |
 | B11 | 4 | `sw_find` | 押されたボタンの番号を探す | 5 | ☐ |
+| B12 | 2 | `is_stage_button` | ステージのボタンか調べる | 5 | ☐ |
 
 ### 作る手順
 
@@ -188,7 +189,7 @@ short is_stop_button(short no)
 | 引数 | `no`：SW の番号（0〜3）。なければ `SW_NONE` |
 | 戻り値 | 1：停止ボタン、0：それ以外 |
 | 呼び出す関数 | なし |
-| 呼び出し元 | E9 `play_must_stop`、E11 `do_ready` |
+| 呼び出し元 | E9 `play_must_stop`、E11 `do_ready`、`stage.c` |
 | 例 | 3 → 1、0 → 0 |
 
 手順：
@@ -215,8 +216,7 @@ short sw_to_song(short no)
 
 1. もし no が SW_SOS なら、SONG_SOS を返す
 2. もし no が SW_OK なら、SONG_OK を返す
-3. もし no が SW_BOTH なら、SONG_BOTH を返す
-4. どれでもなければ、SONG_NONE を返す
+3. どちらでもなければ、SONG_NONE を返す
 
 ### B9　モールス信号のボタンか調べる（Lv2）
 
@@ -231,7 +231,7 @@ short is_play_button(short no)
 | 戻り値 | 1：モールス信号のボタン、0：それ以外 |
 | 呼び出す関数 | B8 `sw_to_song` |
 | 呼び出し元 | E10 `do_wait` |
-| 例 | 0 → 1、3 → 0、SW_NONE → 0 |
+| 例 | 0 → 1、2 → 0、SW_NONE → 0 |
 
 手順：
 
@@ -279,3 +279,23 @@ short sw_find(void)
 1. i を 0 から始めて、SW_COUNT より小さい間くり返す
    - くり返しの中で、もし sw_check(i) が 1 なら、result に i を入れる
 2. くり返しが終わったら、result を返す（途中で返さない）
+
+### B12　ステージのボタンか調べる（Lv2）
+
+```c
+short is_stage_button(short no)
+```
+
+| 項目 | 内容 |
+|---|---|
+| 目的 | SW2 が押されたら、次のメンバーのステージへ進む |
+| 引数 | `no`：SW の番号（0〜3）。なければ `SW_NONE` |
+| 戻り値 | 1：ステージのボタン、0：それ以外 |
+| 呼び出す関数 | なし |
+| 呼び出し元 | E10 `do_wait`、`stage.c` |
+| 例 | 2 → 1、0 → 0 |
+
+手順：
+
+1. もし no が SW_STAGE と等しいなら、1 を返す
+2. そうでなければ、0 を返す

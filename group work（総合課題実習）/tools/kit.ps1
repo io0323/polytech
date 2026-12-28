@@ -12,6 +12,7 @@ $zip = Join-Path $root 'member_kit.zip'
 $want = 0
 $blank = 0
 foreach ($f in Get-ChildItem -LiteralPath 'exercise' -Filter '*.c') {
+    if ($f.Name -like 'member*') { continue }    # ステージには仮実装を入れて配る
     $on = $false
     $code = $false
     foreach ($line in [IO.File]::ReadAllLines($f.FullName, $utf8)) {

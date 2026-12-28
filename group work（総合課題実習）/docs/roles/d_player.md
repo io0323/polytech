@@ -7,8 +7,8 @@
 | 項目 | 内容 |
 |---|---|
 | 氏名 | |
-| 作るファイル | `exercise/player.c`（12 個） |
-| 役割 | モールス信号を先頭から 1 部品ずつ進める |
+| 作るファイル | `exercise/player.c`（15 個） |
+| 役割 | モールス信号を 1 部品ずつ進め、10 回くり返す |
 | リクエスト | 「このモールス信号を 0.01 秒分進めて」 |
 | レスポンス | A と F へ「走って」「光って」の指示 |
 | WBS | 2.4（3〜4 日目） |
@@ -31,10 +31,13 @@
 | D6 | 1 | `play_count` | 時間を 1 つ進める | 3〜4 | ☐ |
 | D7 | 2 | `play_load_if_empty` | 残り時間が 0 のときだけ、セットする | 4 | ☐ |
 | D8 | 2 | `play_next_if_done` | 残り時間が 0 になったら、次の部品へ | 4 | ☐ |
-| D9 | 2 | `play_is_end` | モールス信号が終わったか調べる | 4 | ☐ |
+| D9 | 2 | `play_is_song_end` | 1 回分が終わったか調べる | 4 | ☐ |
 | D10 | 2 | `play_is_too_long` | 長すぎないか調べる | 4 | ☐ |
 | D11 | 2 | `play_show` | 今の部品に合わせて、光と車輪を動かす | 4 | ☐ |
 | D12 | 1 | `play_tick` | 再生を 0.01 秒分だけ進める | 4 | ☐ |
+| D13 | 1 | `play_next_round` | 次の回の先頭に戻る | 4 | ☐ |
+| D14 | 2 | `play_next_round_if_end` | 1 回分が終わったら、次の回へ | 4 | ☐ |
+| D15 | 2 | `play_run` | モールス信号に合わせて、前か後ろへ走る | 4 | ☐ |
 
 ### 作る手順
 
@@ -46,7 +49,7 @@
 
 変数の型は `short` を使い、`int` は使わない。関数の名前と `( )` の中は変えない。
 
-D4、D5、D7、D9、D11、D12 は、ほかの担当の関数も使う。正しく書いても、全員分がそろうまで `NG` になる。まとめ役に採点してもらう。
+D2〜D5、D7、D9、D11〜D15 は、ほかの担当の関数も使う。正しく書いても、全員分がそろうまで `NG` になる。まとめ役に採点してもらう。
 
 ---
 
@@ -65,7 +68,7 @@ void play_set_song(short song)
 | 項目 | 内容 |
 |---|---|
 | 目的 | どのモールス信号を再生中かを、ほかの関数が見られるようにする |
-| 引数 | `song`：モールス信号の番号（`SONG_SOS`・`SONG_OK`・`SONG_BOTH`） |
+| 引数 | `song`：モールス信号の番号（`SONG_SOS`・`SONG_OK`） |
 | 戻り値 | なし |
 | 変える変数 | `play_song` |
 | 呼び出す関数 | なし |
@@ -88,15 +91,16 @@ void play_reset(void)
 | 引数 | なし |
 | 戻り値 | なし |
 | 変える変数 | `play_pos`、`play_left`、`play_time` |
-| 呼び出す関数 | なし |
+| 呼び出す関数 | C3 `round_reset` |
 | 呼び出し元 | D3 `play_start` |
-| 例 | 呼ぶと、play_pos・play_left・play_time が 0 |
+| 例 | 呼ぶと、play_pos・play_left・play_time と、くり返しの回数が 0 |
 
 手順：
 
 1. play_pos に 0 を入れる（何番目の部品か）
 2. play_left に 0 を入れる（今の部品の残り時間）
 3. play_time に 0 を入れる（始めてからの時間）
+4. round_reset を呼ぶ（くり返しの回数）
 
 ### D3　再生を始める準備をする（Lv1）
 
@@ -107,7 +111,7 @@ void play_start(short song)
 | 項目 | 内容 |
 |---|---|
 | 目的 | 「モールス信号を覚える」と「先頭に戻す」をまとめる |
-| 引数 | `song`：モールス信号の番号（`SONG_SOS`・`SONG_OK`・`SONG_BOTH`） |
+| 引数 | `song`：モールス信号の番号（`SONG_SOS`・`SONG_OK`） |
 | 戻り値 | なし |
 | 呼び出す関数 | D1 `play_set_song`、D2 `play_reset` |
 | 呼び出し元 | E4 `go_play` |
@@ -221,21 +225,21 @@ void play_next_if_done(void)
 
 1. もし play_left が 0 なら、play_pos を 1 増やす
 
-### D9　モールス信号が終わったか調べる（Lv2）
+### D9　1 回分が終わったか調べる（Lv2）
 
 ```c
-short play_is_end(void)
+short play_is_song_end(void)
 ```
 
 | 項目 | 内容 |
 |---|---|
-| 目的 | 最後の部品の次まで来たら、再生を終える |
+| 目的 | 最後の部品の次まで来たら、次の回へ進む |
 | 引数 | なし |
-| 戻り値 | 1：終わった、0：まだ |
+| 戻り値 | 1：1 回分が終わった、0：まだ |
 | 読む変数 | `play_song`、`play_pos` |
 | 呼び出す関数 | C4 `song_length` |
-| 呼び出し元 | E9 `play_must_stop` |
-| 例 | OK（11 個）で play_pos が 11 → 1、10 → 0 |
+| 呼び出し元 | D14 `play_next_round_if_end` |
+| 例 | OK（12 個）で play_pos が 12 → 1、11 → 0 |
 
 手順：
 
@@ -250,13 +254,13 @@ short play_is_too_long(void)
 
 | 項目 | 内容 |
 |---|---|
-| 目的 | モールス信号の並びを間違えても、15 秒で必ず止めるための保険 |
+| 目的 | モールス信号の並びを間違えても、75 秒で必ず止めるための保険 |
 | 引数 | なし |
-| 戻り値 | 1：15 秒以上たった、0：まだ |
+| 戻り値 | 1：75 秒以上たった、0：まだ |
 | 読む変数 | `play_time` |
 | 呼び出す関数 | なし |
 | 呼び出し元 | E9 `play_must_stop` |
-| 例 | play_time が 1500 → 1、1499 → 0 |
+| 例 | play_time が 7500 → 1、7499 → 0 |
 
 手順：
 
@@ -274,13 +278,13 @@ void play_show(void)
 | 目的 | 点と線なら走って光る。休みなら止まって消える |
 | 引数 | なし |
 | 戻り値 | なし |
-| 呼び出す関数 | C8 `part_is_light`、D4 `play_now_part`、A14 `show_run`、A12 `show_stop`、F13 `morse_lamps_show` |
+| 呼び出す関数 | C8 `part_is_light`、D4 `play_now_part`、D15 `play_run`、A12 `show_stop`、F13 `morse_lamps_show` |
 | 呼び出し元 | D12 `play_tick` |
-| 例 | 今が DOT → 前進して、橙と短点の LED が点灯 |
+| 例 | SOS の DOT → 前進して、橙と短点の LED が点灯 |
 
 手順：
 
-1. もし part_is_light(play_now_part()) が 1 なら、show_run を呼ぶ
+1. もし part_is_light(play_now_part()) が 1 なら、play_run を呼ぶ
 2. そうでなければ、show_stop を呼ぶ
 3. morse_lamps_show(play_now_part()) を呼ぶ（短点か長点の LED）
 
@@ -292,10 +296,10 @@ void play_tick(void)
 
 | 項目 | 内容 |
 |---|---|
-| 目的 | D7・D11・D6・D8 を、正しい順番で 1 回ずつ呼ぶ |
+| 目的 | D7・D11・D6・D8・D14 を、正しい順番で 1 回ずつ呼ぶ |
 | 引数 | なし |
 | 戻り値 | なし |
-| 呼び出す関数 | D7 `play_load_if_empty`、D11 `play_show`、D6 `play_count`、D8 `play_next_if_done` |
+| 呼び出す関数 | D7 `play_load_if_empty`、D11 `play_show`、D6 `play_count`、D8 `play_next_if_done`、D14 `play_next_round_if_end` |
 | 呼び出し元 | E12 `do_play` |
 | 例 | 20 回呼ぶと、SOS の最初の点が終わる |
 
@@ -305,3 +309,65 @@ void play_tick(void)
 2. play_show を呼ぶ（見せる）
 3. play_count を呼ぶ（時間を進める）
 4. play_next_if_done を呼ぶ（次へ）
+5. play_next_round_if_end を呼ぶ（次の回へ）
+
+### D13　次の回の先頭に戻る（Lv1）
+
+```c
+void play_next_round(void)
+```
+
+| 項目 | 内容 |
+|---|---|
+| 目的 | 同じモールス信号を、もう一度最初から出す |
+| 引数 | なし |
+| 戻り値 | なし |
+| 変える変数 | `play_pos` |
+| 呼び出す関数 | C10 `round_up` |
+| 呼び出し元 | D14 `play_next_round_if_end` |
+| 例 | play_pos が 12 → 0、くり返しの回数が 1 増える |
+
+手順：
+
+1. play_pos に 0 を入れる
+2. round_up を呼ぶ
+
+### D14　1 回分が終わったら、次の回へ（Lv2）
+
+```c
+void play_next_round_if_end(void)
+```
+
+| 項目 | 内容 |
+|---|---|
+| 目的 | 終わったときだけ先頭に戻す |
+| 引数 | なし |
+| 戻り値 | なし |
+| 呼び出す関数 | D9 `play_is_song_end`、D13 `play_next_round` |
+| 呼び出し元 | D12 `play_tick` |
+| 例 | 1 回分の終わり → 先頭へ、途中 → 何もしない |
+
+手順：
+
+1. もし play_is_song_end() が 1 なら、play_next_round を呼ぶ
+
+### D15　モールス信号に合わせて、前か後ろへ走る（Lv2）
+
+```c
+void play_run(void)
+```
+
+| 項目 | 内容 |
+|---|---|
+| 目的 | SOS なら前、OK なら後ろへ走る |
+| 引数 | なし |
+| 戻り値 | なし |
+| 読む変数 | `play_song` |
+| 呼び出す関数 | C12 `song_is_back`、A17 `show_back`、A14 `show_run` |
+| 呼び出し元 | D11 `play_show` |
+| 例 | SOS → 前進、OK → 後退 |
+
+手順：
+
+1. もし song_is_back(play_song) が 1 なら、show_back を呼ぶ
+2. そうでなければ、show_run を呼ぶ

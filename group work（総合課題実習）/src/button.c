@@ -115,9 +115,6 @@ short sw_to_song(short no)
     if (no == SW_OK) {
         return SONG_OK;
     }
-    if (no == SW_BOTH) {
-        return SONG_BOTH;
-    }
     return SONG_NONE;
     /* [B8] ここまで */
 }
@@ -125,7 +122,7 @@ short sw_to_song(short no)
 /* [B9] Lv2  モールス信号のボタンか調べる
  *   目的   : 待機中に、モールス信号のボタンのときだけ準備へ進む
  *   ないと : 停止ボタンや「押していない」でも走り出す
- *   例     : 0 → 1、3 → 0、SW_NONE → 0
+ *   例     : 0 → 1、2 → 0、SW_NONE → 0
  */
 short is_play_button(short no)
 {
@@ -191,4 +188,19 @@ short sw_find(void)
     }
     return result;
     /* [B11] ここまで */
+}
+
+/* [B12] Lv2  ステージのボタンか調べる
+ *   目的   : SW2 が押されたら、次のメンバーのステージへ進む
+ *   ないと : SW2 を押しても、何も起きない
+ *   例     : 2 → 1、0 → 0
+ */
+short is_stage_button(short no)
+{
+    /* [B12] ここから */
+    if (no == SW_STAGE) {
+        return 1;
+    }
+    return 0;
+    /* [B12] ここまで */
 }

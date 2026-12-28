@@ -23,6 +23,9 @@ void  motor_stop(void);                  /* A11 */
 void  show_stop(void);                   /* A12 */
 void  show_wait(void);                   /* A13 */
 void  show_run(void);                    /* A14 */
+void  motor_set_back(void);              /* A15 */
+void  motor_back(void);                  /* A16 */
+void  show_back(void);                   /* A17 */
 
 /* button.c : ボタン */
 extern short sw_old[SW_COUNT], sw_count[SW_COUNT];
@@ -38,14 +41,20 @@ short sw_to_song(short no);              /* B8 */
 short is_play_button(short no);          /* B9 */
 void  sw_init(void);                     /* B10 */
 short sw_find(void);                     /* B11 */
+short is_stage_button(short no);         /* B12 */
 
 /* song.c : モールス信号 */
+extern short song_round;
+void  round_reset(void);                 /* C3 */
 short song_length(short song);           /* C4 */
 short song_part(short song, short n);    /* C5 */
 short part_units(short part);            /* C6 */
 short part_ticks(short part);            /* C7 */
 short part_is_light(short part);         /* C8 */
 short song_total_units(short song);      /* C9 */
+void  round_up(void);                    /* C10 */
+short round_is_end(void);                /* C11 */
+short song_is_back(short song);          /* C12 */
 
 /* player.c : 再生 */
 extern short play_song, play_pos, play_left, play_time;
@@ -57,10 +66,13 @@ void  play_load(void);                   /* D5 */
 void  play_count(void);                  /* D6 */
 void  play_load_if_empty(void);          /* D7 */
 void  play_next_if_done(void);           /* D8 */
-short play_is_end(void);                 /* D9 */
+short play_is_song_end(void);            /* D9 */
 short play_is_too_long(void);            /* D10 */
 void  play_show(void);                   /* D11 */
 void  play_tick(void);                   /* D12 */
+void  play_next_round(void);             /* D13 */
+void  play_next_round_if_end(void);      /* D14 */
+void  play_run(void);                    /* D15 */
 
 /* app.c : 進行 */
 extern short app_state, app_timer, app_song;
@@ -93,5 +105,46 @@ short sw_lamp_must_on(short no);         /* F10 */
 void  sw_lamp_show(short no);            /* F11 */
 void  sw_lamps_show(void);               /* F12 */
 void  morse_lamps_show(short part);      /* F13 */
+
+/* stage.c（完成済み） : ステージ */
+extern short stage_member, stage_pos, stage_left, stage_time;
+void  stage_init(void);                  /* 1 人目から始まるようにする */
+void  stage_next(void);                  /* 次のメンバーのステージを始める */
+void  do_stage(short button);            /* ステージ中の仕事をする */
+const short *stage_song(short member);   /* メンバーのモールス信号 */
+short stage_song_length(short member);
+short stage_light(short member, short row, short no);
+short stage_light_length(short member);
+short stage_move(short member, short part);
+
+/* member1.c : 1 人目のステージ（H1） */
+extern const short MEMBER1_SONG[], MEMBER1_SONG_LENGTH;
+extern const short MEMBER1_MOVE[2];
+extern const short MEMBER1_LIGHT[][AUDIENCE_COUNT], MEMBER1_LIGHT_LENGTH;
+
+/* member2.c : 2 人目のステージ（H2） */
+extern const short MEMBER2_SONG[], MEMBER2_SONG_LENGTH;
+extern const short MEMBER2_MOVE[2];
+extern const short MEMBER2_LIGHT[][AUDIENCE_COUNT], MEMBER2_LIGHT_LENGTH;
+
+/* member3.c : 3 人目のステージ（H3） */
+extern const short MEMBER3_SONG[], MEMBER3_SONG_LENGTH;
+extern const short MEMBER3_MOVE[2];
+extern const short MEMBER3_LIGHT[][AUDIENCE_COUNT], MEMBER3_LIGHT_LENGTH;
+
+/* member4.c : 4 人目のステージ（H4） */
+extern const short MEMBER4_SONG[], MEMBER4_SONG_LENGTH;
+extern const short MEMBER4_MOVE[2];
+extern const short MEMBER4_LIGHT[][AUDIENCE_COUNT], MEMBER4_LIGHT_LENGTH;
+
+/* member5.c : 5 人目のステージ（H5） */
+extern const short MEMBER5_SONG[], MEMBER5_SONG_LENGTH;
+extern const short MEMBER5_MOVE[2];
+extern const short MEMBER5_LIGHT[][AUDIENCE_COUNT], MEMBER5_LIGHT_LENGTH;
+
+/* member6.c : 6 人目のステージ（H6） */
+extern const short MEMBER6_SONG[], MEMBER6_SONG_LENGTH;
+extern const short MEMBER6_MOVE[2];
+extern const short MEMBER6_LIGHT[][AUDIENCE_COUNT], MEMBER6_LIGHT_LENGTH;
 
 #endif
