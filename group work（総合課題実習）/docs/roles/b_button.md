@@ -209,7 +209,7 @@ short sw_to_song(short no)
 | 引数 | `no`：SW の番号（0〜3）。なければ `SW_NONE` |
 | 戻り値 | モールス信号の番号。モールス信号のボタンでなければ `SONG_NONE` |
 | 呼び出す関数 | なし |
-| 呼び出し元 | B9 `is_play_button`、E10 `do_wait`、F9 `is_song_chosen` |
+| 呼び出し元 | B9 `is_play_button`、E10 `do_wait` |
 | 例 | 0 → SONG_SOS、3 → SONG_NONE |
 
 手順：
@@ -288,7 +288,7 @@ short is_stage_button(short no)
 
 | 項目 | 内容 |
 |---|---|
-| 目的 | SW2 が押されたら、次のメンバーのステージへ進む |
+| 目的 | SW2 が押されたら、ステージの担当者を選ぶ |
 | 引数 | `no`：SW の番号（0〜3）。なければ `SW_NONE` |
 | 戻り値 | 1：ステージのボタン、0：それ以外 |
 | 呼び出す関数 | なし |

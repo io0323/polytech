@@ -26,7 +26,7 @@
 | 型 | 変数・引数・戻り値は `short`。レジスタは `unsigned char`。`int` は使わない |
 | はい・いいえの戻り値 | はい ＝ 1、いいえ ＝ 0 |
 | 「ない」を表す値 | SW がない ＝ `SW_NONE`、モールス信号がない ＝ `SONG_NONE`（どちらも −9） |
-| 数え方 | SW・モールス信号・部品の番号は、すべて 0 から |
+| 数え方 | SW・モールス信号・部品の番号は 0 から。LED の番号だけは、左から 1〜6 |
 | 時間の単位 | 1 回 ＝ 0.01 秒。`app_tick` が 1 回呼ばれるごとに進む |
 | LED の端子 | 0 で点灯、1 で消灯 |
 | SW の端子 | 押すと 0。`sw_read` で「押している ＝ 1」に直してから使う |
@@ -56,16 +56,16 @@
 
 | 変数 | 意味 | とる値 | 最初の値 | 変える関数 | 読む関数 |
 |---|---|---|---|---|---|
-| `sw_old[4]` | SW ごとの、確定した状態 | 0・1 | 1（`sw_init`） | B3 `sw_save` | B5 `sw_is_changed`、F8 `is_sw_down` |
+| `sw_old[4]` | SW ごとの、確定した状態 | 0・1 | 1（`sw_init`） | B3 `sw_save` | B5 `sw_is_changed` |
 | `sw_count[4]` | 違う状態が続いた回数 | 0〜3 | 0（`sw_init`） | B1 `sw_count_clear`、B2 `sw_count_up` | B2 `sw_count_up`、B6 `sw_is_steady` |
 | `song_round` | 何回終わったか | 0〜10 | 0（`round_reset`） | C3 `round_reset`、C10 `round_up` | C10 `round_up`、C11 `round_is_end` |
 | `play_song` | 再生中のモールス信号 | モールス信号の番号 | 0 | D1 `play_set_song` | D4 `play_now_part`、D9 `play_is_song_end`、D15 `play_run` |
 | `play_pos` | 何番目の部品か | 0〜18 | 0（`play_reset`） | D2 `play_reset`、D8 `play_next_if_done`、D13 `play_next_round` | D4 `play_now_part`、D8 `play_next_if_done`、D9 `play_is_song_end` |
 | `play_left` | 今の部品の残り時間 | 0〜140 | 0（`play_reset`） | D2 `play_reset`、D5 `play_load`、D6 `play_count` | D6 `play_count`、D7 `play_load_if_empty`、D8 `play_next_if_done` |
 | `play_time` | 再生を始めてからの時間 | 0〜7500 | 0（`play_reset`） | D2 `play_reset`、D6 `play_count` | D6 `play_count`、D10 `play_is_too_long` |
-| `app_state` | 今の状態 | 状態の番号 | `STATE_WAIT`（`app_init`） | E2 `go_wait`、E3 `go_ready`、E4 `go_play` | F9 `is_song_chosen`、`app_tick` |
+| `app_state` | 今の状態 | 状態の番号 | `STATE_WAIT`（`app_init`） | E2 `go_wait`、E3 `go_ready`、E4 `go_play` | F11 `is_running`、`app_tick` |
 | `app_timer` | 準備を始めてからの時間 | 0〜100 | 0（`app_init`） | E1 `app_timer_up`、E2 `go_wait`、E3 `go_ready`、E4 `go_play` | E1 `app_timer_up`、E6 `ready_is_over`、E7 `blink_is_on` |
-| `app_song` | 選ばれたモールス信号 | モールス信号の番号 | 0 | E10 `do_wait` | E4 `go_play`、F9 `is_song_chosen` |
+| `app_song` | 選ばれたモールス信号 | モールス信号の番号 | 0 | E10 `do_wait` | E4 `go_play`、F12 `song_lamps_show` |
 
 ステージの変数（`stage_member` など）は、完成済みの `stage.c` だけが使う。
 
@@ -82,21 +82,21 @@
 | 状態 | 呼ぶ関数 | 条件 | すること | 次の状態 |
 |---|---|---|---|---|
 | 待機 `STATE_WAIT` | `do_wait` | SW0・SW1 が押された | モールス信号を `app_song` に覚える | 準備 |
-| | | SW2 が押された | 次のメンバーのステージを始める | ステージ |
+| | | SW2 が押された | 担当者を選び、番号の LED を点ける | ステージ |
 | | | SW3、または何もなし | 緑の LED（H8マイコン備え付け）を点灯 | 待機のまま |
 | 準備 `STATE_READY` | `do_ready` | SW3 が押された | 走らずにやめる | 待機 |
 | | | 1 秒たった | モールス信号を先頭に戻す | 再生 |
 | | | どちらでもない | 緑の LED（H8マイコン備え付け）を点滅 | 準備のまま |
 | 再生 `STATE_PLAY` | `do_play` | SW3、10 回の終わり、75 秒経過のどれか | 停止して消灯 | 待機 |
 | | | どれでもない | モールス信号を 0.01 秒分だけ進める | 再生のまま |
-| ステージ `STATE_STAGE` | `do_stage` | SW3、60 秒経過のどちらか | 停止し、すべて消灯 | 待機 |
-| | | SW2 が押された | 次のメンバーのステージを始める | ステージのまま |
-| | | どちらでもない | 最初の 1 秒は緑の LED を点滅。そのあと、担当者のモールス信号・踊り・光り方を 0.01 秒分だけ進める | ステージのまま |
+| ステージ `STATE_STAGE` | `do_stage` | SW3、または 60 秒踊った | 停止し、すべて消灯 | 待機 |
+| | | SW2 が押された | 停止して、次の担当者を選ぶ | ステージのまま |
+| | | どちらでもない | 選んでから 2 秒は緑の LED を点滅。そのあと、担当者のモールス信号・踊り・光り方を 0.01 秒分だけ進める | ステージのまま |
 | それ以外 | − | 想定外の値 | 停止して消灯 | 待機 |
 
 - 準備中に「1 秒たった」と「SW3」が同時に起きたら、**停止を優先**する。
-- 準備中・再生中に押された SW0〜SW2 は無視する。ただし、SW の LED は押している間だけ光る。
-- ステージ中は、SW0・SW1 を無視し、SW の LED も使わない（LED4〜LED6 は担当者の印、LED7・LED3・LED1 はオーディエンスになる）。
+- 準備中・再生中に押された SW0〜SW2 は無視する。
+- ステージ中は、SW0・SW1 を無視する。LED は、選んでいる間は担当者の番号の 1 個だけ、踊っている間は 6 個とも担当者の表のとおりに光らせる。
 
 ---
 
@@ -124,7 +124,7 @@ sequenceDiagram
     D->>C: song_is_back（前か後ろか）
     D->>A: show_run、show_back、show_stop のどれか
     D->>F: morse_lamps_show
-    E->>F: sw_lamps_show
+    E->>F: song_lamps_show
     M->>M: wait_tick
 ```
 
@@ -198,8 +198,9 @@ sequenceDiagram
 | `void pin_write(short pin, short value)` | `pin.c` | 端子の番号、0 か 1 | なし | 1 本の端子だけに 0 か 1 を出す。ほかの端子は変えない |
 | `short pin_read(short pin)` | `pin.c` | 端子の番号 | 0 か 1 | 端子の値を読む。P50〜P53 以外は 1 を返す |
 | `void stage_init(void)` | `stage.c` | なし | なし | 最初に SW2 を押したら 1 人目になるようにする |
-| `void stage_next(void)` | `stage.c` | なし | なし | 次のメンバーのステージを始める |
-| `void do_stage(short button)` | `stage.c` | 押された SW の番号 | なし | ステージを 0.01 秒分だけ進める。SW2 で次の人、SW3 か 60 秒で終わる |
+| `void stage_next(void)` | `stage.c` | なし | なし | 停止して、次の担当者を選ぶ。番号の LED を点ける |
+| `void do_stage(short button)` | `stage.c` | 押された SW の番号 | なし | ステージを 0.01 秒分だけ進める。選んで 2 秒たつと踊り始める。SW2 で次の担当者、SW3 か 60 秒で終わる |
+| `short lamp_pin(short no)` | `lamp.c` | LED の番号（1〜6） | 端子の番号 | LED の番号を、端子の番号に直す |
 | `short sw_check(short no)` | `button.c` | SW の番号（0〜3） | 1：押した瞬間、0：それ以外 | SW 1 個のチャタリングを取り除く |
 | `void app_tick(void)` | `app.c` | なし | なし | 0.01 秒分の仕事をまとめて行う |
 | `void main(void)` | `main.c` | なし | なし | 初期化し、`app_tick` と `wait_tick` をくり返す |
@@ -261,11 +262,11 @@ sequenceDiagram
 | Z5 | 再生中のいろいろな時点で SW3 | 5 回（0.05 秒）以内に停止し、そのまま動かない |
 | Z6 | 再生中に SW1・SW2 | 無視して、元のモールス信号を続ける |
 | Z7 | SW を押したまま電源を入れる | 走り出さない |
-| Z8 | SW0 の再生中の LED | 短点・長点・SW の LED が、符号とモールス信号に合う |
-| Z9 | SW を押したときの LED | 押した SW の LED が光る。選んだモールス信号の LED は、離しても光る |
-| Z10 | SW2 を 7 回押す | 1 人目から 6 人目、1 人目の順に進み、印の LED が合う。始まる前の 1 秒は動かない。止めたあとは続きの人から |
-| Z11 | 6 人分のステージ | 車輪とオーディエンス LED が表のとおりに動き、60 秒で終わる |
-| Z12 | ステージ中のいろいろな時点で SW3 | 5 回（0.05 秒）以内に停止し、そのまま動かない |
+| Z8 | SW0・SW1 の準備中と再生中の LED | SOS は LED1、OK は LED2 だけが点き、LED3〜LED6 が符号に合う。終わると、すべて消える |
+| Z9 | 準備中・再生中のいろいろな時点で SW3 | LED1〜LED6 がすべて消え、待機に戻る |
+| Z10 | SW2 を 7 回押す | 1 人目から 6 人目、1 人目の順に替わり、番号の LED だけが点く。選んでいる間は動かず、2 秒待つと踊り始める。途中の SW2 で停止し、次の担当者になる。止めたあとは続きの人から |
+| Z11 | 6 人分のステージ | 車輪と LED1〜LED6 が表のとおりに動き、60 秒で終わる |
+| Z12 | ステージ中のいろいろな時点で SW3 | 5 回（0.05 秒）以内に停止して LED1〜LED6 が消え、そのまま動かない |
 
 ---
 

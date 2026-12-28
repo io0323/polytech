@@ -92,24 +92,25 @@ void  do_play(short button);             /* E12 */
 void  wait_tick(void);                   /* E13 */
 
 /* lamp.c : ランプ */
-void  dot_lamp_on(void);                 /* F1 */
-void  dot_lamp_off(void);                /* F2 */
-void  dash_lamp_on(void);                /* F3 */
-void  dash_lamp_off(void);               /* F4 */
-void  morse_lamps_off(void);             /* F5 */
-void  sw_lamp_on(short no);              /* F6 */
-void  sw_lamp_off(short no);             /* F7 */
-short is_sw_down(short no);              /* F8 */
-short is_song_chosen(short no);          /* F9 */
-short sw_lamp_must_on(short no);         /* F10 */
-void  sw_lamp_show(short no);            /* F11 */
-void  sw_lamps_show(void);               /* F12 */
-void  morse_lamps_show(short part);      /* F13 */
+short lamp_pin(short no);                /* 完成済み */
+void  lamp_on(short no);                 /* F1 */
+void  lamp_off(short no);                /* F2 */
+void  morse_lamps_on(void);              /* F3 */
+void  morse_lamps_off(void);             /* F4 */
+void  run_lamps_off(void);               /* F5 */
+void  forward_lamp_show(void);           /* F6 */
+void  back_lamp_show(void);              /* F7 */
+void  lamp_set(short no, short value);   /* F8 */
+void  morse_lamps_show(short part);      /* F9 */
+void  run_lamps_show(short song);        /* F10 */
+short is_running(void);                  /* F11 */
+void  song_lamps_show(void);             /* F12 */
+void  member_lamp_show(short no);        /* F13 */
 
 /* stage.c（完成済み） : ステージ */
 extern short stage_member, stage_pos, stage_left, stage_time;
 void  stage_init(void);                  /* 1 人目から始まるようにする */
-void  stage_next(void);                  /* 次のメンバーのステージを始める */
+void  stage_next(void);                  /* 次の担当者を選ぶ */
 void  do_stage(short button);            /* ステージ中の仕事をする */
 const short *stage_song(short member);   /* メンバーのモールス信号 */
 short stage_song_length(short member);
@@ -120,31 +121,31 @@ short stage_move(short member, short part);
 /* member1.c : 1 人目のステージ（H1） */
 extern const short MEMBER1_SONG[], MEMBER1_SONG_LENGTH;
 extern const short MEMBER1_MOVE[2];
-extern const short MEMBER1_LIGHT[][AUDIENCE_COUNT], MEMBER1_LIGHT_LENGTH;
+extern const short MEMBER1_LIGHT[][LED_COUNT], MEMBER1_LIGHT_LENGTH;
 
 /* member2.c : 2 人目のステージ（H2） */
 extern const short MEMBER2_SONG[], MEMBER2_SONG_LENGTH;
 extern const short MEMBER2_MOVE[2];
-extern const short MEMBER2_LIGHT[][AUDIENCE_COUNT], MEMBER2_LIGHT_LENGTH;
+extern const short MEMBER2_LIGHT[][LED_COUNT], MEMBER2_LIGHT_LENGTH;
 
 /* member3.c : 3 人目のステージ（H3） */
 extern const short MEMBER3_SONG[], MEMBER3_SONG_LENGTH;
 extern const short MEMBER3_MOVE[2];
-extern const short MEMBER3_LIGHT[][AUDIENCE_COUNT], MEMBER3_LIGHT_LENGTH;
+extern const short MEMBER3_LIGHT[][LED_COUNT], MEMBER3_LIGHT_LENGTH;
 
 /* member4.c : 4 人目のステージ（H4） */
 extern const short MEMBER4_SONG[], MEMBER4_SONG_LENGTH;
 extern const short MEMBER4_MOVE[2];
-extern const short MEMBER4_LIGHT[][AUDIENCE_COUNT], MEMBER4_LIGHT_LENGTH;
+extern const short MEMBER4_LIGHT[][LED_COUNT], MEMBER4_LIGHT_LENGTH;
 
 /* member5.c : 5 人目のステージ（H5） */
 extern const short MEMBER5_SONG[], MEMBER5_SONG_LENGTH;
 extern const short MEMBER5_MOVE[2];
-extern const short MEMBER5_LIGHT[][AUDIENCE_COUNT], MEMBER5_LIGHT_LENGTH;
+extern const short MEMBER5_LIGHT[][LED_COUNT], MEMBER5_LIGHT_LENGTH;
 
 /* member6.c : 6 人目のステージ（H6） */
 extern const short MEMBER6_SONG[], MEMBER6_SONG_LENGTH;
 extern const short MEMBER6_MOVE[2];
-extern const short MEMBER6_LIGHT[][AUDIENCE_COUNT], MEMBER6_LIGHT_LENGTH;
+extern const short MEMBER6_LIGHT[][LED_COUNT], MEMBER6_LIGHT_LENGTH;
 
 #endif

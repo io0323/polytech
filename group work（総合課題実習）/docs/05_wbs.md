@@ -120,7 +120,7 @@
 4. **D** が、**C** に「最初の部品は？」と聞く（`play_now_part` → 長点）。
 5. **C** が、長点の長さを教える（`part_ticks` → 60 回 ＝ 0.6 秒）。
 6. **D** が、OK なので、**A** に「後ろへ走って」と頼む（`play_run` → `show_back`）。
-7. **A** が橙の LED（H8マイコン備え付け）を点けて車輪を回し、**F** が長点の LED を点ける。SW1 の LED は、モールス信号が終わるまで点いている。
+7. **A** が橙の LED（H8マイコン備え付け）を点けて車輪を回し、**F** が LED3〜LED6 を点ける。後退の LED2 は、モールス信号が終わるまで点いている。
 8. 4〜7 をくり返す。1 回分が終わるたびに **D** が先頭に戻し、**C** が回数を数える。10 回終わったら **E** が待機に戻す（`play_must_stop` → `go_wait`）。
 
 ---
@@ -138,7 +138,7 @@
 | **C** モールス信号 | `song.c` | 12 | 5 | 2 | 4 | 1 | [開く](roles/c_song.md) | [PDF](print/c_song.pdf) | |
 | **D** 再生 | `player.c` | 15 | 8 | 7 | 0 | 0 | [開く](roles/d_player.md) | [PDF](print/d_player.pdf) | |
 | **E** 進行 | `app.c` | 13 | 5 | 4 | 3 | 1 | [開く](roles/e_app.md) | [PDF](print/e_app.pdf) | |
-| **F** ランプ | `lamp.c` | 13 | 7 | 2 | 3 | 1 | [開く](roles/f_lamp.md) | [PDF](print/f_lamp.pdf) | |
+| **F** ランプ | `lamp.c` | 13 | 7 | 3 | 2 | 1 | [開く](roles/f_lamp.md) | [PDF](print/f_lamp.pdf) | |
 | **G** 回路・配線 | ブレッドボード | 10 | − | − | − | − | [開く](roles/g_circuit.md) | [PDF](print/g_circuit.pdf) | |
 | **H** ステージ | `member1.c`〜`member6.c` | 6 | − | − | − | − | [開く](roles/h_stage.md) | [PDF](print/h_stage.pdf) | 全員 |
 

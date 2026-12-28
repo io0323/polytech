@@ -278,15 +278,15 @@ void play_show(void)
 | 目的 | 点と線なら走って光る。休みなら止まって消える |
 | 引数 | なし |
 | 戻り値 | なし |
-| 呼び出す関数 | C8 `part_is_light`、D4 `play_now_part`、D15 `play_run`、A12 `show_stop`、F13 `morse_lamps_show` |
+| 呼び出す関数 | C8 `part_is_light`、D4 `play_now_part`、D15 `play_run`、A12 `show_stop`、F9 `morse_lamps_show` |
 | 呼び出し元 | D12 `play_tick` |
-| 例 | SOS の DOT → 前進して、橙と短点の LED が点灯 |
+| 例 | SOS の DOT → 前進して、橙と LED3〜LED6 が点灯 |
 
 手順：
 
 1. もし part_is_light(play_now_part()) が 1 なら、play_run を呼ぶ
 2. そうでなければ、show_stop を呼ぶ
-3. morse_lamps_show(play_now_part()) を呼ぶ（短点か長点の LED）
+3. morse_lamps_show(play_now_part()) を呼ぶ（LED3〜LED6）
 
 ### D12　再生を 0.01 秒分だけ進める（Lv1）
 

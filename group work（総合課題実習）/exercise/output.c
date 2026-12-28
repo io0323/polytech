@@ -159,14 +159,14 @@ void motor_stop(void)
 /* [A12] Lv1  「休み」の見た目にする
  *   目的   : 点と点の間は、止まって、光も全部消す
  *   ないと : 符号の区切りが見えない
- *   例     : 呼ぶと、停止して、橙・緑・短点・長点の LED が消える
+ *   例     : 呼ぶと、停止して、橙・緑・LED3〜LED6 が消える
  */
 void show_stop(void)
 {
     /* [A12] ここから */
     /* 手順 1 : motor_stop を呼ぶ */
     /* 手順 2 : led_all_off を呼ぶ */
-    /* 手順 3 : morse_lamps_off を呼ぶ（短点と長点の LED） */
+    /* 手順 3 : morse_lamps_off を呼ぶ（LED3〜LED6） */
 
     /* [A12] ここまで */
 }

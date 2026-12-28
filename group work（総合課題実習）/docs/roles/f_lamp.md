@@ -8,7 +8,7 @@
 |---|---|
 | 氏名 | |
 | 作るファイル | `exercise/lamp.c`（13 個） |
-| 役割 | ブレッドボードの LED 6 個を、ボタンと符号に合わせて光らせる |
+| 役割 | ブレッドボードの LED 6 個を、走る向きと符号に合わせて光らせる |
 | リクエスト | 「SW の状態を見せて」「この部品を見せて」 |
 | レスポンス | ブレッドボードの LED の光 |
 | WBS | 2.6（3〜5 日目） |
@@ -23,19 +23,19 @@
 
 | 番号 | Lv | 名前 | すること | 日 | 合格 |
 |---|---|---|---|---|---|
-| F1 | 1 | `dot_lamp_on` | 短点の LED を点ける | 3〜4 | ☐ |
-| F2 | 1 | `dot_lamp_off` | 短点の LED を消す | 3〜4 | ☐ |
-| F3 | 1 | `dash_lamp_on` | 長点の LED を点ける | 3〜4 | ☐ |
-| F4 | 1 | `dash_lamp_off` | 長点の LED を消す | 3〜4 | ☐ |
-| F5 | 1 | `morse_lamps_off` | 短点と長点の LED を両方消す | 3〜4 | ☐ |
-| F6 | 1 | `sw_lamp_on` | ボタンの LED を点ける | 3〜4 | ☐ |
-| F7 | 1 | `sw_lamp_off` | ボタンの LED を消す | 3〜4 | ☐ |
-| F8 | 2 | `is_sw_down` | ボタンが今押されているか調べる | 4 | ☐ |
-| F9 | 3 | `is_song_chosen` | そのボタンのモールス信号が選ばれているか調べる | 5 | ☐ |
-| F10 | 3 | `sw_lamp_must_on` | ボタンの LED を点ける理由があるか調べる | 5 | ☐ |
-| F11 | 2 | `sw_lamp_show` | ボタン 1 個分の LED を、点けるか消すかする | 5 | ☐ |
-| F12 | 4 | `sw_lamps_show` | 4 個のボタンの LED を全部見直す | 5 | ☐ |
-| F13 | 3 | `morse_lamps_show` | 部品に合わせて、短点か長点の LED を点ける | 5 | ☐ |
+| F1 | 1 | `lamp_on` | LED を 1 個点ける | 3〜4 | ☐ |
+| F2 | 1 | `lamp_off` | LED を 1 個消す | 3〜4 | ☐ |
+| F3 | 1 | `morse_lamps_on` | 符号の LED を 4 個とも点ける | 3〜4 | ☐ |
+| F4 | 1 | `morse_lamps_off` | 符号の LED を 4 個とも消す | 3〜4 | ☐ |
+| F5 | 1 | `run_lamps_off` | 前進と後退の LED を両方消す | 3〜4 | ☐ |
+| F6 | 1 | `forward_lamp_show` | 「前進」の LED だけを点ける | 3〜4 | ☐ |
+| F7 | 1 | `back_lamp_show` | 「後退」の LED だけを点ける | 3〜4 | ☐ |
+| F8 | 2 | `lamp_set` | LED を 1 個、点けるか消すかする | 4 | ☐ |
+| F9 | 2 | `morse_lamps_show` | 部品に合わせて、符号の LED を点けるか消すかする | 4 | ☐ |
+| F10 | 3 | `run_lamps_show` | モールス信号に合わせて、前進か後退の LED を点ける | 5 | ☐ |
+| F11 | 3 | `is_running` | 走る準備中か、再生中か調べる | 5 | ☐ |
+| F12 | 2 | `song_lamps_show` | 前進と後退の LED を見直す | 5 | ☐ |
+| F13 | 4 | `member_lamp_show` | 担当者の番号の LED だけを点ける | 5 | ☐ |
 
 ### 作る手順
 
@@ -47,7 +47,7 @@
 
 変数の型は `short` を使い、`int` は使わない。関数の名前と `( )` の中は変えない。
 
-F9〜F12 は、ほかの担当の関数も使う。正しく書いても、全員分がそろうまで `NG` になる。まとめ役に採点してもらう。
+F9 は、ほかの担当の関数も使う。正しく書いても、全員分がそろうまで `NG` になる。まとめ役に採点してもらう。
 
 ---
 
@@ -57,83 +57,67 @@ F9〜F12 は、ほかの担当の関数も使う。正しく書いても、全�
 
 「手順」の 1 つが、コード 1 行か、`if` 1 つに当たる。
 
-### F1　短点の LED を点ける（Lv1）
+### F1　LED を 1 個点ける（Lv1）
 
 ```c
-void dot_lamp_on(void)
+void lamp_on(short no)
 ```
 
 | 項目 | 内容 |
 |---|---|
-| 目的 | 「今は短い点」だと、光る場所で見せる |
-| 引数 | なし |
+| 目的 | 左から何番目かを言うだけで、LED を点けられるようにする |
+| 引数 | `no`：LED の番号（1〜6） |
 | 戻り値 | なし |
-| 呼び出す関数 | `pin_write` |
-| 呼び出し元 | F13 `morse_lamps_show` |
-| 例 | 呼ぶと LED1 が点く |
+| 呼び出す関数 | `pin_write`、`lamp_pin` |
+| 呼び出し元 | F3 `morse_lamps_on`、F6 `forward_lamp_show`、F7 `back_lamp_show`、F8 `lamp_set`、F13 `member_lamp_show` |
+| 例 | lamp_on(1) → LED1 が点く、lamp_on(6) → LED6 が点く |
 
 手順：
 
-1. 端子 PIN_DOT に 0 を出す（0 で点く）
+1. 端子 lamp_pin(no) に 0 を出す（0 で点く）
 
-### F2　短点の LED を消す（Lv1）
+### F2　LED を 1 個消す（Lv1）
 
 ```c
-void dot_lamp_off(void)
+void lamp_off(short no)
 ```
 
 | 項目 | 内容 |
 |---|---|
-| 目的 | 点が終わったら消す |
-| 引数 | なし |
+| 目的 | 左から何番目かを言うだけで、LED を消せるようにする |
+| 引数 | `no`：LED の番号（1〜6） |
 | 戻り値 | なし |
-| 呼び出す関数 | `pin_write` |
-| 呼び出し元 | F5 `morse_lamps_off` |
-| 例 | 呼ぶと LED1 が消える |
+| 呼び出す関数 | `pin_write`、`lamp_pin` |
+| 呼び出し元 | F4 `morse_lamps_off`、F5 `run_lamps_off`、F6 `forward_lamp_show`、F7 `back_lamp_show`、F8 `lamp_set`、F13 `member_lamp_show` |
+| 例 | lamp_off(2) → LED2 が消える |
 
 手順：
 
-1. 端子 PIN_DOT に 1 を出す（1 で消える）
+1. 端子 lamp_pin(no) に 1 を出す（1 で消える）
 
-### F3　長点の LED を点ける（Lv1）
+### F3　符号の LED を 4 個とも点ける（Lv1）
 
 ```c
-void dash_lamp_on(void)
+void morse_lamps_on(void)
 ```
 
 | 項目 | 内容 |
 |---|---|
-| 目的 | 「今は長い線」だと、光る場所で見せる |
+| 目的 | 短点・長点の間、LED3〜LED6 をまとめて光らせて、遠くからも見えるようにする |
 | 引数 | なし |
 | 戻り値 | なし |
-| 呼び出す関数 | `pin_write` |
-| 呼び出し元 | F13 `morse_lamps_show` |
-| 例 | 呼ぶと LED3 が点く |
+| 呼び出す関数 | F1 `lamp_on` |
+| 呼び出し元 | F9 `morse_lamps_show` |
+| 例 | 呼ぶと LED3、LED4、LED5、LED6 が点く |
 
 手順：
 
-1. 端子 PIN_DASH に 0 を出す（0 で点く）
+1. lamp_on(3) を呼ぶ
+2. lamp_on(4) を呼ぶ
+3. lamp_on(5) を呼ぶ
+4. lamp_on(6) を呼ぶ
 
-### F4　長点の LED を消す（Lv1）
-
-```c
-void dash_lamp_off(void)
-```
-
-| 項目 | 内容 |
-|---|---|
-| 目的 | 線が終わったら消す |
-| 引数 | なし |
-| 戻り値 | なし |
-| 呼び出す関数 | `pin_write` |
-| 呼び出し元 | F5 `morse_lamps_off` |
-| 例 | 呼ぶと LED3 が消える |
-
-手順：
-
-1. 端子 PIN_DASH に 1 を出す（1 で消える）
-
-### F5　短点と長点の LED を両方消す（Lv1）
+### F4　符号の LED を 4 個とも消す（Lv1）
 
 ```c
 void morse_lamps_off(void)
@@ -144,158 +128,98 @@ void morse_lamps_off(void)
 | 目的 | 休みのときや、止まったときに、まとめて消す |
 | 引数 | なし |
 | 戻り値 | なし |
-| 呼び出す関数 | F2 `dot_lamp_off`、F4 `dash_lamp_off` |
-| 呼び出し元 | A12 `show_stop`、F13 `morse_lamps_show` |
-| 例 | 呼ぶと LED1 も LED3 も消える |
+| 呼び出す関数 | F2 `lamp_off` |
+| 呼び出し元 | A12 `show_stop`、F9 `morse_lamps_show` |
+| 例 | 呼ぶと LED3、LED4、LED5、LED6 が消える |
 
 手順：
 
-1. dot_lamp_off を呼ぶ
-2. dash_lamp_off を呼ぶ
+1. lamp_off(3) を呼ぶ
+2. lamp_off(4) を呼ぶ
+3. lamp_off(5) を呼ぶ
+4. lamp_off(6) を呼ぶ
 
-### F6　ボタンの LED を点ける（Lv1）
+### F5　前進と後退の LED を両方消す（Lv1）
 
 ```c
-void sw_lamp_on(short no)
+void run_lamps_off(void)
 ```
 
 | 項目 | 内容 |
 |---|---|
-| 目的 | ボタン 1 個に LED 1 個。番号を足すだけで、4 個を 1 つの関数で扱える |
-| 引数 | `no`：SW の番号（0〜3） |
-| 戻り値 | なし |
-| 呼び出す関数 | `pin_write` |
-| 呼び出し元 | F11 `sw_lamp_show` |
-| 例 | sw_lamp_on(0) → LED4、sw_lamp_on(3) → LED7 が点く |
-
-手順：
-
-1. 端子 PIN_LAMP0 + no に 0 を出す（0 で点く）
-
-### F7　ボタンの LED を消す（Lv1）
-
-```c
-void sw_lamp_off(short no)
-```
-
-| 項目 | 内容 |
-|---|---|
-| 目的 | 選ばれていないボタンの LED を消す |
-| 引数 | `no`：SW の番号（0〜3） |
-| 戻り値 | なし |
-| 呼び出す関数 | `pin_write` |
-| 呼び出し元 | F11 `sw_lamp_show` |
-| 例 | sw_lamp_off(1) → LED5 が消える |
-
-手順：
-
-1. 端子 PIN_LAMP0 + no に 1 を出す（1 で消える）
-
-### F8　ボタンが今押されているか調べる（Lv2）
-
-```c
-short is_sw_down(short no)
-```
-
-| 項目 | 内容 |
-|---|---|
-| 目的 | 押している間だけ光らせて、「押せた」という手ごたえを出す |
-| 引数 | `no`：SW の番号（0〜3） |
-| 戻り値 | 1：押している、0：離している |
-| 読む変数 | `sw_old` |
-| 呼び出す関数 | なし |
-| 呼び出し元 | F10 `sw_lamp_must_on` |
-| 例 | sw_old[2] が 1 → 1、0 → 0 |
-
-手順：
-
-1. もし sw_old[no] が 1 なら、1 を返す
-2. そうでなければ、0 を返す
-
-### F9　そのボタンのモールス信号が選ばれているか調べる（Lv3）
-
-```c
-short is_song_chosen(short no)
-```
-
-| 項目 | 内容 |
-|---|---|
-| 目的 | 手を離したあとも、「今どのモールス信号か」を光で見せ続ける |
-| 引数 | `no`：SW の番号（0〜3） |
-| 戻り値 | 1：選ばれている、0：選ばれていない |
-| 読む変数 | `app_state`、`app_song` |
-| 呼び出す関数 | B8 `sw_to_song` |
-| 呼び出し元 | F10 `sw_lamp_must_on` |
-| 例 | OK を再生中 → SW1 は 1、SW0 は 0。待機中はどれも 0 |
-
-手順：
-
-1. もし app_state が STATE_WAIT なら、0 を返す（待機中はモールス信号がない）
-2. もし sw_to_song(no) が app_song と等しいなら、1 を返す
-3. どちらでもなければ、0 を返す
-
-### F10　ボタンの LED を点ける理由があるか調べる（Lv3）
-
-```c
-short sw_lamp_must_on(short no)
-```
-
-| 項目 | 内容 |
-|---|---|
-| 目的 | 理由は 2 つ。「押している」か「そのモールス信号が選ばれている」。どちらかなら点ける |
-| 引数 | `no`：SW の番号（0〜3） |
-| 戻り値 | 1：点ける、0：消す |
-| 呼び出す関数 | F8 `is_sw_down`、F9 `is_song_chosen` |
-| 呼び出し元 | F11 `sw_lamp_show` |
-| 例 | 押している → 1、選ばれている → 1、どちらでもない → 0 |
-
-手順：
-
-1. もし is_sw_down(no) が 1 なら、1 を返す
-2. もし is_song_chosen(no) が 1 なら、1 を返す
-3. どちらでもなければ、0 を返す
-
-### F11　ボタン 1 個分の LED を、点けるか消すかする（Lv2）
-
-```c
-void sw_lamp_show(short no)
-```
-
-| 項目 | 内容 |
-|---|---|
-| 目的 | F10 の結果を、実際の光に変える |
-| 引数 | `no`：SW の番号（0〜3） |
-| 戻り値 | なし |
-| 呼び出す関数 | F10 `sw_lamp_must_on`、F6 `sw_lamp_on`、F7 `sw_lamp_off` |
-| 呼び出し元 | F12 `sw_lamps_show` |
-| 例 | 理由がある → 点く、ない → 消える |
-
-手順：
-
-1. もし sw_lamp_must_on(no) が 1 なら、sw_lamp_on(no) を呼ぶ
-2. そうでなければ、sw_lamp_off(no) を呼ぶ
-
-### F12　4 個のボタンの LED を全部見直す（Lv4）
-
-```c
-void sw_lamps_show(void)
-```
-
-| 項目 | 内容 |
-|---|---|
-| 目的 | 0.01 秒ごとに 4 個とも見直すので、消し忘れが起きない |
+| 目的 | 走っていないときは、LED1 も LED2 も消す |
 | 引数 | なし |
 | 戻り値 | なし |
-| 呼び出す関数 | F11 `sw_lamp_show` |
-| 呼び出し元 | `app_tick` |
-| 例 | SOS の再生中 → LED4 だけが点く |
+| 呼び出す関数 | F2 `lamp_off` |
+| 呼び出し元 | F12 `song_lamps_show` |
+| 例 | 呼ぶと LED1 も LED2 も消える |
 
 手順：
 
-1. i を 0 から始めて、SW_COUNT より小さい間くり返す
-   - くり返しの中で、sw_lamp_show(i) を呼ぶ
+1. lamp_off(LED_FORWARD) を呼ぶ
+2. lamp_off(LED_BACK) を呼ぶ
 
-### F13　部品に合わせて、短点か長点の LED を点ける（Lv3）
+### F6　「前進」の LED だけを点ける（Lv1）
+
+```c
+void forward_lamp_show(void)
+```
+
+| 項目 | 内容 |
+|---|---|
+| 目的 | LED1 を点け、LED2 を消して、前へ走ることを知らせる |
+| 引数 | なし |
+| 戻り値 | なし |
+| 呼び出す関数 | F1 `lamp_on`、F2 `lamp_off` |
+| 呼び出し元 | F10 `run_lamps_show` |
+| 例 | 呼ぶと LED1 が点き、LED2 が消える |
+
+手順：
+
+1. lamp_on(LED_FORWARD) を呼ぶ
+2. lamp_off(LED_BACK) を呼ぶ
+
+### F7　「後退」の LED だけを点ける（Lv1）
+
+```c
+void back_lamp_show(void)
+```
+
+| 項目 | 内容 |
+|---|---|
+| 目的 | LED1 を消し、LED2 を点けて、後ろへ走ることを知らせる |
+| 引数 | なし |
+| 戻り値 | なし |
+| 呼び出す関数 | F2 `lamp_off`、F1 `lamp_on` |
+| 呼び出し元 | F10 `run_lamps_show` |
+| 例 | 呼ぶと LED1 が消え、LED2 が点く |
+
+手順：
+
+1. lamp_off(LED_FORWARD) を呼ぶ
+2. lamp_on(LED_BACK) を呼ぶ
+
+### F8　LED を 1 個、点けるか消すかする（Lv2）
+
+```c
+void lamp_set(short no, short value)
+```
+
+| 項目 | 内容 |
+|---|---|
+| 目的 | ステージの表は 1 と 0 で書く。その 1 と 0 を、実際の光に変える |
+| 引数 | `no`：LED の番号（1〜6）<br>`value`：1：点ける、0：消す |
+| 戻り値 | なし |
+| 呼び出す関数 | F1 `lamp_on`、F2 `lamp_off` |
+| 呼び出し元 | `stage.c` |
+| 例 | lamp_set(3, 1) → LED3 が点く、lamp_set(3, 0) → 消える |
+
+手順：
+
+1. もし value が 1 なら、lamp_on(no) を呼ぶ
+2. そうでなければ、lamp_off(no) を呼ぶ
+
+### F9　部品に合わせて、符号の LED を点けるか消すかする（Lv2）
 
 ```c
 void morse_lamps_show(short part)
@@ -303,15 +227,98 @@ void morse_lamps_show(short part)
 
 | 項目 | 内容 |
 |---|---|
-| 目的 | 今の部品が点か線かを、違う LED で見せる |
+| 目的 | 短点と長点は光り、休みは消える。点と線は、光る長さで見分ける |
 | 引数 | `part`：部品（`DOT`・`DASH`・`GAP`・`CHAR_GAP`・`SONG_GAP`） |
 | 戻り値 | なし |
-| 呼び出す関数 | F5 `morse_lamps_off`、F1 `dot_lamp_on`、F3 `dash_lamp_on` |
+| 呼び出す関数 | C8 `part_is_light`、F3 `morse_lamps_on`、F4 `morse_lamps_off` |
 | 呼び出し元 | D11 `play_show` |
-| 例 | DOT → LED1、DASH → LED3、GAP → 両方消える |
+| 例 | DOT → 4 個とも点く、DASH → 4 個とも点く、GAP → 4 個とも消える |
 
 手順：
 
-1. morse_lamps_off を呼ぶ（まず両方消す）
-2. もし part が DOT なら、dot_lamp_on を呼ぶ
-3. もし part が DASH なら、dash_lamp_on を呼ぶ
+1. もし part_is_light(part) が 1 なら、morse_lamps_on を呼ぶ
+2. そうでなければ、morse_lamps_off を呼ぶ
+
+### F10　モールス信号に合わせて、前進か後退の LED を点ける（Lv3）
+
+```c
+void run_lamps_show(short song)
+```
+
+| 項目 | 内容 |
+|---|---|
+| 目的 | SOS は前進、OK は後退。どちらかを LED で見せる |
+| 引数 | `song`：モールス信号の番号（`SONG_SOS`・`SONG_OK`） |
+| 戻り値 | なし |
+| 呼び出す関数 | F6 `forward_lamp_show`、F7 `back_lamp_show` |
+| 呼び出し元 | F12 `song_lamps_show` |
+| 例 | SONG_SOS → LED1 だけ点く、SONG_OK → LED2 だけ点く |
+
+手順：
+
+1. もし song が SONG_SOS なら、forward_lamp_show を呼ぶ
+2. もし song が SONG_OK なら、back_lamp_show を呼ぶ
+
+### F11　走る準備中か、再生中か調べる（Lv3）
+
+```c
+short is_running(void)
+```
+
+| 項目 | 内容 |
+|---|---|
+| 目的 | LED1・LED2 を点けていいのは、準備と再生の間だけ |
+| 引数 | なし |
+| 戻り値 | 1：準備中か再生中、0：それ以外 |
+| 読む変数 | `app_state` |
+| 呼び出す関数 | なし |
+| 呼び出し元 | F12 `song_lamps_show` |
+| 例 | 準備 → 1、再生 → 1、待機 → 0 |
+
+手順：
+
+1. もし app_state が STATE_READY なら、1 を返す
+2. もし app_state が STATE_PLAY なら、1 を返す
+3. どちらでもなければ、0 を返す
+
+### F12　前進と後退の LED を見直す（Lv2）
+
+```c
+void song_lamps_show(void)
+```
+
+| 項目 | 内容 |
+|---|---|
+| 目的 | 0.01 秒ごとに見直すので、消し忘れが起きない |
+| 引数 | なし |
+| 戻り値 | なし |
+| 読む変数 | `app_song` |
+| 呼び出す関数 | F11 `is_running`、F10 `run_lamps_show`、F5 `run_lamps_off` |
+| 呼び出し元 | `app_tick` |
+| 例 | SOS の再生中 → LED1 だけ点く、待機中 → 両方消える |
+
+手順：
+
+1. もし is_running() が 1 なら、run_lamps_show(app_song) を呼ぶ
+2. そうでなければ、run_lamps_off を呼ぶ
+
+### F13　担当者の番号の LED だけを点ける（Lv4）
+
+```c
+void member_lamp_show(short no)
+```
+
+| 項目 | 内容 |
+|---|---|
+| 目的 | ステージで選んでいる間、何人目かを 1 個の LED で見せる |
+| 引数 | `no`：LED の番号（1〜6）。何人目かと同じ |
+| 戻り値 | なし |
+| 呼び出す関数 | F2 `lamp_off`、F1 `lamp_on` |
+| 呼び出し元 | `stage.c` |
+| 例 | member_lamp_show(3) → LED3 だけ点き、ほかの 5 個は消える |
+
+手順：
+
+1. i を 1 から始めて、LED_COUNT 以下の間くり返す
+   - くり返しの中で、lamp_off(i) を呼ぶ
+2. くり返しが終わったら、lamp_on(no) を呼ぶ

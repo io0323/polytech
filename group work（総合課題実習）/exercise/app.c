@@ -220,6 +220,6 @@ void app_tick(void)
         go_wait();
     }
     if (app_state != STATE_STAGE) {
-        sw_lamps_show();    /* ステージ中の LED4〜LED6 は、担当者の印に使う */
+        song_lamps_show();    /* ステージ中の LED は、stage.c が光らせる */
     }
 }

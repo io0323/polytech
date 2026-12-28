@@ -1,25 +1,13 @@
 /* stage.c : 完成済み（変更しない）
- * ステージ。SW2 を押すたびに、メンバー 1 人目 → 2 人目 → … → 6 人目 → 1 人目と進む。
+ * ステージ。SW2 を押すたびに、担当者が 1 人目 → 2 人目 → … → 6 人目 → 1 人目と替わる。
+ * 選んでいる間は止まって、担当者の番号の LED だけが点く。2 秒間押さなければ決まり、始まる。
  * member1.c〜member6.c の表のとおりに、モールス信号に合わせて踊り、光る */
 #include "functions.h"
 
 short stage_member;    /* 何人目か（0〜5） */
 short stage_pos;       /* モールス信号の何番目の部品か */
 short stage_left;      /* 今の部品の残り時間 */
-short stage_time;      /* このメンバーが始まってからの時間 */
-
-/* 担当者の印：LED4、LED5、LED6 のどれを点けるか（1 で点灯） */
-static const short MEMBER_LAMP[MEMBER_COUNT][3] = {
-    { 1, 0, 0 },
-    { 0, 1, 0 },
-    { 0, 0, 1 },
-    { 1, 1, 0 },
-    { 0, 1, 1 },
-    { 1, 1, 1 }
-};
-
-/* オーディエンス LED（LED7、LED3、LED1）の端子。ブレッドボードの左から順 */
-static const short AUDIENCE_PIN[AUDIENCE_COUNT] = { PIN_LAMP0 + SW_STOP, PIN_DASH, PIN_DOT };
+short stage_time;      /* この担当者を選んでからの時間 */
 
 /* メンバーのモールス信号 */
 const short *stage_song(short member)
@@ -47,7 +35,7 @@ short stage_song_length(short member)
     }
 }
 
-/* row 行目の、no 番目のオーディエンス LED の値（1 で点灯） */
+/* row 行目の、no 番目（0〜5）の LED の値（1 で点灯） */
 short stage_light(short member, short row, short no)
 {
     switch (member) {
@@ -130,11 +118,9 @@ void stage_init(void)
     stage_member = MEMBER_COUNT - 1;
 }
 
-/* 次のメンバーのステージを始める。最初の 1 秒は、緑の LED を点滅させて動かない */
+/* 次の担当者を選ぶ。止まって、担当者の番号の LED だけを点ける */
 void stage_next(void)
 {
-    short i;
-
     stage_member++;
     if (stage_member >= MEMBER_COUNT) {
         stage_member = 0;
@@ -143,12 +129,7 @@ void stage_next(void)
     stage_left = 0;
     stage_time = 0;
     show_stop();
-    for (i = 0; i < 3; i++) {
-        pin_write(PIN_LAMP0 + i, 1 - MEMBER_LAMP[stage_member][i]);
-    }
-    for (i = 0; i < AUDIENCE_COUNT; i++) {
-        pin_write(AUDIENCE_PIN[i], 1);
-    }
+    member_lamp_show(stage_member + 1);
     app_state = STATE_STAGE;
 }
 
@@ -175,20 +156,20 @@ static void stage_morse(void)
     }
 }
 
-/* オーディエンス LED を、1 秒ごとに次の行の光り方にする */
-static void stage_audience(void)
+/* LED 6 個を、1 秒ごとに次の行の光り方にする */
+static void stage_lights(void)
 {
     short i;
-    short second = (stage_time - READY_TICKS) / AUDIENCE_TICKS;
+    short second = (stage_time - SELECT_TICKS) / LIGHT_TICKS;
     short row = second % stage_light_length(stage_member);
 
-    for (i = 0; i < AUDIENCE_COUNT; i++) {
-        pin_write(AUDIENCE_PIN[i], 1 - stage_light(stage_member, row, i));
+    for (i = 0; i < LED_COUNT; i++) {
+        lamp_set(i + 1, stage_light(stage_member, row, i));
     }
 }
 
-/* 始まる前の 1 秒：緑の LED を点滅させる */
-static void stage_ready(void)
+/* 選んでいる間：緑の LED を点滅させて、もうすぐ動くことを知らせる */
+static void stage_select(void)
 {
     if ((stage_time / BLINK_TICKS) % 2 == 0) {
         led_green_on();
@@ -197,10 +178,10 @@ static void stage_ready(void)
     }
 }
 
-/* ステージ中の仕事をする。SW3 か 60 秒で終わり、SW2 で次のメンバーへ */
+/* ステージ中の仕事をする。SW3 か、60 秒踊ったら終わる。SW2 で次の担当者を選ぶ */
 void do_stage(short button)
 {
-    if (is_stop_button(button) == 1 || stage_time >= STAGE_TICKS) {
+    if (is_stop_button(button) == 1 || stage_time >= SELECT_TICKS + STAGE_TICKS) {
         show_stop();
         go_wait();
         return;
@@ -208,12 +189,12 @@ void do_stage(short button)
     if (is_stage_button(button) == 1) {
         stage_next();
     }
-    if (stage_time < READY_TICKS) {
-        stage_ready();
+    if (stage_time < SELECT_TICKS) {
+        stage_select();
     } else {
         led_green_off();
         stage_morse();
-        stage_audience();
+        stage_lights();
     }
     stage_time++;
 }

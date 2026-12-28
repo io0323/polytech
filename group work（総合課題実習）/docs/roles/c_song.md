@@ -211,7 +211,7 @@ short part_is_light(short part)
 | 引数 | `part`：部品（`DOT`・`DASH`・`GAP`・`CHAR_GAP`・`SONG_GAP`） |
 | 戻り値 | 1：光る（短点・長点）、0：光らない |
 | 呼び出す関数 | なし |
-| 呼び出し元 | D11 `play_show`、`stage.c` |
+| 呼び出し元 | D11 `play_show`、F9 `morse_lamps_show`、`stage.c` |
 | 例 | DOT → 1、DASH → 1、GAP → 0 |
 
 手順：

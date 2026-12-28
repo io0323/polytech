@@ -292,15 +292,15 @@ void show_stop(void)
 | 目的 | 点と点の間は、止まって、光も全部消す |
 | 引数 | なし |
 | 戻り値 | なし |
-| 呼び出す関数 | A11 `motor_stop`、A5 `led_all_off`、F5 `morse_lamps_off` |
+| 呼び出す関数 | A11 `motor_stop`、A5 `led_all_off`、F4 `morse_lamps_off` |
 | 呼び出し元 | D11 `play_show`、E8 `show_ready`、E12 `do_play`、`app_tick`、`stage.c` |
-| 例 | 呼ぶと、停止して、橙・緑・短点・長点の LED が消える |
+| 例 | 呼ぶと、停止して、橙・緑・LED3〜LED6 が消える |
 
 手順：
 
 1. motor_stop を呼ぶ
 2. led_all_off を呼ぶ
-3. morse_lamps_off を呼ぶ（短点と長点の LED）
+3. morse_lamps_off を呼ぶ（LED3〜LED6）
 
 ### A13　「待機中」の見た目にする（Lv1）
 
